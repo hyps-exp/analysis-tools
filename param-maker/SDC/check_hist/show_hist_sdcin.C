@@ -36,11 +36,11 @@ void show_hist_sdcin(TString FileName={"run03962_In"}, int run=3962){
   TH1* hist;
 
   for(int i=0; i<NumOfFile; i++){
-    TString PDFName = Form("../../../output/run%05d/%s.pdf", run, FileName.Data());
+    TString PDFName = Form("../../../output/pdf/run%05d/%s.pdf", run, FileName.Data());
     c0 = new TCanvas("titleCanvas", "Title Page", 800, 600);
     c0->cd();
     c0->Print(PDFName + "[", "pdf");
-    TString filename = Form("../../../root/run%05d/run%s.root", run, FileName.Data());
+    TString filename = Form("../../../rootfile/run%05d/run%s.root", run, FileName.Data());
     file[i] = sdc::open(filename);
     if(residual==1){
       TString c1name = Form("c1_%s", FileName.Data());

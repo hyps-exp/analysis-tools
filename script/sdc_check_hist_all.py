@@ -7,7 +7,7 @@ Arguments:
     run: run number to be processed (required).
  
 Macros executed (in check_hist/):
-    show_hist_hyps.C("run<run>_SdcHypsTracking", <run>)
+    show_hist_hyps.C("run<run>_HypsTracking", <run>)
     show_hist_sdcin.C("run<run>_SdcInTracking", <run>)
     show_hist_sdcout.C("run<run>_SdcOutTracking", <run>)
     (<run> in the names is the run number zero-padded to 5 digits,
@@ -27,12 +27,11 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence, Union
- 
-CHECK_HIST_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'check_hist')
- 
+from calib_run_map import find_entry, param_filename, return_production_run
+  
 MacroArg = Union[str, int]
- 
- 
+CHECK_HIST_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'check_hist')
+  
 # _____________________________________________________________________________
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -62,10 +61,18 @@ def run_macro(macro: str, args: Sequence[MacroArg], cwd: Path) -> None:
     print(f'[{cwd.name}] root -l -b -q \'{expr}\'', flush=True)
     subprocess.run(cmd, cwd=cwd, check=True)
  
- 
+
+# _____________________________________________________________________________
+def build_params(number: int):
+    entry = find_entry("SDC", "DCTDC", number)
+    dir_run = entry.filename_run
+    inout_run = entry.input_first
+    hyps_run = entry.hyps_run
+    return dir_run, inout_run, hyps_run
+    
 # _____________________________________________________________________________
 def main(argv: Optional[list[str]] = None) -> int:
-    args = parse_args(argv)
+    args = parse_args(argv)    
     if args.run < 0:
         print(f'error: run must be 0 or more (got {args.run})',
               file=sys.stderr)
@@ -77,17 +84,18 @@ def main(argv: Optional[list[str]] = None) -> int:
  
     run = args.run
     rid = f'{run:05d}'  # e.g. 07162
- 
+    
     start = datetime.now()
     t0 = time.perf_counter()
+    dir_run, inout_run, hyps_run = build_params(run)    
  
     try:
         run_macro('show_hist_hyps.C',
-                  [f'run{rid}_SdcHypsTracking', run], CHECK_HIST_DIR)
+                  [f'run{hyps_run:05d}_HypsTracking', dir_run], CHECK_HIST_DIR)
         run_macro('show_hist_sdcin.C',
-                  [f'run{rid}_SdcInTracking', run], CHECK_HIST_DIR)
+                  [f'run{inout_run:05d}_SdcInTracking', dir_run], CHECK_HIST_DIR)
         run_macro('show_hist_sdcout.C',
-                  [f'run{rid}_SdcOutTracking', run], CHECK_HIST_DIR)
+                  [f'run{inout_run:05d}_SdcOutTracking', dir_run], CHECK_HIST_DIR)
     except subprocess.CalledProcessError as e:
         print(f'error: command failed (exit code {e.returncode}): '
               f'{" ".join(e.cmd)}', file=sys.stderr)

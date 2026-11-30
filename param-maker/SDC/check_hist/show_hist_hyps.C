@@ -31,11 +31,11 @@ void show_hist_hyps(TString FileName={"run03962_Hyps"}, int run=3962){
   const int NumOfPlane = kNumOfLayersSDCIn+kNumOfLayersSDCOut;
   
   for(int i=0; i<NumOfFile; i++){
-    TString PDFName = Form("../../../output/run%05d/%s.pdf", run, FileName.Data());
+    TString PDFName = Form("../../../output/pdf/run%05d/%s.pdf", run, FileName.Data());
     c0 = new TCanvas("titleCanvas", "Title Page", 800, 600);
     c0->cd();
     c0->Print(PDFName + "[", "pdf");
-    TString filename = Form("../../../root/run%05d/run%s.root", run, FileName.Data());
+    TString filename = Form("../../../rootfile/run%05d/run%s.root", run, FileName.Data());
     file[i] = sdc::open(filename);
     int Flag = 0;
     for(int k=0; k<NumOfHist; k++){
