@@ -13,12 +13,9 @@ from typing import Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from calib_run_map import find_entry, CalibRunMapError, param_filename
 
-# Default source directory: one subfolder per run, as written directly
-# by the t0_*/tof_*/rf_* scripts.
+# Default source directory
 DEFAULT_DIR = 'output/txt/run{run:05d}'
 
-# CATCH's own pipeline consolidates its per-program outputs, flat (no
-# per-run subfolder), into analysis-tools_output.
 CATCH_DIR = 'output/analysis-tools_output'
 
 SOURCES = {
@@ -48,22 +45,19 @@ SOURCES = {
                       'run{run:05d}_BGO_HDPRM_TDC.txt',
                       'run{run:05d}_PiID_HDPRM_TDC.txt'],
         },
-        # CFT_LG: CFT low-gain (MIP) ADC calibration.
+        
         'CFT_LG': {
             'toml': 'CATCH',
             'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPRM_ADC.txt'],
         },
-        # CFT_Calib: CFT energy calibration.
+        
         'CFT_Calib': {
             'toml': 'CATCH',
             'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPRM_CALIB.txt'],
         },
-        # TAG_PL/TAG_SF: Tag-PL (CId=3) and Tag-SF (CId=2) TDC
-        # calibration. These reuse T0's calib-run-map entries (no
-        # TAG.toml of their own; see tag_pl_01_hdprm_tdc.py /
-        # tag_sf_01_hdprm_tdc.py).
+        
         'TAG_PL': {
             'toml': 'T0',
             'files': ['run{run:05d}_TAG_PL_HDPRM_TDC.txt'],
@@ -74,8 +68,7 @@ SOURCES = {
         },
     },
     'USER': {
-        # RF bunch interval. Keyed by the first word (e.g.
-        # "BunchInterval"), not the 5-column CId/PlId/.../UorD key.
+        
         'RF': {
             'toml': 'USER',
             'key': 'word',
@@ -83,8 +76,7 @@ SOURCES = {
         },
     },
     'DCTDC': {
-        # SDC drift-chamber TDC T0 calibration. Rows are
-        # "Id WireId p1 p0", keyed by (Id, WireId).
+        
         'SDC': {
             'toml': 'SDC',
             'key': 'int2',
@@ -92,9 +84,7 @@ SOURCES = {
         },
     },
     'DCDRFT': {
-        # SDC drift-chamber XT calibration (SdcIn + SdcOut). Rows are
-        # "Id WireId Type NParam 0.00 p1 p2 p3 p4 p5", keyed by
-        # (Id, WireId); WireId is always 0 (one curve per layer).
+        
         'SDC': {
             'toml': 'SDC',
             'key': 'int2',
@@ -103,11 +93,26 @@ SOURCES = {
         },
     },
     'HDPHC': {
-        # CFT_PHC: CFT time-walk (PHC) calibration.
+        
         'CFT_PHC': {
             'toml': 'CATCH',
             'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPHC.txt'],
+        },
+        
+        'TOF_PHC': {
+            'toml': 'TOF',
+            'files': ['run{run:05d}_TOF_HDPHC.txt'],
+        },
+        
+        'TOF_PHC_col': {
+            'toml': 'TOF',
+            'files': ['run{run:05d}_TOF_HDPHC_ttof-cstof.txt'],
+        },
+        
+        'RF_PHC': {
+            'toml': 'RF',
+            'files': ['run{run:05d}_RF_HDPHC.txt'],
         },
     },
 # method='cp'
