@@ -1,69 +1,117 @@
-> [!NOTE]
-> This is an example of README.md for each detector.
-> Please copy this, and edit as you want.
+# TOF Calibration
 
-# (Detector Name) Calibration
-Please describe the rule of the directory briefly.
+TOF Up/Down ADC/TDC calibration (CId=14), plus two further passes
+that refine the absolute timing and time-walk using tracking
+(`HypsTracking.root`): an absolute-timing offset folded into HDPRM
+("ttof-stof"), and a time-walk (PHC) correction with its own
+absolute-timing offset folded into HDPHC ("ttof-cstof").
 
-## Generated Patameters
-- HDPRM
-- HDPHC
+## Generated Parameters
+- HDPRM (CId=14), from `Hodoscope.root` (steps 1-2):
+  ADC pedestal/MIP and TDC peak+slope, per segment/Up-Down
+- HDPRM (CId=14), from `HypsTracking.root` (step 3, "ttof-stof"):
+  replaces the TDC p0 with a track-based absolute-timing offset
+  (p1 is always rewritten to the fixed TDC slope)
+- HDPHC (CId=14), from `HypsTracking.root` (step 4, PHC):
+  Up/Down time-walk slewing correction (p0,p1,p2), per segment
+- HDPHC (CId=14), from `HypsTracking.root` (step 5, "ttof-cstof"):
+  keeps step 4's p0/p1 and refits only p2 (absolute offset)
 
 ## Required Inputs
-- Rootfile created by `UserHodoscope`
-  - For HDPRM: 1 run
-  - For HDPHC: More than 30M events (~ 3-5 runs)
+- `run<run>_Hodoscope.root` (`UserHodoscope`) — steps 1-2
+- `run<run>_HypsTracking.root` (tracking analyzer) — steps 3-5; needs
+  reconstructed tracks (vertex z, target-angle beam-veto cuts,
+  `tTofCalc[idx]` per mass hypothesis: 0=e,1=π,2=K,3=p)
+- step 3 also needs step 1's output file; step 5 also needs step 4's
+  output file (both under `output/txt/run<run>/`)
 
 ## Procedure
-If you have multiple steps, please describe them here.
-You can use Numbered list as follows:
-0. Run `UserHodoscope` ([details](#0-generate-rootfiles))
-1. Execute `Foo.C` ([details](#1-make-hdprm))
-2. Execute `Bar.C`[details](#2-check-the-results)
-3. Re-run `UserHodoscope` [details](#3-re-run-the-analyer)
-
-...
+0. Run `UserHodoscope` and the tracking analyzer ([details](#0-generate-rootfiles))
+1. Execute `make_tof_ud_param.C` ([details](#1-tdc-updown))
+2. Execute `make_TOF_ADC_param.C` ([details](#2-adc-pedestalmip)) → write steps 1+2 as HDPRM
+3. Execute `make_tof_ttof-stof_param.C` ([details](#3-absolute-timing-ttof-stof)) — needs step 1's output
+4. Execute `update_PHC_TOF.C` ([details](#4-time-walk-phc)) → write as HDPHC
+5. Execute `make_tof_ttof-cstof_param.C` ([details](#5-absolute-timing-ttof-cstof)) — needs step 4's output
+6. Re-run the analyzer if a later step needs the updated parameters ([details](#6-re-run-the-analyzer))
 
 ## How to Use
-Please explain how to use each macro here.
 
 ### 0. Generate rootfiles
-At first, you need to generate the rootfile for the input.
-Go to the `hyps-analyzer` and run the `UserHodoscope`.
-Note that you should specify the correct conf file.
+Go to `hyps-analyzer`, run `UserHodoscope` for the run, and also run
+the tracking analyzer to produce `run<run>_HypsTracking.root` (needed
+from step 3 on). Use the conf file that matches the run's current
+parameters.
 
-### 1. Make HDPRM
-To make HDPRM, execute the `Foo.C`.
+### 1. TDC (Up/Down)
 ```bash
-root -l -b -q Foo.C
+python3 script/tof_01_tdc_param.py <run_number>
+```
+Writes `output/txt/run<run>/run<run>_TOF_HDPRM_TDC.txt` (p0=TDC peak,
+p1=slope, per segment/Up-Down).
+PDF: `output/pdf/run<run>/tof_ud_calib_up_run<run>.pdf` and `..._dn_run<run>.pdf`.
+
+### 2. ADC (pedestal/MIP)
+```bash
+python3 script/tof_02_adc_param.py <run_number>
+```
+Per-segment/Up-Down MIP fit ranges come from
+`config/TOF/tof_mip_fit_range.txt` (`seg ud fit_min fit_max`); edit
+it if a segment's peak is fit incorrectly, then re-run.
+Writes `output/txt/run<run>/run<run>_TOF_HDPRM_ADC.txt`.
+PDF: `output/pdf/run<run>/make_TOF_ADC_param_<run>.pdf`.
+
+Write steps 1+2 together into `param/HDPRM/`:
+```bash
+./script/param_writer.sh <run_number> HDPRM TOF_raw [input_run]
 ```
 
-If there is any problem, the error message will be printed.
+### 3. Absolute timing (ttof-stof)
+```bash
+python3 script/tof_03_ttof_stof_param.py <run_number>
+```
+Needs step 1's `run<run>_TOF_HDPRM_TDC.txt` as input, and
+`run<run>_HypsTracking.root`. Writes the same CId/PlId/SegId/UorD key
+as step 1, but p0 is replaced by the fitted absolute-timing offset
+(p1 is always rewritten to the fixed TDC slope; the input file's p1
+is ignored): `output/txt/run<run>/run<run>_TOF_HDPRM_ttof-stof.txt`.
+PDF: `output/pdf/run<run>/tof_abs_fit_stof_run<run>.pdf`.
 
-### 2. Check the fit result
-The fit result is printed as a PDF file.
-The path for the file is,
-`analysis-tools/output/pdf/run<run number>/Foo.pdf`
+Write into `param/HDPRM/` (overwrites just the TDC p0 lines from step 1+2):
+```bash
+./script/param_writer.sh <run_number> HDPRM TOF_col [input_run]
+```
 
-### 3. Re-run the analyzer
-After checkig the fit result, you should re-run the analyzer
-using new parameters you created.
+### 4. Time-walk (PHC)
+```bash
+python3 script/tof_04_phc_param.py <run_number>
+```
+Needs `run<run>_HypsTracking.root`. Writes
+`output/txt/run<run>/run<run>_TOF_HDPHC.txt` (Up/Down slewing
+p0/p1/p2 per segment).
+PDF: `output/pdf/run<run>/update_PHC_TOF_<run>.pdf`.
 
----
-## *Please delete the below section before you publish*
+Write into `param/HDPHC/`:
+```bash
+./script/param_writer.sh <run_number> HDPHC TOF_PHC [input_run]
+```
 
-## Adding and Link Images
-You can add an image and link it as follows:
+### 5. Absolute timing (ttof-cstof)
+```bash
+python3 script/tof_05_ttof_cstof_param.py <run_number>
+```
+Needs step 4's `run<run>_TOF_HDPHC.txt` as input, and
+`run<run>_HypsTracking.root`. Keeps p0/p1 from step 4 and refits only
+p2 (the absolute offset) against cstof-tTofCalc:
+`output/txt/run<run>/run<run>_TOF_HDPHC_ttof-cstof.txt`.
+PDF: `output/pdf/run<run>/tof_abs_fit_cstof_run<run>.pdf`.
 
+Write into `param/HDPHC/` (overwrites just the p2 lines from step 4):
+```bash
+./script/param_writer.sh <run_number> HDPHC TOF_PHC_col [input_run]
+```
 
-[Figure 1](#fig1) shows the fit result of pedestal and MIP.
-
-<p align="center" id="fig1">
-  <img src="../images/test.png" alt="Fit result of pedestal and MIP" width="480">
-  <br>
-  <em>Figure 1. Fit result of pedestal and MIP.</em>
-</p>
-
-I you want to use an image, please put it inside `analysis-tools/images/`.
-> [!NOTE]
-> **Only `PNG` files are acceptable for images.**
+### 6. Re-run the analyzer
+After writing the updated HDPRM/HDPHC into `param/`, re-run
+`UserHodoscope`/the tracking analyzer if a later calibration step (or
+another detector's calibration) needs the updated TOF parameters
+applied.

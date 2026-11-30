@@ -1,69 +1,95 @@
-> [!NOTE]
-> This is an example of README.md for each detector.
-> Please copy this, and edit as you want.
+# RF Calibration
 
-# (Detector Name) Calibration
-Please describe the rule of the directory briefly.
+RF timing calibration (CId=1). Produces the RF TDC peak position
+(HDPRM), the RF slewing/time-walk correction (HDPHC), and the RF bunch
+interval used by other detectors' PHC fits (USER/BunchInterval).
 
-## Generated Patameters
-- HDPRM
-- HDPHC
+## Generated Parameters
+- HDPRM (CId=1, PlId=0): RF TDC peak position (p0), fixed slope (p1)
+- HDPHC (CId=1, PlId=1): RF slewing correction vs T0 dE, Up/Down (UorD=0/1)
+- USER: `BunchInterval` — the RF bunch spacing (ns) for the current
+  accelerator filling pattern; written from config, not fitted
 
 ## Required Inputs
-- Rootfile created by `UserHodoscope`
-  - For HDPRM: 1 run
-  - For HDPHC: More than 30M events (~ 3-5 runs)
+- Rootfile created by `UserHodoscope` (`run<run>_Hodoscope.root`)
+  - For HDPRM/USER: 1 run, raw tree only (branch `rft`)
+  - For HDPHC: a rootfile analyzed **after** the run's RF and T0 HDPRM
+    have already been applied (needs the calibrated branches `nhT0`,
+    `RF1st`, `udeT0`, `ddeT0`); more statistics is better — merge
+    several runs by listing them in `config/RF/RF_PHC_param.txt`
+    (comma-separated `root_file`)
 
 ## Procedure
-If you have multiple steps, please describe them here.
-You can use Numbered list as follows:
 0. Run `UserHodoscope` ([details](#0-generate-rootfiles))
-1. Execute `Foo.C` ([details](#1-make-hdprm))
-2. Execute `Bar.C`[details](#2-check-the-results)
-3. Re-run `UserHodoscope` [details](#3-re-run-the-analyer)
-
-...
+1. Execute `make_rf_param.C` ([details](#1-make-hdprm-and-user)) → HDPRM + USER
+2. Check the fit result ([details](#2-check-the-fit-result))
+3. Write HDPRM/USER into `param/` with `param_writer.sh`, then
+   re-run `UserHodoscope` with the updated parameters
+4. Execute `make_rf_phc_param.C` on the re-run rootfile ([details](#4-make-hdphc)) → HDPHC
+5. Check the fit result, then write HDPHC with `param_writer.sh`
 
 ## How to Use
-Please explain how to use each macro here.
 
 ### 0. Generate rootfiles
-At first, you need to generate the rootfile for the input.
-Go to the `hyps-analyzer` and run the `UserHodoscope`.
-Note that you should specify the correct conf file.
+Go to `hyps-analyzer` and run `UserHodoscope` for the target run,
+with the conf file that matches the run's current parameters.
+This produces `root/run<run>/run<run>_Hodoscope.root`.
 
-### 1. Make HDPRM
-To make HDPRM, execute the `Foo.C`.
+### 1. Make HDPRM and USER
 ```bash
-root -l -b -q Foo.C
+python3 script/rf_01_rf_param.py <run_number>
+```
+This runs `make_rf_param.C` on `run<run>_Hodoscope.root` and writes:
+- `output/txt/run<run>/run<run>_RF_HDPRM_TDC.txt`
+- `output/txt/run<run>/run<run>_RF_USER_Bunch.txt`
+
+The RF bunch interval is **not fitted**: it is read from
+`config/RF/rf_fit_conf.txt` (`bunch_interval`, in ns), together with
+`peak_rank` (which TDC peak to fit, counted from the right) and the
+other fit-window fractions. Before running, make sure
+`bunch_interval` matches the accelerator filling pattern for this run
+(see the `FILLING` table in `calib-run-map/RF.toml`: A/C/F/H-mode
+etc. have different bunch spacings).
+
+To write the results into `param/HDPRM/` and `param/USER/`:
+```bash
+./script/param_writer.sh <run_number> HDPRM RF   [input_run]
+./script/param_writer.sh <run_number> USER  RF   [input_run]
 ```
 
-If there is any problem, the error message will be printed.
-
 ### 2. Check the fit result
-The fit result is printed as a PDF file.
-The path for the file is,
-`analysis-tools/output/pdf/run<run number>/Foo.pdf`
+The fit result is plotted as a PNG file:
+`output/pdf/run<run>/rf_full_run<run>.png`
+(left pad: the fitted peak; right pad: the full TDC spectrum).
+
+If the wrong peak was picked, adjust `peak_rank` in
+`config/RF/rf_fit_conf.txt` and re-run.
 
 ### 3. Re-run the analyzer
-After checkig the fit result, you should re-run the analyzer
-using new parameters you created.
+After writing the new RF HDPRM (and T0 HDPRM, if also updated) into
+`param/`, re-run `UserHodoscope` for the same run so its output tree
+carries the calibrated `RF1st`/`udeT0`/`ddeT0` branches that
+`make_rf_phc_param.C` needs.
 
----
-## *Please delete the below section before you publish*
+### 4. Make HDPHC
+```bash
+python3 script/rf_02_rf_phc_param.py <run_number>
+```
+This runs `make_rf_phc_param.C` on the **re-run** `run<run>_Hodoscope.root`
+and writes `output/txt/run<run>/run<run>_RF_HDPHC.txt` (Up/Down
+slewing correction, fit against T0 dE).
 
-## Adding and Link Images
-You can add an image and link it as follows:
+Fit settings (slewing fit range, number of dE slices, RF fold period,
+etc.) are read from `config/RF/RF_PHC_param.txt`; see the per-mode
+blocks in that file (B/H/A-mode) for the values to uncomment when
+switching filling pattern. To combine multiple runs for more
+statistics, set `root_file` to a comma-separated list of
+`run<run>_Hodoscope.root` filenames instead of calling the script.
 
+The fit result is plotted as a PDF file:
+`output/pdf/run<run>/rf_phc_run<run>.pdf`
 
-[Figure 1](#fig1) shows the fit result of pedestal and MIP.
-
-<p align="center" id="fig1">
-  <img src="../images/test.png" alt="Fit result of pedestal and MIP" width="480">
-  <br>
-  <em>Figure 1. Fit result of pedestal and MIP.</em>
-</p>
-
-I you want to use an image, please put it inside `analysis-tools/images/`.
-> [!NOTE]
-> **Only `PNG` files are acceptable for images.**
+To write the result into `param/HDPHC/`:
+```bash
+./script/param_writer.sh <run_number> HDPHC RF_PHC [input_run]
+```
