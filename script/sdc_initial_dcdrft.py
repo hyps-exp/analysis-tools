@@ -60,7 +60,21 @@ def run_macro(macro: str, args: Sequence[MacroArg], cwd: Path) -> None:
     print(f'[{cwd.name}] root -l -b -q \'{expr}\'', flush=True)
     subprocess.run(cmd, cwd=cwd, check=True)
  
- 
+# _____________________________________________________________________________
+SCRIPT = Path(__file__).parent /"../param-maker/SDC/script/copy_with_ver.py"
+
+def run_copy(directory: str, filename: str) -> bool:
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), directory, filename],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        print("失敗:", result.stderr.strip())
+        return False
+    print(result.stdout.strip())  # 例: コピーしました: report.txt -> report_ver1.txt
+    return True
+
 # _____________________________________________________________________________
 def main(argv: Optional[list[str]] = None) -> int:
     args = parse_args(argv)
@@ -78,12 +92,19 @@ def main(argv: Optional[list[str]] = None) -> int:
  
     start = datetime.now()
     t0 = time.perf_counter()
- 
+
+    directory = ( Path(__file__).resolve().parent.parent / "output" / "txt" / f"run{rid}" )
+    
     try:
         run_macro('initial_XT_SDCIn.C',
-                  [f'{rid}_SdcInTracking', run], MAKE_PARAM_DIR)
+                  [f'run{rid}_SdcInTracking', run], MAKE_PARAM_DIR)
         run_macro('initial_XT_SDCOut.C',
-                  [f'{rid}_SdcOutTracking', run], MAKE_PARAM_DIR)
+                  [f'run{rid}_SdcOutTracking', run], MAKE_PARAM_DIR)
+        if not run_copy(str(directory), f"run{rid}_DC_DCDRFT_in.txt"):
+            return 1
+        if not run_copy(str(directory), f"run{rid}_DC_DCDRFT_out.txt"):
+            return 1
+        
     except subprocess.CalledProcessError as e:
         print(f'error: command failed (exit code {e.returncode}): '
               f'{" ".join(e.cmd)}', file=sys.stderr)

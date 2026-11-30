@@ -15,12 +15,12 @@ void initial_XT_SDCOut(TString FileName2 = {"07162_Out"} , int run=7162){
   FileName2 = sdc::stem(FileName2);
   sdc::outputDirectory(run);
   TFile *file2;
-  TString OutFileName =  Form("DCDriftParam_hyps_test_out_%05d", run);
-  TString PDFName = Form("../../../output/run%05d/Initial_SDCOut_%05d.pdf", run, run);
+  TString OutFileName = Form("run%05d_DC_DCDRFT_out.txt", run);
+  TString PDFName = Form("../../../output/pdf/run%05d/Initial_SDCOut_%05d.pdf", run, run);
   
-  TString filename2 = Form("../../../root/run%05d/run%s.root", run, FileName2.Data());
+  TString filename2 = Form("../../../rootfile/run%05d/run%s.root", run, FileName2.Data());
   file2 = sdc::open(filename2);
-  TString outfilename = Form("../../../output/run%05d/%s", run, OutFileName.Data());
+  TString outfilename = Form("../../../output/txt/run%05d/%s", run, OutFileName.Data());
   std::ostringstream outfile;
   outfile << std::setprecision(17);
 

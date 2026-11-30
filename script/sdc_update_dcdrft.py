@@ -31,6 +31,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence, Union
+from sdc_initial_dcdrft import run_copy
 
 MAKE_PARAM_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'make_param')
  
@@ -78,12 +79,19 @@ def main(argv: Optional[list[str]] = None) -> int:
  
     start = datetime.now()
     t0 = time.perf_counter()
- 
+
+    directory = ( Path(__file__).resolve().parent.parent / "output" / "txt" / f"run{rid}" )
+    
     try:
         run_macro('update_XT_SdcIn.C',
-                  [f'{rid}_SdcInTracking', run], MAKE_PARAM_DIR)
+                  [f'run{rid}_SdcInTracking', run], MAKE_PARAM_DIR)
         run_macro('update_XT_SdcOut.C',
-                  [f'{rid}_SdcOutTracking', run], MAKE_PARAM_DIR)
+                  [f'run{rid}_SdcOutTracking', run], MAKE_PARAM_DIR)
+        if not run_copy(str(directory), f"run{rid}_DC_DCDRFT_in.txt"):
+            return 1
+        if not run_copy(str(directory), f"run{rid}_DC_DCDRFT_out.txt"):
+            return 1
+        
     except subprocess.CalledProcessError as e:
         print(f'error: command failed (exit code {e.returncode}): '
               f'{" ".join(e.cmd)}', file=sys.stderr)

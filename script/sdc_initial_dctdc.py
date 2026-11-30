@@ -21,6 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
+from sdc_initial_dcdrft import run_copy
  
 MAKE_PARAM_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'make_param')
  
@@ -61,16 +62,20 @@ def main(argv: Optional[list[str]] = None) -> int:
     run = args.run
     rid = f'{run:05d}'
     
-    output_dir = ( Path(__file__).resolve().parent.parent / 'output' / f'run{rid}')
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir1 = ( Path(__file__).resolve().parent.parent / 'output' / "pdf" / f'run{rid}')
+    output_dir1.mkdir(parents=True, exist_ok=True)
+    output_dir2 = ( Path(__file__).resolve().parent.parent / "output" / "txt" / f"run{rid}" )
+    output_dir2.mkdir(parents=True, exist_ok=True)
     
-    expr = (f'make_dctdc_t0.C("{rid}_In", "{rid}_Out", {run}, 0, '
+    expr = (f'make_dctdc_t0.C("{rid}_SdcInTracking", "{rid}_SdcOutTracking", {run}, 0, '
             f'"{select_calib_name(run)}")')
     cmd = ['root', '-l', '-b', '-q', expr]
  
     print(f'[{MAKE_PARAM_DIR.name}] root -l -b -q \'{expr}\'', flush=True)
     try:
         subprocess.run(cmd, cwd=MAKE_PARAM_DIR, check=True)
+        if not run_copy(str(output_dir2), f"run{rid}_DC_DCTDC_TDC.txt"):
+            return 1        
     except subprocess.CalledProcessError as e:
         print(f'error: command failed (exit code {e.returncode})',
               file=sys.stderr)

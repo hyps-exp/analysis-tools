@@ -14,9 +14,9 @@ void update_XT_SdcIn(TString FileName = {"07162_In"}, int run=7162){
   FileName = sdc::stem(FileName);
   sdc::outputDirectory(run);
   // TString FileName = {"07162_In"};//write xx of file name "runxx.root"
-  TString OutFileName = Form("DCDriftParam_hyps_test_in_update_%05d", run);
+  TString OutFileName = Form("run%05d_DC_DCDRFT_in.txt", run);
   TString OutPDFName = Form("Update_DCDriftParam_in_%05d", run);
-  TString PDFName = Form("../../../output/run%05d/%s.pdf", run, OutPDFName.Data());
+  TString PDFName = Form("../../../output/pdf/run%05d/%s.pdf", run, OutPDFName.Data());
   
   TFile *file;
   const int NumOfLayers = kNumOfLayersSDCIn;
@@ -37,9 +37,9 @@ void update_XT_SdcIn(TString FileName = {"07162_In"}, int run=7162){
 
   double p1, p2, p3, p4, p5;
   
-  TString filename = Form("../../../root/run%05d/run%s.root", run, FileName.Data());
+  TString filename = Form("../../../rootfile/run%05d/run%s.root", run, FileName.Data());
   file = sdc::open(filename);
-  TString outfilename = Form("../../../output/run%05d/%s", run, OutFileName.Data());
+  TString outfilename = Form("../../../output/txt/run%05d/%s", run, OutFileName.Data());
   std::ostringstream outfile;
   outfile << std::setprecision(17);
 

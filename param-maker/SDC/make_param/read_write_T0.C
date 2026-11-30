@@ -63,9 +63,9 @@ void read_write_T0(  TString InFileName = {"DCTdcCalib_hyps_run03207_test"}, TSt
     }
   }
  
-  TString infilename = Form("../../../root/run%05d/%s", run, InFileName.Data());
+  TString infilename = Form("../../../param/DCTDC/%s", InFileName.Data());
   std::ifstream infile(infilename);
-  TString outfilename = Form("../../../output/run%05d/%s", run, OutFileName.Data());
+  TString outfilename = Form("../../../output/txt/run%05d/%s", run, OutFileName.Data());
   if(!infile) throw std::runtime_error("Cannot open input DCTDC");
   if(infilename==outfilename) throw std::runtime_error("Input and output must differ");
   sdc::outputDirectory(run);

@@ -18,11 +18,12 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
- 
+from sdc_initial_dctdc import run_copy
+
 MAKE_PARAM_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'make_param')
 
 CALIB_NAME_BEFORE = 'DCTdcCalib_hyps_common_run{run:05d}'
-CALIB_NAME_AFTER = 'DCTdcCalib_hyps_update'
+CALIB_NAME_AFTER = 'run{run:05d}_DC_DCTDC_TDC.txt'
  
 # _____________________________________________________________________________
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
@@ -45,14 +46,20 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f'error: directory not found: {MAKE_PARAM_DIR}',
               file=sys.stderr)
         return 1
+    run = args.run
+    rid = f"{run:05d}"
+    directory = ( Path(__file__).resolve().parent.parent / "output" / "txt" / f"run{rid}" )
  
     before = CALIB_NAME_BEFORE.format(run=args.run)
-    expr = f'read_write_T0.C("{before}", "{CALIB_NAME_AFTER}", {args.run})'
+    after = CALIB_NAME_AFTER.format(run=args.run)
+    expr = f'read_write_T0.C("{before}", "{after}", {args.run})'
     cmd = ['root', '-l', '-b', '-q', expr]
     
     print(f'[{MAKE_PARAM_DIR.name}] root -l -b -q \'{expr}\'', flush=True)
     try:
         subprocess.run(cmd, cwd=MAKE_PARAM_DIR, check=True)
+        if not run_copy(str(directory), f"run{rid}_DC_DCTDC_TDC.txt"):
+            return 1        
     except subprocess.CalledProcessError as e:
         print(f'error: command failed (exit code {e.returncode})',
               file=sys.stderr)

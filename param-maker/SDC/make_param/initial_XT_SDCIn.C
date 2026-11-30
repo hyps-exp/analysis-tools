@@ -15,12 +15,12 @@ void initial_XT_SDCIn(TString FileName1 = {"07162_In"} , int run=7162){
   FileName1 = sdc::stem(FileName1);
   sdc::outputDirectory(run);
   TFile *file1;
-  TString OutFileName = Form("DCDriftParam_hyps_test_in_%05d", run);
-  TString PDFName = Form("../../../output/run%05d/Initial_XT_SDCIn_%05d.pdf", run, run);
+  TString OutFileName = Form("run%05d_DC_DCDRFT_in.txt", run);
+  TString PDFName = Form("../../../output/pdf/run%05d/Initial_XT_SDCIn_%05d.pdf", run, run);
   
-  TString filename1 = Form("../../../root/run%05d/run%s.root", run, FileName1.Data());
+  TString filename1 = Form("../../../rootfile/run%05d/run%s.root", run, FileName1.Data());
   file1 = sdc::open(filename1);
-  TString outfilename = Form("../../../output/run%05d/%s", run, OutFileName.Data());
+  TString outfilename = Form("../../../output/txt/run%05d/%s", run, OutFileName.Data());
   std::ostringstream outfile;
   outfile << std::setprecision(17);
 

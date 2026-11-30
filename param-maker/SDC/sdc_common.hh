@@ -86,8 +86,11 @@ inline void writeParameters(const TString& path, const std::string& text) {
   } catch(...) { std::remove(name.data()); throw; }
 }
 inline void outputDirectory(int run) {
-  auto dir=Form("../../../output/run%05d",run);
-  if(gSystem->AccessPathName(dir) && gSystem->mkdir(dir,true)!=0)
+  auto dir1=Form("../../../output/txt/run%05d",run);
+  auto dir2=Form("../../../output/pdf/run%05d",run);
+  if(gSystem->AccessPathName(dir1) && gSystem->mkdir(dir1,true)!=0)
+    throw std::runtime_error("Cannot create output directory");
+  if(gSystem->AccessPathName(dir2) && gSystem->mkdir(dir2,true)!=0)
     throw std::runtime_error("Cannot create output directory");
 }
 }
