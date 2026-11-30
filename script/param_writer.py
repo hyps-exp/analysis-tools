@@ -7,6 +7,7 @@ Change history:
 """
 import argparse
 import sys
+import subprocess
 from pathlib import Path
 from typing import Optional
 
@@ -413,6 +414,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     script_dir = Path(__file__).resolve().parent
     base_dir = script_dir.parent
+    param_dir = script_dir.parent / 'param'
 
     if source['method'] == 'cp':
         if len(filenames) != 1:
@@ -431,7 +433,13 @@ def main(argv: Optional[list[str]] = None) -> int:
         target = find_param_file(base_dir, args.param_type,
                                  args.run_number)
         write_param(target, new_lines, key_func)
+
+    subprocess.run([sys.executable, str(script_dir / 'gitpush.py'),
+                    str(param_dir), 'Update param'],
+                   cwd=script_dir, check=True)
+
     return 0
+
 
 
 # _____________________________________________________________________________
