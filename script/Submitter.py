@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Launch one do_run.sh per non-None list in separate tmux sessions.
+"""Launch do_run.sh in parallel tmux sessions and wait for their results.
 
     python3 Submitter.py 7035 DC_make
 """
 
 import argparse
+import fcntl
+import json
 import os
 import shlex
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from uuid import uuid4
 
@@ -123,6 +126,77 @@ def check_inputs(jobs):
                 checked.add(run)
 
 
+def read_job_status(job):
+    try:
+        with job["status_path"].open() as f:
+            # runmanager also locks this file while writing it.
+            fcntl.flock(f.fileno(), fcntl.LOCK_SH)
+            try:
+                data = json.load(f)
+            finally:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+    except (OSError, ValueError) as error:
+        return False, f"Cannot read status file: {error}"
+
+    if not isinstance(data, dict):
+        return False, "Invalid status file format"
+
+    all_done = bool(job["runs"])
+    messages = []
+    for run in job["runs"]:
+        entry = data.get(str(run))
+        if not isinstance(entry, dict):
+            all_done = False
+            messages.append(f"run{run:05d}: Status not yet available")
+            continue
+        status = entry.get("stat", "UNKNOWN")
+        progress = entry.get("prog", "?")
+        total = entry.get("nseg", "?")
+        messages.append(f"run{run:05d}: {status} ({progress}/{total})")
+        if status != "DONE":
+            all_done = False
+    return all_done, "; ".join(messages)
+
+
+def wait_jobs(jobs):
+    pending = list(jobs)
+    previous = {}
+    failed = []
+    while pending:
+        for job in pending[:]:
+            session = job["session"]
+            result = subprocess.run(
+                ["tmux", "has-session", "-t", session],
+                capture_output=True, text=True,
+            )
+            if result.returncode not in (0, 1):
+                raise RuntimeError(
+                    f"Failed to check tmux session: {result.stderr.strip()}"
+                )
+            running = result.returncode == 0
+            all_done, message = read_job_status(job)
+            display = message
+            if not running:
+                display = ("Completed (ROOT files merged)" if all_done else
+                           f"Successful completion could not be confirmed: {message}")
+            if previous.get(session) != display:
+                print(f'[{job["program"]}] {display}', flush=True)
+                previous[session] = display
+            if not running:
+                pending.remove(job)
+                if not all_done:
+                    failed.append(job)
+        if pending:
+            time.sleep(5)
+    if failed:
+        print("Successful completion could not be confirmed for the following jobs:", file=sys.stderr)
+        for job in failed:
+            print(f'  {job["program"]}: {job["status_path"]}', file=sys.stderr)
+        return 1
+    print("All jobs completed successfully.", flush=True)
+    return 0
+
+
 def launch_tmux(run, *lists, dry_run=False):
     jobs = prepare_jobs(*lists)
     worker = TARGET_SCRIPT
@@ -134,24 +208,47 @@ def launch_tmux(run, *lists, dry_run=False):
             raise ValueError("tmux was not found")
     batch = uuid4().hex[:8]
     worker_path = os.pathsep.join(dict.fromkeys(os.get_exec_path()))
-    sessions = []
+    runmanager_dir = (worker.parent / "../../hyps-analyzer/pro/runmanager").resolve()
+    launched = []
     for i, data in enumerate(jobs, start=1):
+        program, first, last, output, run_type = data
         session = f"job_{run}_{batch}_{i}"
+        runlist_name = (f"runlist_{program}_{run_type}_"
+                        f"{first}_{last}_{batch}_{i}.yml")
         command = shlex.join([
             "env", f"PATH={worker_path}",
-            f"PYTHON_EXECUTABLE={sys.executable}", "bash", str(worker),
+            f"PYTHON_EXECUTABLE={sys.executable}",
+            f"SUBMITTER_RUNLIST_NAME={runlist_name}", "bash", str(worker),
             *(str(value) for value in data),
         ])
         if dry_run:
             print(shlex.join(["bash", str(worker), *(str(value) for value in data)]))
             continue
-        subprocess.run([
-            "tmux", "new-session", "-d", "-s", session,
-            "-c", str(worker.parent), command,
-        ], check=True)
-        sessions.append(session)
+        runs = (list(return_production_run(first, last)) if run_type == "production"
+                else list(range(first, last + 1)))
+        if not runs:
+            raise ValueError(f"No {run_type} runs in {first}..{last}")
+        try:
+            subprocess.run([
+                "tmux", "new-session", "-d", "-s", session,
+                "-c", str(worker.parent), command,
+            ], check=True)
+        except (OSError, subprocess.CalledProcessError):
+            # Already launched workers keep running if a later launch fails.
+            if launched:
+                print("Launch failed. Waiting for already launched jobs to finish.",
+                      file=sys.stderr, flush=True)
+                wait_jobs(launched)
+            raise
+        launched.append({
+            "program": program,
+            "session": session,
+            "runs": runs,
+            "status_path": runmanager_dir / "stat"
+                           / Path(runlist_name).with_suffix(".json").name,
+        })
         print("start session:", session, flush=True)
-    return sessions
+    return launched
 
 
 def main() -> None:
@@ -168,8 +265,14 @@ def main() -> None:
     try:
         output_name, *lists = build_params(args.run, args.key)
         check_directory(output_name)
-        launch_tmux(args.run, *lists, dry_run=args.dry_run)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        jobs = launch_tmux(args.run, *lists, dry_run=args.dry_run)
+        if not args.dry_run:
+            raise SystemExit(wait_jobs(jobs))
+    except KeyboardInterrupt:
+        print("\nMonitoring stopped. Processes in tmux and submitted jobs will continue running.",
+              file=sys.stderr)
+        raise SystemExit(130)
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Error: {error}\n")
 
 

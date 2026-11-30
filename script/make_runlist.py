@@ -99,6 +99,7 @@ def main():
             out.write(f"    bin: ./bin/{program}\n")
             out.write(f"    conf:  ../../param/pro/conf/{conf}\n")
             out.write(f"    root:  {root_directory}\n")
+            out.write(f"    buff:  {root_directory}\n")
             out.write("\n")
     print("Making runlist.yml is Finished")
         

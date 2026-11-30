@@ -9,7 +9,7 @@ start="$2"
 end="$3"
 root_dir="$4"
 run_type="$5"
-file_name="runlist_${program}_${run_type}_${start}_${end}_$$.yml"
+file_name="${SUBMITTER_RUNLIST_NAME:-runlist_${program}_${run_type}_${start}_${end}_$$.yml}"
 
 if [ "$run_type" != "production" ] && [ "$run_type" != "others" ]; then
     echo "run type must be production or others"
