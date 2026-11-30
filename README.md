@@ -57,7 +57,7 @@ file for a run, instead of editing it by hand:
   implemented (see `SOURCES` in `param_writer.py`):
   - `HDPRM`: `RF`, `T0`, `TOF_raw`, `TOF_col`, `CATCH_TDC`, `CFT_LG`,
     `CFT_Calib`, `TAG_PL`, `TAG_SF`
-  - `HDPHC`: `CFT_PHC`
+  - `HDPHC`: `CFT_PHC`, `TOF_PHC`, `TOF_PHC_col`, `RF_PHC`
   - `USER`: `RF` (bunch interval)
   - `DCTDC`, `DCDRFT`: `SDC`
   - `CFTPED`: `CFT_Ped`
