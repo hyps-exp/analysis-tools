@@ -42,6 +42,37 @@ entry.pedestal_run                      # pedestal run (None if the entry has no
 `load_map('TOF')` returns all the entries of a map as
 `{parameter name: [entry, ...]}`.
 
+## Writing calibration parameters
+
+`script/param_writer.py` (or the `script/param_writer.sh` wrapper)
+writes the output of the scripts above into the shared `param/<TYPE>/`
+file for a run, instead of editing it by hand:
+
+```
+./script/param_writer.sh <run_number> <param_type> <detector> [input_run]
+```
+
+- `run_number`: the run whose param file to write (its `filename_run`).
+- `param_type`/`detector`: which calibration to write; currently
+  implemented (see `SOURCES` in `param_writer.py`):
+  - `HDPRM`: `RF`, `T0`, `TOF_raw`, `TOF_col`, `CATCH_TDC`, `CFT_LG`,
+    `CFT_Calib`, `TAG_PL`, `TAG_SF`
+  - `HDPHC`: `CFT_PHC`
+  - `USER`: `RF` (bunch interval)
+  - `DCTDC`, `DCDRFT`: `SDC`
+  - `CFTPED`: `CFT_Ped`
+  - `CFTPOS`: `CFT_Pos_1`, `CFT_Pos_2`, `CFT_Pos_3`
+  - `BGOCALIB`: `BGO_Calib`
+  - `CATCHPID`: `CATCH_PID`
+- `input_run` (optional): the run that was analyzed to make the
+  calibration. When omitted, it is looked up in
+  `calib-run-map/<detector's toml>.toml` for `run_number`.
+
+The target file under `param/<param_type>/` must already exist;
+`param_writer.py` never creates one, it only replaces matching lines
+(or, for the `cp`-method entries above, copies the source file onto
+it).
+
 ## Directory Structure
 
 ```
@@ -113,7 +144,16 @@ analysis_tools/
 │   ├── tof_04_phc_param.py      # TOF time-walk (PHC) calibration
 │   ├── tof_05_ttof_cstof_param.py # TOF abs. timing (cstof-tTofCalc); needs tof_04's output
 │   ├── rf_01_rf_param.py        # RF timing calibration
-│   └── rf_02_rf_phc_param.py    # RF time-walk (PHC) calibration
+│   ├── rf_02_rf_phc_param.py    # RF time-walk (PHC) calibration
+│   ├── sdc_initial_dctdc.py     # SDC DCTDC initial calibration
+│   ├── sdc_update_dctdc.py      # SDC DCTDC update calibration
+│   ├── sdc_initial_dcdrft.py    # SDC DCDRFT initial calibration (SdcIn + SdcOut)
+│   ├── sdc_update_dcdrft.py     # SDC DCDRFT update calibration (SdcIn + SdcOut)
+│   ├── tag_pl_01_hdprm_tdc.py   # Tag-PL HDPRM TDC calibration
+│   ├── tag_sf_01_hdprm_tdc.py   # Tag-SF HDPRM TDC calibration
+│   ├── calib_run_map.py         # read calib-run-map/*.toml (shared module)
+│   ├── param_writer.py          # merge/copy analysis output into param/<TYPE>/
+│   └── param_writer.sh          # wrapper: ./param_writer.sh <run_number> <param_type> <detector> [input_run]
 ├── output     -> ../hyps-analyzer/dev/root/demooutput      (symlink)
 │   └── run07013/
 │       ├── run07013_T0_HDPRM_ADC_TDC.txt
