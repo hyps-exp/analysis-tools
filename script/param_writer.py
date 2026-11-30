@@ -60,6 +60,47 @@ SOURCES = {
             'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPRM_CALIB.txt'],
         },
+        # TAG_PL/TAG_SF: Tag-PL (CId=3) and Tag-SF (CId=2) TDC
+        # calibration. These reuse T0's calib-run-map entries (no
+        # TAG.toml of their own; see tag_pl_01_hdprm_tdc.py /
+        # tag_sf_01_hdprm_tdc.py).
+        'TAG_PL': {
+            'toml': 'T0',
+            'files': ['run{run:05d}_TAG_PL_HDPRM_TDC.txt'],
+        },
+        'TAG_SF': {
+            'toml': 'T0',
+            'files': ['run{run:05d}_TAG_SF_HDPRM_TDC.txt'],
+        },
+    },
+    'USER': {
+        # RF bunch interval. Keyed by the first word (e.g.
+        # "BunchInterval"), not the 5-column CId/PlId/.../UorD key.
+        'RF': {
+            'toml': 'USER',
+            'key': 'word',
+            'files': ['run{run:05d}_RF_USER_Bunch.txt'],
+        },
+    },
+    'DCTDC': {
+        # SDC drift-chamber TDC T0 calibration. Rows are
+        # "Id WireId p1 p0", keyed by (Id, WireId).
+        'SDC': {
+            'toml': 'SDC',
+            'key': 'int2',
+            'files': ['run{run:05d}_DC_DCTDC_TDC.txt'],
+        },
+    },
+    'DCDRFT': {
+        # SDC drift-chamber XT calibration (SdcIn + SdcOut). Rows are
+        # "Id WireId Type NParam 0.00 p1 p2 p3 p4 p5", keyed by
+        # (Id, WireId); WireId is always 0 (one curve per layer).
+        'SDC': {
+            'toml': 'SDC',
+            'key': 'int2',
+            'files': ['run{run:05d}_DC_DCDRFT_in.txt',
+                      'run{run:05d}_DC_DCDRFT_out.txt'],
+        },
     },
     'HDPHC': {
         # CFT_PHC: CFT time-walk (PHC) calibration.
@@ -139,7 +180,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 # _____________________________________________________________________________
-def line_key(line: str) -> Optional[Key]:
+def int5_key(line: str) -> Optional[Key]:
     """Return (CId, PlId, SegId, AorT, UorD) of a data line.
 
     Return None for a comment or blank line, or one with fewer than 5
@@ -154,13 +195,44 @@ def line_key(line: str) -> Optional[Key]:
         return None
 
 # _____________________________________________________________________________
+def int2_key(line: str) -> Optional[tuple[int, int]]:
+    """Return (Id, WireId) of a DCTDC-style data line (Id WireId p1
+    p0). Return None for a comment or blank line, or one with fewer
+    than 2 whitespace-separated numeric fields."""
+    fields = line.split('#', 1)[0].split()
+    if len(fields) < 2:
+        return None
+    try:
+        return tuple(int(f) for f in fields[:2])
+    except ValueError:
+        return None
+
+# _____________________________________________________________________________
+def word_key(line: str) -> Optional[str]:
+    """Return the first whitespace-separated word of line (its name),
+    or None for a comment or blank line. Used for key-value param
+    files such as UserParam (e.g. "BunchInterval 23.6")."""
+    fields = line.split('#', 1)[0].split()
+    if not fields:
+        return None
+    return fields[0]
+
+KEY_FUNCS = {
+    'int5': int5_key,
+    'int2': int2_key,
+    'word': word_key,
+}
+
+# _____________________________________________________________________________
 def source_entry(param_type: str, detector: str) -> dict:
-    """Return {'toml', 'dir', 'files', 'method', 'target'} for
+    """Return {'toml', 'dir', 'files', 'method', 'target', 'key'} for
     param_type/detector, or exit with a clear error if that
     combination is not implemented. 'dir' defaults to DEFAULT_DIR,
-    'method' to 'merge', and 'target' to None (meaning
-    param_filename(param_type, run)), when the entry does not set its
-    own."""
+    'method' to 'merge', 'target' to None (meaning
+    param_filename(param_type, run)), and 'key' to 'int5' (the
+    CId/PlId/SegId/AorT/UorD key; 'word' keys by the first field
+    instead, for key-value param files), when the entry does not set
+    its own."""
     detectors = SOURCES.get(param_type)
     if detectors is None:
         sys.exit(f'error: {param_type!r} is not implemented yet '
@@ -174,6 +246,7 @@ def source_entry(param_type: str, detector: str) -> dict:
         'method': 'merge',
         'dir': DEFAULT_DIR,
         'target': None,
+        'key': 'int5',
         **entry,
     }
 
@@ -221,9 +294,9 @@ def write_param_cp(base_dir: Path, input_run: int, dir_template: str,
 # _____________________________________________________________________________
 def load_source_lines(base_dir: Path, input_run: int, dir_template: str,
                        filenames: list[str], param_type: str,
-                       detector: str) -> dict[Key, str]:
+                       detector: str, key_func) -> dict:
     src_dir = base_dir / dir_template.format(run=input_run)
-    merged: dict[Key, str] = {}
+    merged = {}
     for name in filenames:
         path = src_dir / name.format(run=input_run)
         if not path.exists():
@@ -231,7 +304,7 @@ def load_source_lines(base_dir: Path, input_run: int, dir_template: str,
                   file=sys.stderr)
             continue
         for raw_line in path.read_text().splitlines():
-            key = line_key(raw_line)
+            key = key_func(raw_line)
             if key is None:
                 continue
             merged[key] = '\t'.join(raw_line.split('#', 1)[0].split())
@@ -263,12 +336,12 @@ def find_param_file(base_dir: Path, param_type: str,
     return target
 
 # _____________________________________________________________________________
-def write_param(target: Path, new_lines: dict[Key, str]) -> None:
+def write_param(target: Path, new_lines: dict, key_func) -> None:
     remaining = dict(new_lines)
     out_lines = []
     n_replaced = 0
     for raw_line in target.read_text().splitlines(keepends=True):
-        key = line_key(raw_line)
+        key = key_func(raw_line)
         if key is not None and key in remaining:
             eol = '\n' if raw_line.endswith('\n') else ''
             new_line = remaining.pop(key)
@@ -304,6 +377,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     toml_detector = source['toml']
     dir_template = source['dir']
     filenames = source['files']
+    key_func = KEY_FUNCS[source['key']]
 
     try:
         entry = find_entry(toml_detector, args.param_type,
@@ -312,13 +386,25 @@ def main(argv: Optional[list[str]] = None) -> int:
         sys.exit(f'error: {e}')
     if args.input_run is not None:
         input_run = args.input_run
-        check_input_run(entry, toml_detector, args.param_type,
-                        args.run_number, input_run)
-    else:
+        if entry.input_runs:
+            check_input_run(entry, toml_detector, args.param_type,
+                            args.run_number, input_run)
+        elif input_run != entry.filename_run:
+            sys.exit(f'error: input_run {input_run} is not '
+                      f'{entry.filename_run}, the only valid input_run '
+                      f'for this {args.param_type} entry of '
+                      f'{toml_detector} (it has no input_runs; '
+                      f'calib-run-map/{toml_detector}.toml)')
+    elif entry.input_runs:
         input_run = entry.input_first
         print(f'[INFO] input_run not given; using {input_run} from '
               f'calib-run-map/{toml_detector}.toml '
               f'(run {args.run_number})')
+    else:
+        input_run = entry.filename_run
+        print(f'[INFO] input_run not given and calib-run-map/'
+              f'{toml_detector}.toml has no input_runs for this entry; '
+              f'using filename_run {input_run}')
 
     script_dir = Path(__file__).resolve().parent
     base_dir = script_dir.parent
@@ -336,10 +422,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     else:
         new_lines = load_source_lines(base_dir, input_run, dir_template,
                                       filenames, args.param_type,
-                                      args.detector)
+                                      args.detector, key_func)
         target = find_param_file(base_dir, args.param_type,
                                  args.run_number)
-        write_param(target, new_lines)
+        write_param(target, new_lines, key_func)
     return 0
 
 
