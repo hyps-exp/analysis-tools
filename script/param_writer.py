@@ -423,9 +423,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                       f"{args.detector}")
         target_name = (source['target'] or
                        param_filename(args.param_type, args.run_number))
+        target_name = target_name.format(run=args.run_number)
         write_param_cp(base_dir, input_run, dir_template, filenames[0],
-                       args.param_type, args.detector,
-                       target_name.format(run=args.run_number))
+                       args.param_type, args.detector, target_name)
     else:
         new_lines = load_source_lines(base_dir, input_run, dir_template,
                                       filenames, args.param_type,
@@ -433,9 +433,16 @@ def main(argv: Optional[list[str]] = None) -> int:
         target = find_param_file(base_dir, args.param_type,
                                  args.run_number)
         write_param(target, new_lines, key_func)
+        target_name = target.name
 
+    # Commit only the file written here, as a path from param/: other
+    # changes left in param/ are not taken into this commit.
+    # gitpush.py adds its own tag at the head of the subject.
+    written = f'{args.param_type}/{target_name}'
+    comment = (f'update {args.param_type} {args.detector} '
+               f'for run{args.run_number:05d}\n\nupdated:\n  {written}')
     subprocess.run([sys.executable, str(script_dir / 'gitpush.py'),
-                    str(param_dir), 'Update param'],
+                    str(param_dir), comment, written],
                    cwd=script_dir, check=True)
 
     return 0
