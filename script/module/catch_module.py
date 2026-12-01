@@ -52,7 +52,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
 
 # _____________________________________________________________________________
 def check_directory(run_number: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     output_pdf_dir = script_dir.parent / 'output' / 'pdf' / f'run{run_number:05}'
     output_txt_dir = script_dir.parent / 'output' / 'txt' / f'run{run_number:05}'
     rootfile_dir = script_dir.parent / 'rootfile' / f'run{run_number:05}'
@@ -63,7 +63,7 @@ def check_directory(run_number: int) -> None:
 
 # _____________________________________________________________________________
 def hadd_root(usr: str, run_number: int, output_name: str) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     root_dir = script_dir.parent / 'rootfile' / f'run{run_number:05}'
 
     root_files = sorted(
@@ -88,7 +88,7 @@ def hadd_root(usr: str, run_number: int, output_name: str) -> None:
 
 # _____________________________________________________________________________
 def program_catch(program: str, run_number: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'CATCH'
 
     try:
@@ -108,7 +108,7 @@ def program_catch(program: str, run_number: int) -> None:
 
 # _____________________________________________________________________________
 def program_count(program: str, run_number: int, count:int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'CATCH'
 
     try:
@@ -128,7 +128,7 @@ def program_count(program: str, run_number: int, count:int) -> None:
 
 # _____________________________________________________________________________
 def program_cft_layer(program: str, run_number: int, layer: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'CATCH'
 
     try:
@@ -148,7 +148,7 @@ def program_cft_layer(program: str, run_number: int, layer: int) -> None:
 
 # _____________________________________________________________________________
 def program_calib(program: str, par0: int, par1: int, par2: int, par3:int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'CATCH'
 
     try:
@@ -178,7 +178,7 @@ def setup_simulation(run_number: int, entries: int, count: int) -> None:
 
 # _____________________________________________________________________________
 def change_beamOn(entries: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'hyps-geant4' / 'simulation'
     file_path = Path(work_dir / 'run.analysis-tools.mac')
 
@@ -193,7 +193,7 @@ def change_beamOn(entries: int) -> None:
 
 # _____________________________________________________________________________
 def change_symboliclink(run_number: int, count: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     target_dir = script_dir.parent / 'output' / 'txt' / f'run{run_number:05}'
     target_path = Path(work_dir / f'catch_makeCalibtxt.{run_number:05}.{count}').resolve()
 
@@ -206,7 +206,7 @@ def change_symboliclink(run_number: int, count: int) -> None:
 
 # _____________________________________________________________________________
 def program_simulation(run_number: int, switch: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     if switch == 0:
         work_dir = script_dir.parent / 'hyps-geant4' / 'simulation'
     elif switch == 1:
@@ -235,7 +235,7 @@ def program_simulation(run_number: int, switch: int) -> None:
 
 # _____________________________________________________________________________
 def cat_file_cft(filename: str, run_number: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'output' / 'txt' / f'run{run_number:05}'
 
     files - [
@@ -257,7 +257,7 @@ def cat_file_cft(filename: str, run_number: int) -> None:
 
 # _____________________________________________________________________________
 def cat_file(files: list[str], output: str, run_number: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'output' / 'txt' / f'run{run_number:05}'
 
     files_path = [work_dir / file for file in files]
@@ -270,7 +270,7 @@ def cat_file(files: list[str], output: str, run_number: int) -> None:
 
 # _____________________________________________________________________________
 def program_tag(program: str, run_number: int) -> None:
-    script_dir = Path(__file__).resolve().parent
+    script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'TAG'
 
     try:

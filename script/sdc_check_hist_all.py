@@ -27,7 +27,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence, Union
-from calib_run_map import find_entry, param_filename, return_production_run
+from module.calib_run_map import find_entry, param_filename, return_production_run
   
 MacroArg = Union[str, int]
 CHECK_HIST_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'check_hist')

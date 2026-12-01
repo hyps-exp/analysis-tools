@@ -15,8 +15,8 @@ import subprocess
 import sys
 import tempfile
 
-from calib_run_map import (CalibRunMapError, MAP_DIR, load_maps,
-                           select_param_names)
+from module.calib_run_map import (CalibRunMapError, MAP_DIR, load_maps,
+                                  select_param_names)
 
 script_dir = Path(__file__).resolve().parent
 param_dir = script_dir.parent / 'param'

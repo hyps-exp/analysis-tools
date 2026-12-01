@@ -1,7 +1,7 @@
 # Calibration run map of SDC.
 # How to write it is described in calib-run-map/README.md.
 # After editing, check it from the top of the repository:
-#   ./script/calib_run_map.py calib-run-map/SDC.toml
+#   ./script/check_map_format.py calib-run-map/SDC.toml
 
 DCTDC = [
   { valid_runs = [5501, 6470], filename_run = 5501, input_runs = [5501, 5501], hyps_run = 5504 },

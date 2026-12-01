@@ -3,7 +3,7 @@
 ## Requirements
 
 The scripts in `script/` run in the conda environment that is used for
-the Analyzer. `script/calib_run_map.py` needs the `tomli` package in
+the Analyzer. `script/module/calib_run_map.py` needs the `tomli` package in
 that environment (Python 3.10 or older):
 
 ```
@@ -18,13 +18,13 @@ detector, which runs are analyzed to make it and for which runs it is
 used. See [calib-run-map/README.md](calib-run-map/README.md) for how to
 write and check a map.
 
-Read the maps through `script/calib_run_map.py`, not by parsing the
+Read the maps through `script/module/calib_run_map.py`, not by parsing the
 files, so that the file format can change without changing the scripts.
 The first argument is the detector name, that is, the file name without
 `.toml`:
 
 ```python
-from calib_run_map import CalibRunMapError, find_entry
+from module.calib_run_map import CalibRunMapError, find_entry
 
 try:
     entry = find_entry('TOF', 'HDPHC', 7005)   # the entry used for run 7005
@@ -151,9 +151,12 @@ analysis_tools/
 │   ├── sdc_update_dcdrft.py     # SDC DCDRFT update calibration (SdcIn + SdcOut)
 │   ├── tag_pl_01_hdprm_tdc.py   # Tag-PL HDPRM TDC calibration
 │   ├── tag_sf_01_hdprm_tdc.py   # Tag-SF HDPRM TDC calibration
-│   ├── calib_run_map.py         # read calib-run-map/*.toml (shared module)
+│   ├── check_map_format.py      # check the format of a calib-run-map/*.toml and print it
 │   ├── param_writer.py          # merge/copy analysis output into param/<TYPE>/
-│   └── param_writer.sh          # wrapper: ./param_writer.sh <run_number> <param_type> <detector> [input_run]
+│   ├── param_writer.sh          # wrapper: ./param_writer.sh <run_number> <param_type> <detector> [input_run]
+│   └── module/                  # modules imported by the scripts (not run as commands)
+│       ├── calib_run_map.py     # read calib-run-map/*.toml
+│       └── catch_module.py      # helpers of the catch_*, tag_* scripts and Submitter.py
 ├── output     -> ../hyps-analyzer/dev/root/demooutput      (symlink)
 │   └── run07013/
 │       ├── run07013_T0_HDPRM_ADC_TDC.txt

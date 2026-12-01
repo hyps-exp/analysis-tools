@@ -7,8 +7,8 @@ from pathlib import Path
 import sys
 import tempfile
 
-from calib_run_map import (CalibRunMapError, MAP_DIR, PARAM_ORDER,
-                           RUN_NAME_FORMATS, load_maps, select_param_names)
+from module.calib_run_map import (CalibRunMapError, MAP_DIR, PARAM_ORDER,
+                                  RUN_NAME_FORMATS, load_maps, select_param_names)
 
 base_dir = Path(__file__).resolve().parent.parent
 conf_dir = base_dir / 'param' / 'conf'

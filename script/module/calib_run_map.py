@@ -7,8 +7,11 @@ which runs it is used. Every script that needs this information should
 get it through this module, so that the file format can change without
 changing the scripts.
 
-Use from another script in script/:
-    from calib_run_map import CalibRunMapError, find_entry, load_map
+This file is a module: it is imported, not run. To check a map and
+print it, run script/check_map_format.py.
+
+Use from a script in script/:
+    from module.calib_run_map import CalibRunMapError, find_entry, load_map
 
     try:
         entry = find_entry('TOF', 'HDPHC', 7005)   # reads TOF.toml
@@ -31,16 +34,10 @@ Use from another script in script/:
     # filling pattern of the accelerator (FILLING table of RF.toml)
     find_entry('RF', 'FILLING', 7005).pattern    # 'A'
 
-Run as a command to check a map and print it:
-    ./script/calib_run_map.py calib-run-map/TOF.toml
-    ./script/calib_run_map.py calib-run-map/TOF.toml HDPHC
-    ./script/calib_run_map.py calib-run-map/TOF.toml HDPHC -r 7005
-
 Requirement:
     tomli (Python 3.10 or older): conda install tomli
 """
 
-import argparse
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -55,8 +52,10 @@ except ModuleNotFoundError:
         sys.exit('error: the tomli package is needed to read '
                  'calib-run-map/*.toml (run "conda install tomli")')
 
-# The only place that knows where the maps are.
-MAP_DIR = Path(__file__).resolve().parent.parent / 'calib-run-map'
+# The only place that knows where the maps are. This file is
+# script/module/calib_run_map.py, so the top of the repository is three
+# levels up.
+MAP_DIR = Path(__file__).resolve().parent.parent.parent / 'calib-run-map'
 PRODUCTION_RUN_FILE = MAP_DIR.parent / 'production.lst'
 
 # Parameter names that can be written in a map.
@@ -343,6 +342,18 @@ def load_map(detector: str,
 
 
 # _____________________________________________________________________________
+def load_map_and_same_as(detector: str, map_dir: Optional[Path] = None
+                         ) -> tuple[dict[str, list[Entry]], dict[str, str]]:
+    """Read the map of detector as load_map() does, and also return
+    {parameter name: the parameter it is the same as} for the
+    parameters written with same_as.
+
+    Used to print a map (script/check_map_format.py).
+    """
+    return _load(detector, map_dir)
+
+
+# _____________________________________________________________________________
 def find_entry(detector: str, param: str, run: int,
                map_dir: Optional[Path] = None) -> Entry:
     """Return the unique entry of param whose valid_runs include run.
@@ -457,79 +468,3 @@ def select_param_names(run_no, maps):
                 f'run {run_no}: equal-width conflicting {param} entries: {details}')
         params[param] = names.pop()
     return params, []
-
-
-
-# _____________________________________________________________________________
-def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    # required
-    parser.add_argument('map_file',
-                        help='path of the map to check, such as '
-                             'calib-run-map/TOF.toml')
-    # optional
-    parser.add_argument('param', nargs='?', default=None,
-                        help='parameter name such as HDPRM '
-                             '(default: all in the file)')
-    parser.add_argument('-r', '--run', type=int, default=None,
-                        help='print only the entry used for this run '
-                             '(needs param)')
-    return parser.parse_args(argv)
-
-
-# _____________________________________________________________________________
-def print_entries(param: str, entries: list[Entry],
-                  same_as: Optional[str] = None) -> None:
-    """Print the entries of param as a table."""
-    def text(value: Any) -> Any:
-        return '-' if value is None else value
-
-    print(f'[{param}]' + (f' (same as {same_as})' if same_as else ''))
-    print(f'  {"valid_from":>10} {"valid_to":>8} {"filename_run":>12} '
-          f'{"input_first":>11} {"input_last":>10} '
-          f'{"pedestal_run":>12} {"hyps_run":>8} {"pattern":>7}')
-    for e in entries:
-        valid_to = OPEN_ENDED if e.is_open_ended else e.valid_to
-        print(f'  {e.valid_from:>10} {valid_to:>8} {e.filename_run:>12} '
-              f'{text(e.input_first):>11} {text(e.input_last):>10} '
-              f'{text(e.pedestal_run):>12} {text(e.hyps_run):>8} {text(e.pattern):>7}')
-
-
-# _____________________________________________________________________________
-def main(argv: Optional[list[str]] = None) -> int:
-    args = parse_args(argv)
-    if args.run is not None and args.param is None:
-        print('error: --run needs param', file=sys.stderr)
-        return 1
-
-    map_file = Path(args.map_file)
-    if map_file.suffix != '.toml':
-        print(f'error: {args.map_file} is not the path of a map; give '
-              'a path such as calib-run-map/TOF.toml', file=sys.stderr)
-        return 1
-    detector, map_dir = map_file.stem, map_file.parent
-
-    try:
-        if args.run is not None:
-            entry = find_entry(detector, args.param, args.run, map_dir)
-            print_entries(args.param, [entry])
-            return 0
-
-        entries, same_as = _load(detector, map_dir)
-        if args.param is not None and args.param not in entries:
-            print(f'error: {map_file} has no {args.param}',
-                  file=sys.stderr)
-            return 1
-    except CalibRunMapError as e:
-        print(f'error: {e}', file=sys.stderr)
-        return 1
-
-    for param, items in entries.items():
-        if args.param in (None, param):
-            print_entries(param, items, same_as.get(param))
-    return 0
-
-
-# _____________________________________________________________________________
-if __name__ == '__main__':
-    sys.exit(main())

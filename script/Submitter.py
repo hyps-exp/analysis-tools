@@ -16,8 +16,8 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
-from catch_module import check_directory
-from calib_run_map import find_entry, param_filename, return_production_run
+from module.catch_module import check_directory
+from module.calib_run_map import find_entry, param_filename, return_production_run
 from make_runlist import return_confname
 
 TARGET_SCRIPT = Path(__file__).resolve().with_name("do_run.sh")

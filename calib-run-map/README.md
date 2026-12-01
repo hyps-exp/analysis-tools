@@ -8,7 +8,7 @@ runs are analyzed to make it and for which runs it is used.
 | `<detector>.toml` | map of one detector (`RF.toml`, `T0.toml`, `TOF.toml`, `SDC.toml`, ...) |
 | `example.toml` | example to copy; its values are for testing, not real ones |
 
-The maps are read only through `script/calib_run_map.py`
+The maps are read only through `script/module/calib_run_map.py`
 (see the [top README](../README.md#calibration-run-map)).
 
 ## Make or change a map
@@ -17,7 +17,7 @@ The maps are read only through `script/calib_run_map.py`
    `<detector>.toml` and replace the values.
 2. Write the entries as described below.
 3. Check the map:
-   `./script/calib_run_map.py calib-run-map/<detector>.toml`
+   `./script/check_map_format.py calib-run-map/<detector>.toml`
 
 ## Format
 
@@ -43,7 +43,7 @@ HDPHC = [
 | `pedestal_run = P` | only where the macro needs it | run used for pedestals; write the run of `input_runs` if the pedestal events are in that run |
 
 The parameter names (`HDPRM`, `HDPHC`, ...) that can be written are
-listed in `PARAM_NAMES` of `script/calib_run_map.py`.
+listed in `PARAM_NAMES` of `script/module/calib_run_map.py`.
 
 ## Rules
 
@@ -99,7 +99,7 @@ FILLING = [
 |---|---|
 | `valid_runs = [A, B]` | runs A to B were taken with this filling pattern |
 | `filename_run = N` | run number used in the name of the output file |
-| `pattern = "A"` | filling pattern: one of `FILLING_PATTERNS` of `script/calib_run_map.py` |
+| `pattern = "A"` | filling pattern: one of `FILLING_PATTERNS` of `script/module/calib_run_map.py` |
 
 An entry of `FILLING` has no `input_runs` and no `pedestal_run`. The
 rules of `valid_runs` are the same as for a parameter.
@@ -107,9 +107,9 @@ rules of `valid_runs` are the same as for a parameter.
 ## Check a map
 
 ```
-./script/calib_run_map.py calib-run-map/TOF.toml                    # check the map and print it
-./script/calib_run_map.py calib-run-map/TOF.toml HDPHC              # only HDPHC
-./script/calib_run_map.py calib-run-map/TOF.toml HDPHC --run 7005   # the entry used for run 7005
+./script/check_map_format.py calib-run-map/TOF.toml                    # check the map and print it
+./script/check_map_format.py calib-run-map/TOF.toml HDPHC              # only HDPHC
+./script/check_map_format.py calib-run-map/TOF.toml HDPHC --run 7005   # the entry used for run 7005
 ```
 
 If the map is correct, the command prints its entries. If not, it

@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from calib_run_map import find_entry, CalibRunMapError, param_filename
+from module.calib_run_map import find_entry, CalibRunMapError, param_filename
 
 # Default source directory
 DEFAULT_DIR = 'output/txt/run{run:05d}'

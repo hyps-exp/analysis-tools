@@ -29,12 +29,12 @@ from typing import Optional
 import subprocess
 from pathlib import Path
 
-from catch_module import parse_args
-from catch_module import check_directory
-from catch_module import program_catch
-from catch_module import program_cft_layer
+from module.catch_module import parse_args
+from module.catch_module import check_directory
+from module.catch_module import program_catch
+from module.catch_module import program_cft_layer
 
-from calib_run_map import find_entry, CalibRunMapError
+from module.calib_run_map import find_entry, CalibRunMapError
 
 # _____________________________________________________________________________
 def main(argv: Optional[list[str]] = None) -> int:
