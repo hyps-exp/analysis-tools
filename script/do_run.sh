@@ -19,7 +19,7 @@ script_dir=$(cd -- "$(dirname -- "$0")" && pwd) || exit 1
 runmanager_dir="$script_dir/../../hyps-analyzer/pro/runmanager"
 python_bin="${PYTHON_EXECUTABLE:-python3}"
 
-cp "$script_dir/../mode-param/runlist_example.yml" "$runmanager_dir/runlist/$file_name" || exit 1
+cp "$script_dir/../runlist_template.yml" "$runmanager_dir/runlist/$file_name" || exit 1
 "$python_bin" "$script_dir/make_runlist.py" "$file_name" "$program" "$start" "$end" "$run_type" "$root_dir" || exit 1
 
 cd "$runmanager_dir" || exit 1

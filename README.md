@@ -79,6 +79,7 @@ it).
 analysis_tools/
 ├── README.md
 ├── .gitignore
+├── runlist_template.yml       # runlist for runmanager without runs; script/do_run.sh copies it for each job
 ├── fit_range/                 # Fit range settings
 │   ├── RF/
 │   │   ├── RF_PHC_param.txt
