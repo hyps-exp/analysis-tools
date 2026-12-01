@@ -33,7 +33,7 @@ interval used by other detectors' PHC fits (USER/BunchInterval).
 ### 0. Generate rootfiles
 Go to `hyps-analyzer` and run `UserHodoscope` for the target run,
 with the conf file that matches the run's current parameters.
-This produces `root/run<run>/run<run>_Hodoscope.root`.
+This produces `rootfile/run<run>/run<run>_Hodoscope.root`.
 
 ### 1. Make HDPRM and USER
 ```bash

@@ -43,7 +43,7 @@ def update_t0_param(run_number: int) -> None:
     script_dir = Path(__file__).resolve().parent
     base_dir = script_dir.parent
     macro = base_dir / 'param-maker' / 'T0' / 'update_T0_param.C'
-    run_dir = base_dir / 'root' / f'run{run_number:05d}'
+    run_dir = base_dir / 'rootfile' / f'run{run_number:05d}'
     root_file = run_dir / f'run{run_number:05d}_Hodoscope.root'
     ped_root_file = run_dir / f'run{run_number:05d}_Hodoscope_pedrun.root'
 

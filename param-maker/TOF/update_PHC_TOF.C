@@ -87,7 +87,7 @@ void update_PHC_TOF(
     const char* param_out = nullptr)
 {
     TString rf = root_file ? TString(root_file)
-                           : base_path(Form("root/run%05d/run%05d_HypsTracking.root", RUN, RUN));
+                           : base_path(Form("rootfile/run%05d/run%05d_HypsTracking.root", RUN, RUN));
 
     // Build TChain from comma-separated file list
     TChain* tree = new TChain("hyps");

@@ -17,7 +17,7 @@ Two rootfiles for the **same run number**, both created by `UserHodoscope`:
   only for the ADC pedestal fit (no beam, so the ADC spectrum is pure
   pedestal)
 
-Both files must sit under `root/run<run>/` for the same `<run>`.
+Both files must sit under `rootfile/run<run>/` for the same `<run>`.
 
 ## Procedure
 0. Run `UserHodoscope` for the physics run and its pedestal run

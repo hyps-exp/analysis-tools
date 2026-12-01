@@ -125,7 +125,7 @@ void make_TOF_ADC_param(
                                         
 {
     TString rf  = root_file ? TString(root_file)
-                            : base_path(Form("root/run%05d/run%05d_Hodoscope.root", RUN, RUN));
+                            : base_path(Form("rootfile/run%05d/run%05d_Hodoscope.root", RUN, RUN));
 
     
     int run_num = RUN;

@@ -105,7 +105,7 @@ static RFPHCConf LoadRFPHCConf()
 
 static TString ResolveRootFileList(const TString& list_str, int run_for_dir)
 {
-    TString dir = base_path(Form("root/run%05d", run_for_dir));
+    TString dir = base_path(Form("rootfile/run%05d", run_for_dir));
     std::string out;
     std::string tok;
     std::istringstream ss(list_str.Data());

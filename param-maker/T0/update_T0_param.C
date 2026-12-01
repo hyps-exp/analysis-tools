@@ -142,7 +142,7 @@ void update_T0_param(
     // tdc_range_str: "fit_lo_up,fit_lo_dn,fit_hi_up,fit_hi_dn" (empty = auto peak-find)
 {
     TString rf  = root_file     ? TString(root_file)
-                                 : base_path(Form("root/run%05d/run%05d_Hodoscope.root", RUN, RUN));
+                                 : base_path(Form("rootfile/run%05d/run%05d_Hodoscope.root", RUN, RUN));
     int run_num = RUN;
     {
         TString bn = gSystem->BaseName(rf);
@@ -150,7 +150,7 @@ void update_T0_param(
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
     TString prf = ped_root_file ? TString(ped_root_file)
-                                 : base_path(Form("root/run%05d/run%05d_Hodoscope_pedrun.root", run_num, run_num));
+                                 : base_path(Form("rootfile/run%05d/run%05d_Hodoscope_pedrun.root", run_num, run_num));
     TString po  = param_out     ? TString(param_out)
                                  : base_path(Form("output/txt/run%05d/run%05d_T0_HDPRM_ADC_TDC.txt", run_num, run_num));
     TString pdf = base_path(Form("output/pdf/run%05d/update_T0_param_%05d.pdf", run_num, run_num));

@@ -42,7 +42,7 @@ def make_rf_phc_param(run_number: int) -> None:
     script_dir = Path(__file__).resolve().parent
     base_dir = script_dir.parent
     macro = base_dir / 'param-maker' / 'RF' / 'make_rf_phc_param.C'
-    run_dir = base_dir / 'root' / f'run{run_number:05d}'
+    run_dir = base_dir / 'rootfile' / f'run{run_number:05d}'
     # Pass an absolute path so the macro uses it as-is instead of
     # resolving it against its own hardcoded default run directory.
     root_file = run_dir / f'run{run_number:05d}_Hodoscope.root'

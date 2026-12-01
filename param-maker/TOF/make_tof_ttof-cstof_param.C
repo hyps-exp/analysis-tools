@@ -80,7 +80,7 @@ void make_tof_ttof_cstof_param(
     const int    HIST_BIN = (int)((hist_hi - hist_lo) / 0.05 + 0.5);  // 0.05 ns/bin
 
     TString rf = root_file ? TString(root_file)
-                           : base_path(Form("root/run%05d/run%05d_HypsTracking.root", RUN, RUN));
+                           : base_path(Form("rootfile/run%05d/run%05d_HypsTracking.root", RUN, RUN));
     int run_num = RUN;
     {
         TString bn = gSystem->BaseName(rf);

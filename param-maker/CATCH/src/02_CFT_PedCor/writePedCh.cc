@@ -49,7 +49,7 @@ int main(int argc, char **argv)
 
   int runnumber = atoi(argv[1]);
 
-  TString filename = Form("../../root/run%05d_CFT.root", runnumber);
+  TString filename = Form("../../rootfile/run%05d_CFT.root", runnumber);
 
   TChain *chain = new TChain("tree");
   chain->Add(filename);
