@@ -105,6 +105,19 @@ def cp_tof_param(dName, file_name, before_file, directory=param_dir):
     return copy_missing(path / before_file, path / file_name)
 
 
+def commit_message(run_no, created):
+    """Return the message of the commit that publishes created.
+
+    The subject has the run given on the command line. The body lists
+    the created files as <param>/<file name>, because the run in a
+    file name can differ from the run given on the command line.
+    gitpush.py adds its own tag at the head of the subject.
+    """
+    lines = [f'create initial param for run{run_no:05d}', '', 'created:']
+    lines += [f'  {name}' for name in created]
+    return '\n'.join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=int)
@@ -138,19 +151,24 @@ def main(argv=None):
                 raise FileNotFoundError(f'copy source not found: {source}')
             copies.append((dName, file_name, before_file, source))
         # Validate every source first, so a missing default cannot leave half a batch.
-        created = 0
+        created = []
         for dName, file_name, before_file, source in copies:
             if args.dry_run:
                 print(f'[dry-run] {source} -> {args.param_dir / dName / file_name}')
-            elif dName == 'HDPRM' and args.flag == 1:
-                created += cp_tof_param(dName, file_name, before_file, args.param_dir)
+                continue
+            if dName == 'HDPRM' and args.flag == 1:
+                done = cp_tof_param(dName, file_name, before_file, args.param_dir)
             else:
-                created += cp_param(dName, file_name, args.param_dir)
+                done = cp_param(dName, file_name, args.param_dir)
+            if done:
+                created.append(f'{dName}/{file_name}')
         if not args.dry_run:
-            print(f'[OK] created {created} initial param files; existing files kept')
+            print(f'[OK] created {len(created)} initial param files; existing files kept')
             if created and not args.no_push:
                 subprocess.run([sys.executable, str(script_dir / 'gitpush.py'),
-                                str(args.param_dir.resolve()), 'Make initial param'],
+                                str(args.param_dir.resolve()),
+                                commit_message(args.run, created),
+                                *created],
                                cwd=script_dir, check=True)
     except (CalibRunMapError, ValueError, OSError, subprocess.CalledProcessError) as error:
         print(f'error: {error}', file=sys.stderr)
