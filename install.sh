@@ -22,14 +22,14 @@ default_root="$HOME/work/HYPS"
 catch_dir="$top_dir/param-maker/CATCH"
 link_names="hyps-analyzer param hyps-geant4"
 
-# Colors (ANSI escape sequences). They are used only when the output is
+# Bold colors (ANSI escape sequences). They are used only when the output is
 # a terminal, so that a log file gets plain text. Set NO_COLOR to turn
 # them off.
 if [ -t 1 ] && [ -t 2 ] && [ -z "${NO_COLOR:-}" ]; then
-    RED=$'\033[0;31m'
-    GREEN=$'\033[0;32m'
-    YELLOW=$'\033[0;33m'
-    CYAN=$'\033[0;36m'
+    RED=$'\033[1;31m'
+    GREEN=$'\033[1;32m'
+    YELLOW=$'\033[1;33m'
+    CYAN=$'\033[1;36m'
     NC=$'\033[0m'
 else
     RED='' GREEN='' YELLOW='' CYAN='' NC=''
