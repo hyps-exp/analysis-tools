@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 
+# _____________________________________________________________________________
 def get_arg(i, default=None, cast=str):
     try:
         return cast(sys.argv[i])
@@ -24,6 +25,7 @@ files = sys.argv[3:]
 AUTO_TAG = "[auto]"
 
 
+# _____________________________________________________________________________
 def auto_message(comment):
     """Return comment with AUTO_TAG at the head of its subject line.
 
@@ -36,10 +38,12 @@ def auto_message(comment):
     return f"{AUTO_TAG} {text}"
 
 
+# _____________________________________________________________________________
 def run_git(directory, *args, check=True):
     return subprocess.run(["git", *args], cwd=directory, check=check)
 
 
+# _____________________________________________________________________________
 def main():
     if path is None or comment is None or not comment.strip():
         print('使い方: python3 gitpush.py <path> "コメント内容" [ファイル ...]')
@@ -86,5 +90,6 @@ def main():
     return 0
 
 
+# _____________________________________________________________________________
 if __name__ == "__main__":
     sys.exit(main())

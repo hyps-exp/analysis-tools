@@ -25,6 +25,7 @@ CREATE_PARAMS = ('DCDRFT', 'DCTDC', 'HDPHC', 'CFTPED', 'CFTPOS',
                  'BGOCALIB', 'CATCHPID', 'HDPRM')
 
 
+# _____________________________________________________________________________
 def load_param(run_no, maps):
     """Resolve required filenames from TOML valid_runs and filename_run."""
     registered = {param for _, param, _ in maps}
@@ -38,6 +39,7 @@ def load_param(run_no, maps):
     return params
 
 
+# _____________________________________________________________________________
 def previous_hdprm(run_no, maps, file_name):
     """Find the distinct HDPRM used immediately before the current interval.
 
@@ -68,6 +70,7 @@ def previous_hdprm(run_no, maps, file_name):
     return previous
 
 
+# _____________________________________________________________________________
 def copy_missing(source, target):
     """Publish a complete copy without replacing an existing target."""
     if target.is_file():
@@ -90,11 +93,13 @@ def copy_missing(source, target):
     return True
 
 
+# _____________________________________________________________________________
 def cp_param(dName, file_name, directory=param_dir):
     path = Path(directory) / dName
     return copy_missing(path / f'{dName}_default', path / file_name)
 
 
+# _____________________________________________________________________________
 def cp_tof_param(dName, file_name, before_file, directory=param_dir):
     path = Path(directory) / dName
     if (path / file_name).is_file():
@@ -105,6 +110,7 @@ def cp_tof_param(dName, file_name, before_file, directory=param_dir):
     return copy_missing(path / before_file, path / file_name)
 
 
+# _____________________________________________________________________________
 def commit_message(run_no, created):
     """Return the message of the commit that publishes created.
 
@@ -118,6 +124,7 @@ def commit_message(run_no, created):
     return '\n'.join(lines)
 
 
+# _____________________________________________________________________________
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=int)
@@ -176,5 +183,6 @@ def main(argv=None):
     return 0
 
 
+# _____________________________________________________________________________
 if __name__ == '__main__':
     sys.exit(main())

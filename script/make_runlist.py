@@ -8,7 +8,7 @@ from typing import Tuple, Optional
 from module.calib_run_map import return_production_run
 
 
-
+# _____________________________________________________________________________
 def get_arg(i, default=None, cast=str):
     try:
         return cast(sys.argv[i])
@@ -26,6 +26,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 RUNMANAGER_DIR = SCRIPT_DIR.parent.parent / "hyps-analyzer/pro/runmanager"
 ROOT_DIRECTORY = Path("/group/had/sks/HYPS/param-make/rootfile")
 
+
+# _____________________________________________________________________________
 def return_confname(run_no: int, conf_txt=None):
     """Read conf.txt and return the conf name covering run_no, or None.
 
@@ -67,7 +69,8 @@ def return_confname(run_no: int, conf_txt=None):
     return None
 
 
-def main():
+# _____________________________________________________________________________
+def write_runlist():
     if (len(sys.argv) != 7 or not name or not program or not dir_root or
             start_run is None or end_run is None or
             start_run < 0 or end_run < start_run):
@@ -102,9 +105,18 @@ def main():
             out.write(f"    buff:  {root_directory}\n")
             out.write("\n")
     print("Making runlist.yml is Finished")
-        
-if __name__ == "__main__":
+
+
+# _____________________________________________________________________________
+def main() -> int:
     try:
-        main()
+        write_runlist()
     except (OSError, ValueError) as error:
-        sys.exit(f"Error: {error}")
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+# _____________________________________________________________________________
+if __name__ == "__main__":
+    sys.exit(main())

@@ -398,11 +398,13 @@ def return_production_run(start:int, end:int) -> list[int]:
 
 
 # Shared naming and interval selection; all TOML reads go through load_map().
+# _____________________________________________________________________________
 def _check_run(run: int) -> None:
     if isinstance(run, bool) or not isinstance(run, int) or run < 0:
         raise ValueError(f'run must be a nonnegative integer (got {run!r})')
 
 
+# _____________________________________________________________________________
 def param_filename(param: str, filename_run: Optional[int] = None) -> str:
     """Return one filename. Fixed names do not require a run number."""
     if param in FIXED_NAMES:
@@ -414,6 +416,7 @@ def param_filename(param: str, filename_run: Optional[int] = None) -> str:
     return RUN_NAME_FORMATS[param].format(run=filename_run)
 
 
+# _____________________________________________________________________________
 def load_maps(map_dir: Optional[Path] = None):
     """Read naming maps, validating each detector with load_map()."""
     folder = Path(map_dir if map_dir is not None else MAP_DIR)
@@ -432,6 +435,7 @@ def load_maps(map_dir: Optional[Path] = None):
     return result
 
 
+# _____________________________________________________________________________
 def entry_priority(entry):
     """Compare original valid_runs without replacing an unknown end."""
     if entry.valid_to is None:
@@ -439,6 +443,7 @@ def entry_priority(entry):
     return (0, entry.valid_to - entry.valid_from + 1)
 
 
+# _____________________________________________________________________________
 def select_param_names(run_no, maps):
     """Use the narrowest valid_runs covering run_no for each parameter.
 

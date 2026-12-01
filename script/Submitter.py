@@ -22,6 +22,8 @@ from make_runlist import return_confname
 
 TARGET_SCRIPT = Path(__file__).resolve().with_name("do_run.sh")
 
+
+# _____________________________________________________________________________
 def build_params(number: int, key: str):
     if key == "DC_make":
         entry = find_entry("SDC", "DCTDC", number)
@@ -89,6 +91,7 @@ def build_params(number: int, key: str):
         raise ValueError(f"Unsupported key: {key}")
 
 
+# _____________________________________________________________________________
 def prepare_jobs(*lists):
     jobs = []
     for data in lists:
@@ -112,6 +115,7 @@ def prepare_jobs(*lists):
     return jobs
 
 
+# _____________________________________________________________________________
 def check_inputs(jobs):
     checked = set()
     for program, first, last, output, run_type in jobs:
@@ -126,6 +130,7 @@ def check_inputs(jobs):
                 checked.add(run)
 
 
+# _____________________________________________________________________________
 def read_job_status(job):
     try:
         with job["status_path"].open() as f:
@@ -158,6 +163,7 @@ def read_job_status(job):
     return all_done, "; ".join(messages)
 
 
+# _____________________________________________________________________________
 def wait_jobs(jobs):
     pending = list(jobs)
     previous = {}
@@ -197,6 +203,7 @@ def wait_jobs(jobs):
     return 0
 
 
+# _____________________________________________________________________________
 def launch_tmux(run, *lists, dry_run=False):
     jobs = prepare_jobs(*lists)
     worker = TARGET_SCRIPT
@@ -251,6 +258,7 @@ def launch_tmux(run, *lists, dry_run=False):
     return launched
 
 
+# _____________________________________________________________________________
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=int)
@@ -276,5 +284,6 @@ def main() -> None:
         parser.exit(1, f"Error: {error}\n")
 
 
+# _____________________________________________________________________________
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

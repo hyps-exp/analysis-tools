@@ -14,11 +14,13 @@ base_dir = Path(__file__).resolve().parent.parent
 conf_dir = base_dir / 'param' / 'conf'
 
 
+# _____________________________________________________________________________
 def load_param(run_no, maps):
     """Resolve this run with the common filename/interval selection rules."""
     return select_param_names(run_no, maps)
 
 
+# _____________________________________________________________________________
 def build_conf_plans(map_dir=MAP_DIR):
     """Return (conf_list, gaps); each conf row is (first, last, name, params)."""
     maps = load_maps(map_dir)
@@ -60,6 +62,7 @@ def build_conf_plans(map_dir=MAP_DIR):
     return conf_list, gaps
 
 
+# _____________________________________________________________________________
 def write_conf(conf, params):
     """Write the same conf items as the original script, with TOML filenames."""
     conf.write('# Generated from calib-run-map/*.toml by make_conf.py.\n\n')
@@ -90,12 +93,14 @@ def write_conf(conf, params):
     conf.write(f"CATCHPID:       ../CATCHPID/{params['CATCHPID']}\n")
 
 
+# _____________________________________________________________________________
 def write_conf_list(out, conf_list):
     out.write('# first_run last_run conf_file\n')
     for first, last, conf_name, _ in conf_list:
         out.write(f'{first} {-1 if last is None else last} {conf_name}\n')
 
 
+# _____________________________________________________________________________
 def write_outputs(conf_list, output_dir):
     """Stage complete files, then replace them; publish conf.txt last."""
     confs = {}
@@ -142,6 +147,7 @@ def write_outputs(conf_list, output_dir):
     return len(confs)
 
 
+# _____________________________________________________________________________
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--map-dir', type=Path, default=MAP_DIR)
@@ -163,5 +169,6 @@ def main(argv=None):
     return 0
 
 
+# _____________________________________________________________________________
 if __name__ == '__main__':
     sys.exit(main())
