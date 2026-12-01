@@ -20,13 +20,12 @@
 /build
 /data*
 /lib
-/root*
 /runmanager
 /hyps-analyzer
+/hyps-geant4
 /param
 /fig
 /tmp
-/output
 
 # CATCH build
 /param-maker/CATCH/bin/

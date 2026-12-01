@@ -27,7 +27,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 # hyps-analyzer and param at the top of this repository (see README.md).
 RUNMANAGER_DIR = SCRIPT_DIR.parent / "hyps-analyzer" / "runmanager"
 CONF_DIR = SCRIPT_DIR.parent / "param" / "conf"
-ROOT_DIRECTORY = Path("/group/had/sks/HYPS/param-make/rootfile")
+ROOT_DIRECTORY = Path("/group/had/sks/HYPS/param-maker_out/rootfile")
 
 
 # _____________________________________________________________________________
