@@ -1,4 +1,4 @@
-## param tools
+# analysis-tools
 
 ## Requirements
 
@@ -6,33 +6,59 @@ The scripts in `script/` run in the conda environment that is used for
 the Analyzer. `script/module/calib_run_map.py` needs the `tomli` package in
 that environment (Python 3.10 or older):
 
-```
+```bash
 conda activate <your environment>
 conda install tomli
 ```
 
-## Symbolic links
+## Installation
 
-The scripts find the analyzer and the parameters through symbolic links
-at the top of this repository, so that no path of your environment is
-written in a script. Make them once after cloning:
+Clone this repository in the environment of
+[Requirements](#requirements), and run `install.sh`:
 
-| link | points to | used by |
+```bash
+git clone https://github.com/hyps-exp/analysis-tools.git
+cd analysis-tools
+./install.sh
+```
+
+`install.sh` makes the following three symbolic links at the top of
+this repository, and also builds the programs of CATCH.
+
+- `hyps-analyzer`
+- `param`
+- `hyps-geant4`
+
+It can be run again at any time: a link that already exists is kept as
+it is.
+
+> [!NOTE]
+> `install.sh` makes the links to the default places below. If your
+> directories are in other places, make the links again by yourself,
+> for example `ln -sfn <your directory> hyps-analyzer`.
+>
+> - `hyps-analyzer` points to `~/work/HYPS/hyps-analyzer/pro`
+> - `param` points to `~/work/HYPS/param/pro`
+> - `hyps-geant4` points to `~/work/HYPS/hyps-geant4/pro`
+
+`output` and `rootfile` are symbolic links kept in this repository.
+They point to the directories that everyone shares:
+
+| link | points to | holds |
 |---|---|---|
-| `hyps-analyzer` | the directory of the analyzer that has `bin/` and `runmanager/` | `script/Submitter.py`, `script/do_run.sh`, `script/make_runlist.py` |
-| `param` | the directory of the parameters that has `conf/` | the scripts that read or write conf and parameter files |
+| `output` | `/group/had/sks/HYPS/param-maker_out/output` | the text and PDF files that the macros write |
+| `rootfile` | `/group/had/sks/HYPS/param-maker_out/rootfile` | the ROOT files of the analyzer that the macros read |
 
-For example, when the analyzer and the parameters are in `pro/`
-directories next to this repository:
+> [!CAUTION]
+> Do not make or change `output` and `rootfile` by yourself.
+>
+> If you already have a directory named `output` or `rootfile` here,
+> move it away before `git pull`: git replaces it with the link and
+> removes the files in it without a warning.
 
-```
-ln -s ../hyps-analyzer/pro hyps-analyzer
-ln -s ../param/pro param
-```
-
-`script/do_run.sh` writes the real paths of these links into the
-runlist that it makes from `runlist_template.yml`, so the template has
-no path to edit.
+`script/do_run.sh` writes the real paths of `hyps-analyzer` and `param`
+into the runlist that it makes from `runlist_template.yml`, so the
+template has no path to edit.
 
 ## Calibration run map
 
@@ -71,7 +97,7 @@ entry.pedestal_run                      # pedestal run (None if the entry has no
 writes the output of the scripts above into the shared `param/<TYPE>/`
 file for a run, instead of editing it by hand:
 
-```
+```bash
 ./script/param_writer.sh <run_number> <param_type> <detector> [input_run]
 ```
 
@@ -99,104 +125,32 @@ it).
 ## Directory Structure
 
 ```
-analysis_tools/
+analysis-tools/
 ├── README.md
 ├── .gitignore
-├── runlist_template.yml       # runlist for runmanager without runs; script/do_run.sh copies it for each job
-├── fit_range/                 # Fit range settings
-│   ├── RF/
-│   │   ├── RF_PHC_param.txt
-│   │   └── rf_fit_conf.txt
-│   └── TOF/
-│       └── tof_mip_fit_range.txt
-├── param-maker/               # Parameter generation tools
+├── install.sh              # make the symbolic links and build the programs of CATCH (run once after cloning)
+├── production.lst          # production runs, one run number in a line
+├── runlist_template.yml    # runlist for runmanager without runs; script/do_run.sh copies it for each job
+├── calib-run-map/          # calibration run maps, one TOML file for each detector
+├── config/                 # settings read by the macros (fit ranges, coefficients)
 │   ├── CATCH/
-│   │   ├── Makefile.org
-│   │   ├── include/
-│   │   │   ├── DetectorID.hh
-│   │   │   └── PathID.hh
-│   │   └── src/
-│   │       ├── 01_CATCH_HDPRM_TDC/
-│   │       │   ├── bgo_hdprm_tdc.cc
-│   │       │   ├── cft_hdprm_tdc.cc
-│   │       │   └── piid_hdprm_tdc.cc
-│   │       ├── 02_CFT_PedCor/
-│   │       │   ├── makePedestalCorrection.cc
-│   │       │   ├── makePedestalCorrection2.cc
-│   │       │   ├── pedestal_channel.txt -> pedestal_channel_01215.txt
-│   │       │   ├── pedestal_channel_01215.txt
-│   │       │   └── writePedCh.cc
-│   │       └── 03_CFT_PosCor/
-│   │           ├── 01_PHI/
-│   │           │   ├── MergePhiPosCor.cc
-│   │           │   └── calPhiResidual_16layer.cc
-│   │           └── 02_UV/
-│   │               ├── calPosUV_lin.cc
-│   │               ├── calPosUV_point.cc
-│   │               ├── calPosUV_res.cc
-│   │               └── calPosUV_res2.cc
 │   ├── RF/
-│   │   ├── make_rf_param.C
-│   │   └── make_rf_phc_param.C
 │   ├── SDC/
-│   │   └── make_param/
-│   │       ├── initial_XT_SDCIn.C
-│   │       ├── initial_XT_SDCOut.C
-│   │       ├── update_XT_SdcIn.C
-│   │       └── update_XT_SdcOut.C
-│   ├── T0/
-│   │   └── update_T0_param.C
-│   ├── TAG/
-│   │   ├── EGammaCalib_share.cc
-│   │   ├── check_tag_pl.C
-│   │   └── check_tag_sf.C
 │   └── TOF/
-│       ├── make_TOF_ADC_param.C
-│       ├── make_tof_ttof-cstof_param.C
-│       ├── make_tof_ttof-stof_param.C
-│       ├── make_tof_ud_param.C
-│       └── update_PHC_TOF.C
-├── script/                    # Analysis scripts (run with a run number)
-│   ├── Initialize.sh           # build the CATCH executables (run first)
-│   ├── sample.py                # template for new scripts
-│   ├── catch_01_hdprm_tdc.py    # CATCH HDPRM TDC calibration
-│   ├── catch_02_cft_pedcor.py   # CFT pedestal correction
-│   ├── t0_01_update_param.py    # T0 ADC/TDC calibration
-│   ├── tof_01_tdc_param.py      # TOF Up/Down TDC calibration
-│   ├── tof_02_adc_param.py      # TOF ADC calibration
-│   ├── tof_03_ttof_stof_param.py # TOF abs. timing (tTofCalc-stof); needs tof_01's output
-│   ├── tof_04_phc_param.py      # TOF time-walk (PHC) calibration
-│   ├── tof_05_ttof_cstof_param.py # TOF abs. timing (cstof-tTofCalc); needs tof_04's output
-│   ├── rf_01_rf_param.py        # RF timing calibration
-│   ├── rf_02_rf_phc_param.py    # RF time-walk (PHC) calibration
-│   ├── sdc_initial_dctdc.py     # SDC DCTDC initial calibration
-│   ├── sdc_update_dctdc.py      # SDC DCTDC update calibration
-│   ├── sdc_initial_dcdrft.py    # SDC DCDRFT initial calibration (SdcIn + SdcOut)
-│   ├── sdc_update_dcdrft.py     # SDC DCDRFT update calibration (SdcIn + SdcOut)
-│   ├── tag_pl_01_hdprm_tdc.py   # Tag-PL HDPRM TDC calibration
-│   ├── tag_sf_01_hdprm_tdc.py   # Tag-SF HDPRM TDC calibration
-│   ├── check_map_format.py      # check the format of a calib-run-map/*.toml and print it
-│   ├── param_writer.py          # merge/copy analysis output into param/<TYPE>/
-│   ├── param_writer.sh          # wrapper: ./param_writer.sh <run_number> <param_type> <detector> [input_run]
-│   └── module/                  # modules imported by the scripts (not run as commands)
-│       ├── calib_run_map.py     # read calib-run-map/*.toml
-│       ├── catch_module.py      # helpers of the catch_*, tag_* scripts and Submitter.py
-│       └── sdc_module.py        # helpers of the sdc_* scripts (run a ROOT macro, keep numbered copies)
-├── output     -> ../hyps-analyzer/dev/root/demooutput      (symlink)
-│   └── run07013/
-│       ├── run07013_T0_HDPRM_ADC_TDC.txt
-│       ├── run07013_TOF_HDPRM_ADC.txt
-│       ├── run07013_TOF_HDPRM_TDC.txt
-│       ├── run07013_TOF_HDPRM_ttof-stof.txt
-│       ├── run07013_TOF_HDPHC.txt
-│       ├── run07013_TOF_HDPHC_ttof-cstof.txt
-│       ├── run07013_RF_HDPRM_TDC.txt
-│       ├── run07013_RF_USER_Bunch.txt
-│       └── run07013_RF_HDPHC.txt
-├── root       -> ../hyps-analyzer/dev/root/demoparammake   (symlink)
-│   └── run07013/
-│       ├── run07013_Hodoscope.root
-│       ├── run07013_Hodoscope_pedrun.root
-│       └── run07013_HypsTracking.root
-└── hyps-analyzer -> ../hyps-analyzer/pro                   (symlink, see "Symbolic links")
+├── images/                 # images shown in the README files
+├── include/                # header shared by the macros
+├── param-maker/            # macros and programs that make the parameters
+│   ├── CATCH/              # C++ programs; install.sh builds them
+│   ├── RF/
+│   ├── SDC/
+│   ├── T0/
+│   ├── TAG/
+│   └── TOF/
+├── script/                 # scripts to run
+│   └── module/             # modules imported by the scripts (not run as commands)
+├── hyps-analyzer           # symbolic link (ex. ~/work/HYPS/hyps-analyzer/pro)
+├── param                   # symbolic link (ex. ~/work/HYPS/param/pro)
+├── output                  # symbolic link in this repository, to the shared directory
+├── rootfile                # symbolic link in this repository, to the shared directory
+└── hyps-geant4             # symbolic link (ex. ~/work/HYPS/hyps-geant4/pro)
 ```
