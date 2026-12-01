@@ -29,20 +29,11 @@ if [[ ! -d "$BUILD_DIR" ]]; then
 fi
 
 if [[ ! -f "${BUILD_DIR}/Makefile" ]]; then
-
-    if [[ ! -f "${BUILD_DIR}/Makefile.org" ]]; then
-        echo -e "${RED}[ERROR]${NC} Makefile.org not found."
-        exit 1
-    fi
-
-    echo -e "${GREEN}[INFO]${NC} Makefile not found."
-    echo -e "${GREEN}[INFO]${NC} Copying Makefile.org to Makefile."
-
-    cp "${BUILD_DIR}/Makefile.org" "${BUILD_DIR}/Makefile"
-
-else
-    echo -e "${GREEN}[INFO]${NC} Makefile already exists."
+    echo -e "${RED}[ERROR]${NC} Makefile not found: ${BUILD_DIR}/Makefile"
+    exit 1
 fi
+
+echo -e "${GREEN}[INFO]${NC} Makefile found."
 
 # =================================
 # Execute make

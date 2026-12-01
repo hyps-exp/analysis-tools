@@ -28,8 +28,7 @@
 /tmp
 /output
 
-# CATCH build (param-maker/CATCH/Makefile is a copy of Makefile.org)
-/param-maker/CATCH/Makefile
+# CATCH build
 /param-maker/CATCH/bin/
 /param-maker/CATCH/build/
 
