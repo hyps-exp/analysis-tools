@@ -193,7 +193,7 @@ void make_tof_ttof_stof_param(
 
     TCanvas* c = new TCanvas("c_abs", "TOF Abs Timing Fit", 1800, 2500);
 
-    // ヘッダーパッド: 使用した条件を表示
+    // Header pad: show the conditions that were used
     TPad* pad_hdr = new TPad("pad_hdr", "", 0.0, 0.96, 1.0, 1.0);
     pad_hdr->SetMargin(0.01, 0.01, 0.05, 0.05);
     pad_hdr->Draw();

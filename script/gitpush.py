@@ -46,14 +46,14 @@ def run_git(directory, *args, check=True):
 # _____________________________________________________________________________
 def main():
     if path is None or comment is None or not comment.strip():
-        print('使い方: python3 gitpush.py <path> "コメント内容" [ファイル ...]')
-        print('  ファイルを指定すると、そのファイルだけをコミットします。')
-        print('  指定しないと、<path> 以下の変更を全てコミットします。')
+        print('usage: python3 gitpush.py <path> "<comment>" [file ...]')
+        print('  With files, only these files are committed.')
+        print('  Without files, every change under <path> is committed.')
         return 1
 
     directory = Path(path).expanduser().resolve()
     if not directory.is_dir():
-        print(f"ディレクトリが存在しません: {directory}")
+        print(f"error: no such directory: {directory}")
         return 1
 
     # With files, only they are added and committed: other changes
@@ -80,7 +80,7 @@ def main():
         committed = True
         run_git(directory, "push")
     except (subprocess.CalledProcessError, OSError) as error:
-        print(f"Gitの処理に失敗しました: {error}", file=sys.stderr)
+        print(f"error: git failed: {error}", file=sys.stderr)
         if committed:
             print(
                 file=sys.stderr,

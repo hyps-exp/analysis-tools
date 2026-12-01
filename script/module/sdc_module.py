@@ -68,11 +68,11 @@ def copy_with_version(directory: Path, filename: str) -> Optional[Path]:
     """
     directory = Path(directory)
     if not directory.is_dir():
-        print(f'失敗: ディレクトリが存在しません: {directory}')
+        print(f'error: no such directory: {directory}')
         return None
     src = directory / filename
     if not src.is_file():
-        print(f'失敗: ファイルが見つかりません: {src}')
+        print(f'error: no such file: {src}')
         return None
 
     stem, suffix = src.stem, src.suffix
@@ -87,7 +87,7 @@ def copy_with_version(directory: Path, filename: str) -> Optional[Path]:
     try:
         shutil.copy2(src, dst)  # keeps the time stamp of the file
     except OSError as e:
-        print(f'失敗: {e}')
+        print(f'error: cannot copy: {e}')
         return None
-    print(f'コピーしました: {src.name} -> {dst.name}')
+    print(f'copied: {src.name} -> {dst.name}')
     return dst

@@ -14,7 +14,7 @@
 namespace DCTdcT0Settings {
   constexpr const char* kRootDirectory = "../../../rootfile/run%05d/";
   constexpr const char* kDctdcDirectory = "../../../output/txt/run%05d/";
-  constexpr const char* kPdfDirectory = "../../../output/pdf/run%05d/";  // ユーザー設定を保持
+  constexpr const char* kPdfDirectory = "../../../output/pdf/run%05d/";  // kept as the user set it
 
   constexpr const char* kDctdcNameFormat = "run%05d_DC_DCTDC_TDC.txt";
   constexpr const char* kPdfNameFormat = "make_dctdc_t0_run%05d.pdf";
@@ -49,7 +49,7 @@ namespace DCTdcT0Settings {
 #include <sys/stat.h>
 
 // ============================================================================
-// 2. 内部データとフィット判定
+// 2. Internal data and the decision on a fit
 // ============================================================================
 namespace DCTdcT0Early {
   using Key=std::pair<int,int>;
@@ -123,7 +123,7 @@ inline std::string windowDecision(const Fit& nominal,const Fit& narrow,const Fit
   inline bool target(int l){
     return sdc::index(l)>=0;
   }
-  // 入力DCTDC・任意のfit窓設定を読み込む。
+  // Read the input DCTDC, or the optional fit window settings.
   inline std::string read(const char* path){
     std::ifstream f(path);
     if(!f)throw std::runtime_error(std::string("Cannot read ")+path);
@@ -468,7 +468,7 @@ inline std::string windowDecision(const Fit& nominal,const Fit& narrow,const Fit
       r.total=NAN; // histogram fallback has no fitted statistical uncertainty
     }
   }
-  // 全ワイヤーをfitし、最後にPDFとDCTDCへ直接書き込む。
+  // Fit all the wires, then write the PDF and the DCTDC directly.
   inline std::vector<Result> Run(const char* inRoot,const char* outRoot,const char* tdcPath,const char* output,const char* pdfOutput,const char* windowCsv="",double minCounts=500,double search=40,double maxError=2,double stabilityTol=kStabilityMin,int plateauOrder=1,double earlyNs=0){
     if(!std::isfinite(minCounts)||!std::isfinite(search)||!std::isfinite(maxError)||!std::isfinite(stabilityTol)||minCounts<=0||search<0||maxError<=0||stabilityTol<=0||(plateauOrder<0||plateauOrder>2))throw std::runtime_error("Invalid fit settings");
     auto text=read(tdcPath);
@@ -757,7 +757,7 @@ inline std::string windowDecision(const Fit& nominal,const Fit& narrow,const Fit
 }
 
 // ============================================================================
-// 3. パスの確認と2ファイルの出力
+// 3. Check the paths and write the two files
 // ============================================================================
 namespace DCTdcT0Early {
   inline std::string expandOutput(const char* raw) {
@@ -783,7 +783,7 @@ namespace DCTdcT0Early {
     if (dc.empty() || tdc.empty())
       throw std::runtime_error("DCTDC input and output filenames are required");
 
-    // PDF名が空なら、DCTDCのファイル名に.pdfを付ける。
+    // If the PDF name is empty, add .pdf to the filename of the DCTDC.
     const std::string name = pdfName && pdfName[0]
         ? pdfName : std::string(gSystem->BaseName(dc.c_str())) + ".pdf";
     if (name.find('/') != std::string::npos || name.size() < 5 ||
@@ -791,7 +791,7 @@ namespace DCTdcT0Early {
       throw std::runtime_error("pdfName must be a filename ending in .pdf (no directory)");
     const std::string pdf = expandOutput(pdfDirectory) + "/" + name;
 
-    // 上書き可能か、入力と同じファイルでないかを確認する。
+    // Check that the file can be overwritten and is not the same file as the input.
     for (const auto& dest : {dc, pdf}) {
       struct stat outputStat;
       if (::stat(dest.c_str(), &outputStat) == 0) {
@@ -828,10 +828,10 @@ namespace DCTdcT0Early {
 }
 
 // ============================================================================
-// 4. 引数から入力パスと出力名を組み立てる
+// 4. Build the input paths and the output names from the arguments
 // ============================================================================
 namespace DCTdcT0Early {
-  // ディレクトリにもファイル名にも使える。%sは省略可能。
+  // Can be used for a directory and for a filename. %s can be omitted.
   inline std::string runPattern(const char* pattern, int run,
                                 const std::string& tag = "") {
     std::string value = pattern ? pattern : "";
@@ -891,8 +891,8 @@ namespace DCTdcT0Early {
 }
 
 // ============================================================================
-// 5. ROOTから呼ぶ関数
-//    In ROOT、Out ROOT、run番号、時間シフト[ns]、前回のDCTDC
+// 5. Function called from ROOT
+//    In ROOT, Out ROOT, run number, time shift [ns], previous DCTDC
 // ============================================================================
 void make_dctdc_t0(
     const char* inRoot = "07162_In",

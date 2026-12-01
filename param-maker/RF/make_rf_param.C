@@ -142,7 +142,7 @@ void make_rf_param(
     std::printf("Param out    : %s\n", po.Data());
     std::printf("User  out    : %s\n\n", uo.Data());
 
-    // RF バンチ間隔を TDC counts に換算（mode ごとに異なるため bunch_interval から動的に算出）
+    // Convert the RF bunch interval to TDC counts (calculated from bunch_interval, because it differs between modes)
     const double kBunchCounts = bunch_interval * kTdcCountsPerNs;
     std::printf("Bunch spacing: %.1f TDC counts (%.6g ns)\n\n", kBunchCounts, bunch_interval);
 

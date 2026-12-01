@@ -218,7 +218,7 @@ static bool FitOneSide(TH2D* h2, const char* label,
         if (std::isnan(peak) || std::isnan(sigma) || sigma <= 0.0 || norm <= 0.0) continue;
         if (std::abs(peak - peak_seed) > gauss_range) continue;
 
-        // 誤差 = sigma / sqrt(N) (最小 0.005 ns)
+        // error = sigma / sqrt(N) (0.005 ns at least)
         double neff = std::max(norm * sigma * std::sqrt(2.0 * M_PI)
                                / (h2->GetYaxis()->GetBinWidth(1)), 5.0);
         double yerr = std::max(sigma / std::sqrt(neff), 0.005);
