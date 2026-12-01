@@ -1,7 +1,7 @@
 # Calibration run map of CATCH.
 # How to write it is described in calib-run-map/README.md.
 # After editing, check it from the top of the repository:
-#   ./script/check_map_format.py calib-run-map/RF.toml
+#   ./script/check_map_format.py calib-run-map/CATCH.toml
 
 HDPRM = [
   { valid_runs = [6891, 6903], filename_run = 7029, input_runs = [7029, 7361] },

@@ -1,7 +1,7 @@
-# Calibration run map of RF.
+# Calibration run map of USER.
 # How to write it is described in calib-run-map/README.md.
 # After editing, check it from the top of the repository:
-#   ./script/check_map_format.py calib-run-map/RF.toml
+#   ./script/check_map_format.py calib-run-map/USER.toml
 
 USER = [
   { valid_runs = [7000, 7162], filename_run = 7000 },
