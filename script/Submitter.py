@@ -215,7 +215,14 @@ def launch_tmux(run, *lists, dry_run=False):
             raise ValueError("tmux was not found")
     batch = uuid4().hex[:8]
     worker_path = os.pathsep.join(dict.fromkeys(os.get_exec_path()))
-    runmanager_dir = (worker.parent / "../../hyps-analyzer/pro/runmanager").resolve()
+    # The analyzer is found through the symbolic link hyps-analyzer at
+    # the top of this repository (see README.md).
+    runmanager_dir = (worker.parent.parent / "hyps-analyzer" / "runmanager").resolve()
+    if not dry_run and not runmanager_dir.is_dir():
+        raise ValueError(
+            f"{runmanager_dir} is not a directory; make a symbolic link named "
+            "hyps-analyzer at the top of this repository to the directory "
+            "of the analyzer that has bin/ and runmanager/")
     launched = []
     for i, data in enumerate(jobs, start=1):
         program, first, last, output, run_type = data

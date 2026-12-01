@@ -23,7 +23,10 @@ Flag            = get_arg(5)
 dir_root        = get_arg(6)
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-RUNMANAGER_DIR = SCRIPT_DIR.parent.parent / "hyps-analyzer/pro/runmanager"
+# The analyzer and the parameters are found through the symbolic links
+# hyps-analyzer and param at the top of this repository (see README.md).
+RUNMANAGER_DIR = SCRIPT_DIR.parent / "hyps-analyzer" / "runmanager"
+CONF_DIR = SCRIPT_DIR.parent / "param" / "conf"
 ROOT_DIRECTORY = Path("/group/had/sks/HYPS/param-make/rootfile")
 
 
@@ -36,7 +39,7 @@ def return_confname(run_no: int, conf_txt=None):
     """
     if isinstance(run_no, bool) or not isinstance(run_no, int) or run_no < 0:
         raise ValueError('run must be a nonnegative integer')
-    path = Path(conf_txt) if conf_txt is not None else Path(__file__).resolve().parent.parent / 'param/conf/conf.txt'
+    path = Path(conf_txt) if conf_txt is not None else CONF_DIR / 'conf.txt'
     records = []
     widths = set()
     for number, line in enumerate(path.read_text().splitlines(), 1):
@@ -96,11 +99,14 @@ def write_runlist():
 
     root_directory.mkdir(parents=True, exist_ok=True)
     runlist = RUNMANAGER_DIR / "runlist" / name
+    # The real path of the conf directory, so that the runlist does not
+    # depend on where the work directory of runmanager is.
+    conf_dir = CONF_DIR.resolve()
     with open(runlist, 'a') as out:
         for r, conf in records:
             out.write(f"  {r}:\n")
             out.write(f"    bin: ./bin/{program}\n")
-            out.write(f"    conf:  ../../param/pro/conf/{conf}\n")
+            out.write(f"    conf:  {conf_dir / conf}\n")
             out.write(f"    root:  {root_directory}\n")
             out.write(f"    buff:  {root_directory}\n")
             out.write("\n")

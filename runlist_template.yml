@@ -19,8 +19,12 @@
 #____________________________________________________
 # work directory path
 # The following paths must be relative to this path
+#
+# script/do_run.sh writes the real path of the symbolic link
+# hyps-analyzer in place of @WORKDIR@, and that of param/conf in place
+# of @CONF_DIR@. Do not write a path here.
 
-WORKDIR: ~/work/HYPS/hyps-analyzer/pro
+WORKDIR: @WORKDIR@
 
 #____________________________________________________
 # default setting
@@ -34,7 +38,7 @@ DEFAULT:
   nproc: 18
   buff:  /group/had/sks/HYPS/hoge
   bin:   ./bin/SdcInTracking 
-  conf:  ../../param/pro/conf/analyzer_hyps.conf
+  conf:  @CONF_DIR@
   data:  /hsm/had/sks/HYPS/rawdata
   root:  /group/had/sks/HYPS/hogehoge
 

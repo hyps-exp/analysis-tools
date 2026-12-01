@@ -11,6 +11,29 @@ conda activate <your environment>
 conda install tomli
 ```
 
+## Symbolic links
+
+The scripts find the analyzer and the parameters through symbolic links
+at the top of this repository, so that no path of your environment is
+written in a script. Make them once after cloning:
+
+| link | points to | used by |
+|---|---|---|
+| `hyps-analyzer` | the directory of the analyzer that has `bin/` and `runmanager/` | `script/Submitter.py`, `script/do_run.sh`, `script/make_runlist.py` |
+| `param` | the directory of the parameters that has `conf/` | the scripts that read or write conf and parameter files |
+
+For example, when the analyzer and the parameters are in `pro/`
+directories next to this repository:
+
+```
+ln -s ../hyps-analyzer/pro hyps-analyzer
+ln -s ../param/pro param
+```
+
+`script/do_run.sh` writes the real paths of these links into the
+runlist that it makes from `runlist_template.yml`, so the template has
+no path to edit.
+
 ## Calibration run map
 
 `calib-run-map/<detector>.toml` tells, for each parameter of one
@@ -175,5 +198,5 @@ analysis_tools/
 │       ├── run07013_Hodoscope.root
 │       ├── run07013_Hodoscope_pedrun.root
 │       └── run07013_HypsTracking.root
-└── runmanager -> ../hyps-analyzer/dev/runmanager           (symlink)
+└── hyps-analyzer -> ../hyps-analyzer/pro                   (symlink, see "Symbolic links")
 ```
