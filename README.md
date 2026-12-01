@@ -156,7 +156,8 @@ analysis_tools/
 │   ├── param_writer.sh          # wrapper: ./param_writer.sh <run_number> <param_type> <detector> [input_run]
 │   └── module/                  # modules imported by the scripts (not run as commands)
 │       ├── calib_run_map.py     # read calib-run-map/*.toml
-│       └── catch_module.py      # helpers of the catch_*, tag_* scripts and Submitter.py
+│       ├── catch_module.py      # helpers of the catch_*, tag_* scripts and Submitter.py
+│       └── sdc_module.py        # helpers of the sdc_* scripts (run a ROOT macro, keep numbered copies)
 ├── output     -> ../hyps-analyzer/dev/root/demooutput      (symlink)
 │   └── run07013/
 │       ├── run07013_T0_HDPRM_ADC_TDC.txt

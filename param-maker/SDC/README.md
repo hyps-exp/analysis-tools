@@ -284,7 +284,9 @@ If omitted, `input_run` is taken from the first `input_runs` value
 An explicit input run must satisfy the TOML entry.
 
 After generating candidates, all four initial/update wrappers call
-[`copy_with_ver.py`](script/copy_with_ver.py) to save a numbered copy
+`copy_with_version()` of
+[`script/module/sdc_module.py`](../../script/module/sdc_module.py)
+to save a numbered copy
 such as `run07162_DC_DCDRFT_in_ver1.txt` in the same directory.
 The unversioned candidate remains and is overwritten by a later run;
 `param_writer.sh` reads this **unversioned** file, not the numbered copies.

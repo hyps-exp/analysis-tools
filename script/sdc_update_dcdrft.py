@@ -30,14 +30,11 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, Sequence, Union
-from sdc_initial_dcdrft import run_copy
+from typing import Optional
 
-MAKE_PARAM_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'make_param')
- 
-MacroArg = Union[str, int]
- 
- 
+from module.sdc_module import MAKE_PARAM_DIR, copy_with_version, run_macro
+
+
 # _____________________________________________________________________________
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -45,21 +42,6 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser.add_argument('run', type=int,
                         help='run number')
     return parser.parse_args(argv)
- 
- 
-# _____________________________________________________________________________
-def format_arg(value: MacroArg) -> str:
-    if isinstance(value, str):
-        return f'"{value}"'
-    return str(value)
- 
- 
-# _____________________________________________________________________________
-def run_macro(macro: str, args: Sequence[MacroArg], cwd: Path) -> None:
-    expr = f'{macro}({", ".join(format_arg(a) for a in args)})'
-    cmd = ['root', '-l', '-b', '-q', expr]
-    print(f'[{cwd.name}] root -l -b -q \'{expr}\'', flush=True)
-    subprocess.run(cmd, cwd=cwd, check=True)
  
  
 # _____________________________________________________________________________
@@ -87,9 +69,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                   [f'run{rid}_SdcInTracking', run], MAKE_PARAM_DIR)
         run_macro('update_XT_SdcOut.C',
                   [f'run{rid}_SdcOutTracking', run], MAKE_PARAM_DIR)
-        if not run_copy(str(directory), f"run{rid}_DC_DCDRFT_in.txt"):
+        if copy_with_version(directory, f"run{rid}_DC_DCDRFT_in.txt") is None:
             return 1
-        if not run_copy(str(directory), f"run{rid}_DC_DCDRFT_out.txt"):
+        if copy_with_version(directory, f"run{rid}_DC_DCDRFT_out.txt") is None:
             return 1
         
     except subprocess.CalledProcessError as e:

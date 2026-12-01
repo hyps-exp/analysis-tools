@@ -25,14 +25,11 @@ import subprocess
 import sys
 import time
 from datetime import datetime
-from pathlib import Path
-from typing import Optional, Sequence, Union
- 
-CHECK_HIST_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'check_hist')
- 
-MacroArg = Union[str, int]
- 
- 
+from typing import Optional
+
+from module.sdc_module import CHECK_HIST_DIR, run_macro
+
+
 # _____________________________________________________________________________
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -41,26 +38,6 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser.add_argument('run', type=int,
                         help='run number (e.g. 7162)')
     return parser.parse_args(argv)
- 
- 
-# _____________________________________________________________________________
-def format_arg(value: MacroArg) -> str:
-    """Format a Python value as a ROOT macro argument."""
-    if isinstance(value, str):
-        return f'"{value}"'
-    return str(value)
- 
- 
-# _____________________________________________________________________________
-def run_macro(macro: str, args: Sequence[MacroArg], cwd: Path) -> None:
-    """Run `root -l -b -q 'macro(args...)'` in cwd.
- 
-    Raises subprocess.CalledProcessError if root fails.
-    """
-    expr = f'{macro}({", ".join(format_arg(a) for a in args)})'
-    cmd = ['root', '-l', '-b', '-q', expr]
-    print(f'[{cwd.name}] root -l -b -q \'{expr}\'', flush=True)
-    subprocess.run(cmd, cwd=cwd, check=True)
  
  
 # _____________________________________________________________________________

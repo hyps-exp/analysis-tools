@@ -30,13 +30,11 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, Sequence, Union
+from typing import Optional
 
-MAKE_PARAM_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'make_param')
- 
-MacroArg = Union[str, int]
- 
- 
+from module.sdc_module import MAKE_PARAM_DIR, copy_with_version, run_macro
+
+
 # _____________________________________________________________________________
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -46,35 +44,6 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
  
  
-# _____________________________________________________________________________
-def format_arg(value: MacroArg) -> str:
-    if isinstance(value, str):
-        return f'"{value}"'
-    return str(value)
- 
- 
-# _____________________________________________________________________________
-def run_macro(macro: str, args: Sequence[MacroArg], cwd: Path) -> None:
-    expr = f'{macro}({", ".join(format_arg(a) for a in args)})'
-    cmd = ['root', '-l', '-b', '-q', expr]
-    print(f'[{cwd.name}] root -l -b -q \'{expr}\'', flush=True)
-    subprocess.run(cmd, cwd=cwd, check=True)
- 
-# _____________________________________________________________________________
-SCRIPT = Path(__file__).parent /"../param-maker/SDC/script/copy_with_ver.py"
-
-def run_copy(directory: str, filename: str) -> bool:
-    result = subprocess.run(
-        [sys.executable, str(SCRIPT), directory, filename],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        print("失敗:", result.stderr.strip())
-        return False
-    print(result.stdout.strip())  # 例: コピーしました: report.txt -> report_ver1.txt
-    return True
-
 # _____________________________________________________________________________
 def main(argv: Optional[list[str]] = None) -> int:
     args = parse_args(argv)
@@ -100,9 +69,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                   [f'run{rid}_SdcInTracking', run], MAKE_PARAM_DIR)
         run_macro('initial_XT_SDCOut.C',
                   [f'run{rid}_SdcOutTracking', run], MAKE_PARAM_DIR)
-        if not run_copy(str(directory), f"run{rid}_DC_DCDRFT_in.txt"):
+        if copy_with_version(directory, f"run{rid}_DC_DCDRFT_in.txt") is None:
             return 1
-        if not run_copy(str(directory), f"run{rid}_DC_DCDRFT_out.txt"):
+        if copy_with_version(directory, f"run{rid}_DC_DCDRFT_out.txt") is None:
             return 1
         
     except subprocess.CalledProcessError as e:

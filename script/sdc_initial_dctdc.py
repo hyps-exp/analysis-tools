@@ -21,15 +21,14 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
-from sdc_initial_dcdrft import run_copy
- 
-MAKE_PARAM_DIR = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'make_param')
- 
+
+from module.sdc_module import MAKE_PARAM_DIR, copy_with_version, run_macro
+
 RUN_THRESHOLD = 3135
 CALIB_NAME_BEFORE = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' / 'DCTdcCalib_hyps_default_ver1')
 CALIB_NAME_FROM = (Path(__file__).resolve().parent.parent / 'param-maker' / 'SDC' /'DCTdcCalib_hyps_default_ver2')
- 
- 
+
+
 # _____________________________________________________________________________
 def select_calib_name(run: int) -> str:
     if run < RUN_THRESHOLD:
@@ -67,15 +66,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     output_dir2 = ( Path(__file__).resolve().parent.parent / "output" / "txt" / f"run{rid}" )
     output_dir2.mkdir(parents=True, exist_ok=True)
     
-    expr = (f'make_dctdc_t0.C("{rid}_SdcInTracking", "{rid}_SdcOutTracking", {run}, 0, '
-            f'"{select_calib_name(run)}")')
-    cmd = ['root', '-l', '-b', '-q', expr]
- 
-    print(f'[{MAKE_PARAM_DIR.name}] root -l -b -q \'{expr}\'', flush=True)
     try:
-        subprocess.run(cmd, cwd=MAKE_PARAM_DIR, check=True)
-        if not run_copy(str(output_dir2), f"run{rid}_DC_DCTDC_TDC.txt"):
-            return 1        
+        run_macro('make_dctdc_t0.C',
+                  [f'{rid}_SdcInTracking', f'{rid}_SdcOutTracking', run, 0,
+                   str(select_calib_name(run))], MAKE_PARAM_DIR)
+        if copy_with_version(output_dir2, f"run{rid}_DC_DCTDC_TDC.txt") is None:
+            return 1
     except subprocess.CalledProcessError as e:
         print(f'error: command failed (exit code {e.returncode})',
               file=sys.stderr)
