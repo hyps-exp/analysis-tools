@@ -23,14 +23,21 @@ cd analysis-tools
 ```
 
 `install.sh` makes the following three symbolic links at the top of
-this repository, and also builds the programs of CATCH.
+this repository.
 
 - `hyps-analyzer`
 - `param`
 - `hyps-geant4`
 
-It can be run again at any time: a link that already exists is kept as
-it is.
+It also copies the settings of the macros (fit ranges and so on) from
+`param-maker/config/template/` to `param-maker/config/`, and builds the
+programs of CATCH. The copies in `param-maker/config/` are the files
+that the macros read. Edit them for your runs: git does not track them,
+so your edits stay in your clone.
+
+It can be run again at any time. A link or a file that already exists
+is not changed. It is reported with `[WARN]` if it differs from the
+default link or from the template.
 
 > [!NOTE]
 > `install.sh` makes the links to the default places below. If your
@@ -128,19 +135,16 @@ it).
 analysis-tools/
 ├── README.md
 ├── .gitignore
-├── install.sh              # make the symbolic links and build the programs of CATCH (run once after cloning)
+├── install.sh              # make the symbolic links, copy the settings of the macros and build the programs of CATCH
 ├── production.lst          # production runs, one run number in a line
 ├── runlist_template.yml    # runlist for runmanager without runs; script/do_run.sh copies it for each job
 ├── calib-run-map/          # calibration run maps, one TOML file for each detector
-├── config/                 # settings read by the macros (fit ranges, coefficients)
-│   ├── CATCH/
-│   ├── RF/
-│   ├── SDC/
-│   └── TOF/
 ├── images/                 # images shown in the README files
 ├── include/                # header shared by the macros
 ├── param-maker/            # macros and programs that make the parameters
 │   ├── CATCH/              # C++ programs; install.sh builds them
+│   ├── config/             # settings read by the macros (fit ranges, coefficients); your copies, not tracked by git
+│   │   └── template/       # templates of the settings, tracked by git; install.sh copies them to config/
 │   ├── RF/
 │   ├── SDC/
 │   ├── T0/
