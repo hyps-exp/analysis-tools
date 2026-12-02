@@ -12,9 +12,9 @@
 // root -l -b -q 'make_dctdc_t0.C("07162_In","07162_Out",7162,-1.5,"DCTdcCalib_hyps_run07162_test3")'
 
 namespace DCTdcT0Settings {
-  constexpr const char* kRootDirectory = "../../../rootfile/run%05d/";
-  constexpr const char* kDctdcDirectory = "../../../output/txt/run%05d/";
-  constexpr const char* kPdfDirectory = "../../../output/pdf/run%05d/";  // kept as the user set it
+  // The directory of one run in path_util::rootfile_dir(), txt_dir() and
+  // pdf_dir(). %05d is the run number.
+  constexpr const char* kRunDirectory = "run%05d/";
 
   constexpr const char* kDctdcNameFormat = "run%05d_DC_DCTDC_TDC.txt";
   constexpr const char* kPdfNameFormat = "make_dctdc_t0_run%05d.pdf";
@@ -771,7 +771,7 @@ namespace DCTdcT0Early {
       const char* tdcTemplate, const char* dctdcOutput,
       double earlyNs = 1.5,
       const char* pdfName = "",
-      const char* pdfDirectory = DCTdcT0Settings::kPdfDirectory,
+      const std::string& pdfDirectory = path_util::pdf_dir(),
       const char* windowsCsv = "",
       double minFitCounts = 500, double searchHalfwidth = 40,
       double maxT0Error = 2, double stabilityTol = 1.0, int plateauOrder = 1) {
@@ -789,7 +789,7 @@ namespace DCTdcT0Early {
     if (name.find('/') != std::string::npos || name.size() < 5 ||
         name.substr(name.size() - 4) != ".pdf")
       throw std::runtime_error("pdfName must be a filename ending in .pdf (no directory)");
-    const std::string pdf = expandOutput(pdfDirectory) + "/" + name;
+    const std::string pdf = expandOutput(pdfDirectory.c_str()) + "/" + name;
 
     // Check that the file can be overwritten and is not the same file as the input.
     for (const auto& dest : {dc, pdf}) {
@@ -851,6 +851,11 @@ namespace DCTdcT0Early {
     return expandOutput(value.c_str());
   }
 
+  // <base>/run<run>/
+  inline std::string runDirectory(const std::string& base, int run) {
+    return base + "/" + runPattern(DCTdcT0Settings::kRunDirectory, run);
+  }
+
   inline std::string inputRootPath(const char* fileName, int run) {
     std::string name = expandOutput(fileName);
     if (name.empty() || name.find('/') != std::string::npos) return name;
@@ -858,14 +863,14 @@ namespace DCTdcT0Early {
       if (name.rfind("run", 0) != 0) name = "run" + name;
       name += ".root";
     }
-    return runPattern(DCTdcT0Settings::kRootDirectory, run) + "/" + name;
+    return runDirectory(path_util::rootfile_dir(), run) + "/" + name;
   }
 
   inline std::string dctdcInputPath(const char* fileName, int run) {
     std::string name = expandOutput(fileName);
     if (name.empty()) throw std::runtime_error("Previous DCTDC filename is required");
     if (name.find('/') != std::string::npos) return name;
-    return runPattern(DCTdcT0Settings::kDctdcDirectory, run) + "/" + name;
+    return runDirectory(path_util::txt_dir(), run) + "/" + name;
   }
 
   inline std::string shiftTag(double shiftNs) {
@@ -906,13 +911,13 @@ void make_dctdc_t0(
     const auto tag = shiftTag(timeShiftNs);
     const auto dcName = outputName(DCTdcT0Settings::kDctdcNameFormat, run, tag);
     const auto pdfName = outputName(DCTdcT0Settings::kPdfNameFormat, run, tag);
-    const auto dcOutput = runPattern(DCTdcT0Settings::kDctdcDirectory, run) + "/" + dcName;
-    const auto pdfDirectory = runPattern(DCTdcT0Settings::kPdfDirectory, run);
+    const auto dcOutput = runDirectory(path_util::txt_dir(), run) + "/" + dcName;
+    const auto pdfDirectory = runDirectory(path_util::pdf_dir(), run);
     const auto in = inputRootPath(inRoot, run);
     const auto out = inputRootPath(outRoot, run);
     const auto previous = dctdcInputPath(previousDctdc, run);
     WriteTwoFiles(in.c_str(), out.c_str(), previous.c_str(), dcOutput.c_str(),
-                  timeShiftNs, pdfName.c_str(), pdfDirectory.c_str());
+                  timeShiftNs, pdfName.c_str(), pdfDirectory);
   } catch (const std::exception& e) {
     Error("make_dctdc_t0", "%s", e.what());
     gSystem->Exit(1);

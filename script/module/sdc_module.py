@@ -22,8 +22,8 @@ from typing import Optional, Sequence, Union
 SDC_DIR = Path(__file__).resolve().parent.parent.parent / 'param-maker' / 'SDC'
 
 # Macros that make the parameters, and macros that draw the histograms
-# to check them. A macro is run in its directory, because the macros
-# use paths from there.
+# to check them. A macro is run in its directory, because it is given
+# to root by its name alone.
 MAKE_PARAM_DIR = SDC_DIR / 'make_param'
 CHECK_HIST_DIR = SDC_DIR / 'check_hist'
 

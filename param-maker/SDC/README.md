@@ -296,9 +296,11 @@ PDF filenames are also reused on later runs.
 ## Calling macros directly
 
 Python wrappers set the working directory automatically. For direct
-ROOT calls, first enter `param-maker/SDC/make_param/` (parameter macros)
-or `param-maker/SDC/check_hist/` (plotting macros), because relative
-paths are resolved from that directory.
+ROOT calls, start `root` in any directory inside `analysis-tools` and
+give the macro by its path, or enter its directory and give its name.
+The macros find `rootfile/`, `output/` and `param/` of the
+`analysis-tools` that contains the current directory. A template
+argument that contains `/` is taken relative to the current directory.
 
 For the X–T and plotting macros, pass the input filename stem first
 and the directory run second. For example:

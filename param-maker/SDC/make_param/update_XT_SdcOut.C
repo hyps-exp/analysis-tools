@@ -16,7 +16,7 @@ void update_XT_SdcOut(TString FileName = {"07162_Out"}, int run=7162){
   // TString FileName = {"07162_Out"};//write xx of file name "runxx.root"
   TString OutFileName = Form("run%05d_DC_DCDRFT_out.txt", run);
   TString OutPDFName = Form("Update_DCDriftParam_out_%05d", run);
-  TString PDFName = Form("../../../output/pdf/run%05d/%s.pdf", run, OutPDFName.Data());
+  TString PDFName = Form("%s/run%05d/%s.pdf", path_util::pdf_dir().c_str(), run, OutPDFName.Data());
   
   TFile *file;
   const int NumOfLayers = kNumOfLayersSDCOut;
@@ -36,9 +36,9 @@ void update_XT_SdcOut(TString FileName = {"07162_Out"}, int run=7162){
   
   double p1, p2, p3, p4, p5;
   
-  TString filename = Form("../../../rootfile/run%05d/run%s.root", run, FileName.Data());
+  TString filename = Form("%s/run%05d/run%s.root", path_util::rootfile_dir().c_str(), run, FileName.Data());
   file = sdc::open(filename);
-  TString outfilename = Form("../../../output/txt/run%05d/%s", run, OutFileName.Data());
+  TString outfilename = Form("%s/run%05d/%s", path_util::txt_dir().c_str(), run, OutFileName.Data());
   std::ostringstream outfile;
   outfile << std::setprecision(17);
 
