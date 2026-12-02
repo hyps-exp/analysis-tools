@@ -30,6 +30,7 @@
 #include <cstring>
 #include <cctype>
 
+#include "../include/path_util.hh"
 #include "../include/hyps_constant.hh"
 
 static const int RUN = 7013;
@@ -48,15 +49,6 @@ static const double kDefaultTdcCountsPerNs  = 1.0 / module_lsb::kHulHrTdc; // 20
 static const double TMPL_P1 = -module_lsb::kHulHrTdc;  // -1/1024 ns per TDC count (TDC FW >= 5.0)
 
 
-static TString base_dir()
-{
-    TString f = __FILE__;
-    if (!gSystem->IsAbsoluteFileName(f))
-        f = TString(gSystem->WorkingDirectory()) + "/" + f;
-    return gSystem->DirName(gSystem->DirName(gSystem->DirName(f)));
-}
-static TString base_path(const char* rel) { return base_dir() + "/" + rel; }
-
 
 struct RFFitConf {
     double bunch_interval, bin_width_counts;
@@ -70,7 +62,7 @@ static RFFitConf LoadRFFitConf()
                      kDefaultEdgeMarginFrac, kDefaultFitHalfWinFrac, kDefaultPlotHalfWinFrac,
                      kDefaultTdcCountsPerNs };
 
-    TString path = base_path("param-maker/config/RF/rf_fit_conf.txt");
+    TString path = path_util::config_dir() + "/RF/rf_fit_conf.txt";
     std::ifstream fin(path.Data());
     if (!fin.is_open()) {
         printf("[INFO] No RF fit conf at %s; using hardcoded defaults\n", path.Data());
@@ -109,7 +101,7 @@ void make_rf_param(
 )
 {
     TString rf = root_file ? TString(root_file)
-                           : base_path(Form("rootfile/run%05d/run%05d_Hodoscope.root", RUN, RUN));
+                           : TString::Format("%s/run%05d/run%05d_Hodoscope.root", path_util::rootfile_dir().c_str(), RUN, RUN);
     int run_num = RUN;
     {
         TString bn = gSystem->BaseName(rf);
@@ -117,10 +109,10 @@ void make_rf_param(
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
     TString po  = param_out ? TString(param_out)
-                            : base_path(Form("output/txt/run%05d/run%05d_RF_HDPRM_TDC.txt", run_num, run_num));
+                            : TString::Format("%s/run%05d/run%05d_RF_HDPRM_TDC.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString uo  = user_out  ? TString(user_out)
-                            : base_path(Form("output/txt/run%05d/run%05d_RF_USER_Bunch.txt", run_num, run_num));
-    TString png = base_path(Form("output/pdf/run%05d/rf_full_run%05d.png", run_num, run_num));
+                            : TString::Format("%s/run%05d/run%05d_RF_USER_Bunch.txt", path_util::txt_dir().c_str(), run_num, run_num);
+    TString png = TString::Format("%s/run%05d/rf_full_run%05d.png", path_util::pdf_dir().c_str(), run_num, run_num);
 
     gSystem->mkdir(gSystem->DirName(po), kTRUE);
     gSystem->mkdir(gSystem->DirName(png), kTRUE);

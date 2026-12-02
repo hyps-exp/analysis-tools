@@ -31,6 +31,8 @@
 #include <cctype>
 #include <limits>
 
+#include "../include/path_util.hh"
+
 static const int RUN = 7013;
 
 
@@ -48,15 +50,6 @@ static const double kDefaultRfYlo         = -5.0;
 static const double kDefaultRfYhi         = 5.0;
 
 
-static TString base_dir()
-{
-    TString f = __FILE__;
-    if (!gSystem->IsAbsoluteFileName(f))
-        f = TString(gSystem->WorkingDirectory()) + "/" + f;
-    return gSystem->DirName(gSystem->DirName(gSystem->DirName(f)));
-}
-static TString base_path(const char* rel) { return base_dir() + "/" + rel; }
-
 struct RFPHCConf {
     TString root_file;  // empty = not set
     double  bunch_interval, de_lo, de_hi, de_hist_max, rf_period, rf_ylo, rf_yhi;
@@ -70,7 +63,7 @@ static RFPHCConf LoadRFPHCConf()
                      kDefaultRfPeriod, kDefaultRfYlo, kDefaultRfYhi,
                      kDefaultNSlice, kDefaultRfNy };
 
-    TString path = base_path("param-maker/config/RF/RF_PHC_param.txt");
+    TString path = path_util::config_dir() + "/RF/RF_PHC_param.txt";
     std::ifstream fin(path.Data());
     if (!fin.is_open()) {
         printf("[INFO] No RF PHC fit conf at %s; using hardcoded defaults\n", path.Data());
@@ -105,7 +98,7 @@ static RFPHCConf LoadRFPHCConf()
 
 static TString ResolveRootFileList(const TString& list_str, int run_for_dir)
 {
-    TString dir = base_path(Form("rootfile/run%05d", run_for_dir));
+    TString dir = TString::Format("%s/run%05d", path_util::rootfile_dir().c_str(), run_for_dir);
     std::string out;
     std::string tok;
     std::istringstream ss(list_str.Data());
@@ -405,9 +398,9 @@ void make_rf_phc_param(
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
     TString po = param_out ? TString(param_out)
-                          : base_path(Form("output/txt/run%05d/run%05d_RF_HDPHC.txt", run_num, run_num));
-    TString txtdir = base_path(Form("output/txt/run%05d", run_num));
-    TString outdir = base_path(Form("output/pdf/run%05d", run_num));
+                          : TString::Format("%s/run%05d/run%05d_RF_HDPHC.txt", path_util::txt_dir().c_str(), run_num, run_num);
+    TString txtdir = TString::Format("%s/run%05d", path_util::txt_dir().c_str(), run_num);
+    TString outdir = TString::Format("%s/run%05d", path_util::pdf_dir().c_str(), run_num);
     gSystem->mkdir(txtdir, kTRUE);
     gSystem->mkdir(outdir, kTRUE);
 

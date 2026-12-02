@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 
+#include "../include/path_util.hh"
 #include "../include/hyps_constant.hh"
 
 static const int RUN         = 7013;
@@ -121,17 +122,6 @@ static PeakFitResult FixedRangeGausFit(TH1* h, double lo, double hi)
     return res;
 }
 
-// analysis_tools/ root directory: two levels above this macro's own directory
-// (param-maker/T0/update_T0_param.C -> param-maker/T0 -> param-maker -> analysis_tools).
-static TString base_dir()
-{
-    TString fn = __FILE__;
-    if (!gSystem->IsAbsoluteFileName(fn))
-        fn = TString(gSystem->WorkingDirectory()) + "/" + fn;
-    return gSystem->DirName(gSystem->DirName(gSystem->DirName(fn)));
-}
-static TString base_path(const char* rel) { return base_dir() + "/" + rel; }
-
 void update_T0_param(
     const char* root_file     = nullptr,
     const char* ped_root_file = nullptr,
@@ -142,7 +132,7 @@ void update_T0_param(
     // tdc_range_str: "fit_lo_up,fit_lo_dn,fit_hi_up,fit_hi_dn" (empty = auto peak-find)
 {
     TString rf  = root_file     ? TString(root_file)
-                                 : base_path(Form("rootfile/run%05d/run%05d_Hodoscope.root", RUN, RUN));
+                                 : TString::Format("%s/run%05d/run%05d_Hodoscope.root", path_util::rootfile_dir().c_str(), RUN, RUN);
     int run_num = RUN;
     {
         TString bn = gSystem->BaseName(rf);
@@ -150,10 +140,10 @@ void update_T0_param(
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
     TString prf = ped_root_file ? TString(ped_root_file)
-                                 : base_path(Form("rootfile/run%05d/run%05d_Hodoscope_pedrun.root", run_num, run_num));
+                                 : TString::Format("%s/run%05d/run%05d_Hodoscope_pedrun.root", path_util::rootfile_dir().c_str(), run_num, run_num);
     TString po  = param_out     ? TString(param_out)
-                                 : base_path(Form("output/txt/run%05d/run%05d_T0_HDPRM_ADC_TDC.txt", run_num, run_num));
-    TString pdf = base_path(Form("output/pdf/run%05d/update_T0_param_%05d.pdf", run_num, run_num));
+                                 : TString::Format("%s/run%05d/run%05d_T0_HDPRM_ADC_TDC.txt", path_util::txt_dir().c_str(), run_num, run_num);
+    TString pdf = TString::Format("%s/run%05d/update_T0_param_%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
     gSystem->mkdir(gSystem->DirName(po), kTRUE);
     gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
