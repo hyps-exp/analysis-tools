@@ -20,7 +20,6 @@
 #include <TString.h>
 #include <TLatex.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
 #include "../../../include/hyps_constant.hh"
 
@@ -50,7 +49,7 @@ int main(int argc, char **argv)
   std::cout << ".." << std::endl;
   std::cout << "." << std::endl;
 
-  Double_t hdprm_new[NumOfSegCFT[layer]];
+  Double_t hdprm_new[kNumOfSegCFT[layer]];
 
   TString rootfile, txtfile, pdffile;
 
@@ -70,8 +69,8 @@ int main(int argc, char **argv)
 
   std::cout << "#D Start calculating" << std::endl;
   TH2D *h;
-  TH1D *h_cft[NumOfSegCFT[layer]];
-  TF1 *f[NumOfSegCFT[layer]];
+  TH1D *h_cft[kNumOfSegCFT[layer]];
+  TF1 *f[kNumOfSegCFT[layer]];
   TString title, hist;
   TCanvas *c1 = new TCanvas("c1", "c1", 1000, 800);
   c1->Divide(4, 8);
@@ -84,7 +83,7 @@ int main(int argc, char **argv)
     return 1;
   }
   Int_t num;
-  for(Int_t j=0; j<NumOfSegCFT[layer]; j++){
+  for(Int_t j=0; j<kNumOfSegCFT[layer]; j++){
     num = j%32;
     c1->cd(num+1);
 
@@ -117,7 +116,7 @@ int main(int argc, char **argv)
 	       << std::fixed << std::setprecision(3) << hdprm_new[j] << "\t"
 	       << std::fixed << std::setprecision(1) << p1 << std::endl;
 
-    if(num + 1 == 32 || j == NumOfSegCFT[layer] - 1){
+    if(num + 1 == 32 || j == kNumOfSegCFT[layer] - 1){
       c1->Print(pdffile, "pdf");
     }
   }

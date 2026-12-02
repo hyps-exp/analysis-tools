@@ -18,7 +18,6 @@
 #include <TApplication.h>
 #include <TSystem.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
 #include "../../../include/hyps_constant.hh"
 
@@ -31,12 +30,12 @@ const Double_t p1 = -1;
 
 struct Event{
   Int_t ntCFT;
-  Int_t MaxSegment[NumOfPlaneCFT][MaxDepth];
-  Double_t MaxMipLow[NumOfPlaneCFT][MaxDepth];
-  Double_t MaxAdcLow[NumOfPlaneCFT][MaxDepth];
+  Int_t MaxSegment[kNumOfLayersCFT][MaxDepth];
+  Double_t MaxMipLow[kNumOfLayersCFT][MaxDepth];
+  Double_t MaxAdcLow[kNumOfLayersCFT][MaxDepth];
   Double_t theta_cft[MaxDepth];
-  Int_t segBGOt[NumOfSegBGO+1];
-  Double_t energyBGO[NumOfSegBGO+1];
+  Int_t segBGOt[kNumOfSegBGO+1];
+  Double_t energyBGO[kNumOfSegBGO+1];
   Int_t segPiIDt[MaxDepth];
 };
 static Event event;
@@ -96,13 +95,13 @@ int main(int argc, char **argv)
   TCanvas *c2 = new TCanvas("c2", "c2");
   filename.Form("%s/run%05d/catch_cft_lowmip_load_%05d.pdf", pdf_path.Data(), runnumber, runnumber);
   c1->Print(filename + "[", "pdf");
-  TH1D *h1[NumOfPlaneCFT][NumOfSegCFT[7]];
-  TF1 *f1[NumOfPlaneCFT][NumOfSegCFT[7]];
+  TH1D *h1[kNumOfLayersCFT][kNumOfSegCFT[7]];
+  TF1 *f1[kNumOfLayersCFT][kNumOfSegCFT[7]];
 
   Int_t layer, seg;
   std::cout << "#D Start drawing and fitting hists" << std::endl;
   std::string line;
-  Double_t hdprm_cft[NumOfPlaneCFT][NumOfSegCFT_PHI4];
+  Double_t hdprm_cft[kNumOfLayersCFT][kNumOfSegCFT[7]];
   while(ifs.good() && std::getline(ifs, line)){
     if(line[0] == '3' && line[1] == '1'){
       std::istringstream input_line( line );
@@ -116,7 +115,7 @@ int main(int argc, char **argv)
     }
   }
 
-  for(int layer = 0; layer<NumOfPlaneCFT; layer++){
+  for(int layer = 0; layer<kNumOfLayersCFT; layer++){
     Int_t count = 0;
     if(layer%2 == 0){
       ofs << "# UV " << layer/2 + 1 << std::endl;
@@ -125,7 +124,7 @@ int main(int argc, char **argv)
       ofs << "# PHI " << (layer-1)/2 + 1 << std::endl;
       output << "# PHI " << (layer-1)/2 + 1 << std::endl;
     }
-    for(int seg = 0; seg<NumOfSegCFT[layer]; seg++){
+    for(int seg = 0; seg<kNumOfSegCFT[layer]; seg++){
       std::cout << "" << std::endl;
       std::cout << "" << std::endl;
       std::cout << "layer : " << layer << ", seg : " << seg << std::endl;

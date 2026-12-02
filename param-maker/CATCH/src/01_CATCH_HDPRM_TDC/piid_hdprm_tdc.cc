@@ -28,7 +28,6 @@
 #include <TString.h>
 #include <TLatex.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
 #include "../../../include/hyps_constant.hh"
 
@@ -57,7 +56,7 @@ int main(int argc, char **argv)
   std::cout << ".." << std::endl;
   std::cout << "." << std::endl;
 
-  Double_t hdprm_new[NumOfSegPiID];
+  Double_t hdprm_new[kNumOfSegPiID];
 
   TString rootfile, txtfile, pdffile;
 
@@ -75,8 +74,8 @@ int main(int argc, char **argv)
 
   std::cout << "#D Start calculating" << std::endl;
   TH2D *h;
-  TH1D *h_piid[NumOfSegPiID];
-  TF1 *f[NumOfSegPiID];
+  TH1D *h_piid[kNumOfSegPiID];
+  TF1 *f[kNumOfSegPiID];
   TString title, hist;
   TCanvas *c1 = new TCanvas("c1", "c1", 1000, 800);
   c1->Divide(4, 8);
@@ -85,7 +84,7 @@ int main(int argc, char **argv)
   hist.Form("h8100");
   h = (TH2D*)gROOT->FindObject(hist);
   Int_t num;
-  for(Int_t j=0; j<NumOfSegPiID; j++){
+  for(Int_t j=0; j<kNumOfSegPiID; j++){
     num = j%32;
     c1->cd(num+1);
 
@@ -118,7 +117,7 @@ int main(int argc, char **argv)
     outputfile << det_id::kPiID << "\t" << PlId << "\t" << j << "\t" << AorT << "\t" << UorD << "\t"
 	       << std::fixed << std::setprecision(3) << hdprm_new[j] << "\t"
 	       << std::fixed << std::setprecision(1) << p1 << std::endl;
-    if(num + 1 == 32 || j == NumOfSegPiID - 1){
+    if(num + 1 == 32 || j == kNumOfSegPiID - 1){
       c1->Print(pdffile, "pdf");
     }
   }

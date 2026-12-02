@@ -28,8 +28,8 @@
 #include "TApplication.h"
 #include "TRint.h"
 
-#include "DetectorID.hh"
 #include "PathID.hh"
+#include "../../../include/hyps_constant.hh"
 
 
 int main(int argc, char **argv)
@@ -47,12 +47,12 @@ int main(int argc, char **argv)
   TFile *fin = new TFile(filename);
   fin->cd();
 
-  double thr[NumOfPlaneCFT][NumOfSegCFT_PHI4];
-  double Sigma0[NumOfPlaneCFT][NumOfSegCFT_PHI4];
-  for (int layer=0; layer<NumOfPlaneCFT; layer++) {
+  double thr[kNumOfLayersCFT][kNumOfSegCFT[7]];
+  double Sigma0[kNumOfLayersCFT][kNumOfSegCFT[7]];
+  for (int layer=0; layer<kNumOfLayersCFT; layer++) {
     TH2F *hadc = (TH2F *)fin->Get(Form("h%d", 1000*(layer+1)+100+4));
 
-    for (int segment=1; segment <= NumOfSegCFT[layer]; segment++) {
+    for (int segment=1; segment <= kNumOfSegCFT[layer]; segment++) {
       std::cout << "layer " << layer << ", segment " << segment << std::endl;
       TH1D *hproj = (TH1D *)hadc->ProjectionY("", segment, segment) ;
       hproj->Draw();
@@ -105,7 +105,7 @@ int main(int argc, char **argv)
     }
   };
 
-  std::vector <Struct> vec_result[NumOfPlaneCFT][NumOfSegCFT_PHI4];
+  std::vector <Struct> vec_result[kNumOfLayersCFT][kNumOfSegCFT[7]];
 
   char buf1[100], buf2[100];
   std::string line;
@@ -216,7 +216,7 @@ int main(int argc, char **argv)
   }
 
 
-  for (int j=0; j<NumOfSegCFT[layer]; j++) {
+  for (int j=0; j<kNumOfSegCFT[layer]; j++) {
     std::cout << "layer " << layer << ", seg " << j << std::endl;
     sort(vec_result[layer][j].begin(), vec_result[layer][j].end());
 

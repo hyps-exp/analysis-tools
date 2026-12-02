@@ -25,8 +25,8 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
+#include "../../../include/hyps_constant.hh"
 
 int main(int argc, char **argv)
 {
@@ -58,11 +58,11 @@ int main(int argc, char **argv)
   c1->Divide(2, 8);
 
   double a_ref = 1000;
-  TH2D *h[NumOfPlaneCFT][NumOfSegCFT[7]];
-  TF1 *func1[NumOfPlaneCFT][NumOfSegCFT[7]];
+  TH2D *h[kNumOfLayersCFT][kNumOfSegCFT[7]];
+  TF1 *func1[kNumOfLayersCFT][kNumOfSegCFT[7]];
   TGraph *gr[16];
-  for (int layer=0; layer<NumOfPlaneCFT; layer++) {
-    for (int seg=0; seg<NumOfSegCFT[layer]; seg++) {
+  for (int layer=0; layer<kNumOfLayersCFT; layer++) {
+    for (int seg=0; seg<kNumOfSegCFT[layer]; seg++) {
       Int_t num = seg%16;
       c1->cd(num+1);
 
@@ -146,7 +146,7 @@ int main(int argc, char **argv)
 		   << "     " << p1 << "     0.0     " << -p0 << std::endl;
       }
 
-      if(num==15 || seg==NumOfSegCFT[layer]-1){
+      if(num==15 || seg==kNumOfSegCFT[layer]-1){
 	c1->Print(pdfname, "pdf");
       }
     }

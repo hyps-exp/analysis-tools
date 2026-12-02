@@ -18,7 +18,6 @@
 #include <TLatex.h>
 #include <TGraphErrors.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
 #include "../../../include/hyps_constant.hh"
 
@@ -72,19 +71,19 @@ int main(int argc, char **argv)
   Double_t last_x = 3;
   Double_t first_y = 0.2;
   Double_t last_y = 1.6;
-  TH2D *h1[NumOfPlaneCFT];
-  TH2D *h2[NumOfPlaneCFT];
+  TH2D *h1[kNumOfLayersCFT];
+  TH2D *h2[kNumOfLayersCFT];
   // 0: projectionY, 1: projectionX, 2: combination
-  TGraphErrors *gr1[3][NumOfPlaneCFT];
-  TGraphErrors *gr2[3][NumOfPlaneCFT];
-  TF1 *f1[NumOfPlaneCFT];
-  TF1 *f2[NumOfPlaneCFT];
+  TGraphErrors *gr1[3][kNumOfLayersCFT];
+  TGraphErrors *gr2[3][kNumOfLayersCFT];
+  TF1 *f1[kNumOfLayersCFT];
+  TF1 *f2[kNumOfLayersCFT];
 
 
   TString hist, title, cond;
   ofs << "## Simulation" << std::endl;
   ofs << "layer \t par0 \t par1" << std::endl;
-  for(Int_t i=0; i<NumOfPlaneCFT; i++){
+  for(Int_t i=0; i<kNumOfLayersCFT; i++){
     if(i%2 ==  1){
       first = 0.6;
       last  = 1.3;

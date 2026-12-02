@@ -17,7 +17,6 @@
 #include <TCanvas.h>
 #include <TLatex.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
 
 const Int_t MaxHits  = 50;

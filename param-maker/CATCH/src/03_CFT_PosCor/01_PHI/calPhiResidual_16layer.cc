@@ -28,8 +28,8 @@
 #include "TApplication.h"
 #include "TRint.h"
 
-#include "DetectorID.hh"
 #include "PathID.hh"
+#include "../../../../include/hyps_constant.hh"
 
 const int MaxHits2=60;
 
@@ -90,7 +90,7 @@ int main(int argc, char **argv)
       // h[j][i] = new TH2F(buf1, buf2, 200, -150, 250, 200, -5, 5);
       h[j][i] = new TH2F(buf1, buf2, 200, 0, 400, 200, -5, 5);
 
-      sprintf(buf2, "resPhi%d_16layer:calZPhi%d_16layer+%f", j+1, j+1, offsetCATCH);
+      sprintf(buf2, "resPhi%d_16layer:calZPhi%d_16layer+%f", j+1, j+1, kOffsetCATCH);
       //sprintf(buf_cut, "phi%d >= %d && phi%d <= %d", j+1, i*10, j+1, (i+1)*10);
       sprintf(buf_cut, "phi%d_16layer >= %d && phi%d_16layer <= %d", j+1, i*10, j+1, (i+1)*10);
 
@@ -149,7 +149,7 @@ int main(int argc, char **argv)
       for (int nh=0; nh<event.nhPhi_16layer[j]; nh++) {
 	double phi = event.phi_16layer[j][nh];
 	double res = event.resPhi_16layer[j][nh];
-	double calz = event.calZPhi_16layer[j][nh] + offsetCATCH;
+	double calz = event.calZPhi_16layer[j][nh] + kOffsetCATCH;
 
 	int index = ((int)phi)/10;
 	double cal_res = func2[j][index]->Eval(calz);

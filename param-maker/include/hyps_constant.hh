@@ -174,4 +174,19 @@ constexpr int kNumOfLayersCFT    = static_cast<int>(geom_info::kCFT.size());
 constexpr int kNumOfLayersSDCIn  = kNumOfLayersSDC0 + kNumOfLayersSDC1;
 constexpr int kNumOfLayersSDCOut = kNumOfLayersSDC2 + kNumOfLayersSDC3;
 
+// Number of fibers of each CFT plane, taken from geom_info (never hand-written).
+constexpr auto kNumOfSegCFT = std::array{
+  geom_info::kCFT[0].n_channels,  // UV1
+  geom_info::kCFT[1].n_channels,  // PHI1
+  geom_info::kCFT[2].n_channels,  // UV2
+  geom_info::kCFT[3].n_channels,  // PHI2
+  geom_info::kCFT[4].n_channels,  // UV3
+  geom_info::kCFT[5].n_channels,  // PHI3
+  geom_info::kCFT[6].n_channels,  // UV4
+  geom_info::kCFT[7].n_channels,  // PHI4
+};
+static_assert(kNumOfSegCFT.size() == geom_info::kCFT.size());
+
+constexpr double kOffsetCATCH = 155.;
+
 #endif // HYPS_CONSTANT_HH_

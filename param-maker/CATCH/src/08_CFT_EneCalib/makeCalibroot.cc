@@ -18,12 +18,12 @@
 #include <TLatex.h>
 #include <TGraphErrors.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
+#include "../../../include/hyps_constant.hh"
 
 const Int_t MaxDepth = 16;
 const Int_t MaxHits2 = 60;
-const Int_t NumOfSegBGO2 = NumOfSegBGO + 1;
+const Int_t NumOfSegBGO2 = kNumOfSegBGO + 1;
 const auto qnan = TMath::QuietNaN();
 
 void SetBranchAddress_raw(TChain *chain);
@@ -39,8 +39,8 @@ struct Event_raw{
   Int_t nP_CFT;
   Int_t nPi_CFT;
   Int_t track_proton[MaxHits2];
-  Int_t MaxSegment[NumOfPlaneCFT][MaxHits2];
-  Double_t MaxMipLow[NumOfPlaneCFT][MaxHits2];
+  Int_t MaxSegment[kNumOfLayersCFT][MaxHits2];
+  Double_t MaxMipLow[kNumOfLayersCFT][MaxHits2];
 };
 
 struct Event_sim{
@@ -222,7 +222,7 @@ void Clear_event()
   event_sim.nPi_CFT      = qnan;
   for(Int_t i=0; i<MaxHits2; i++){
     event_raw.track_proton[i] = qnan;
-    for(Int_t layer=0; layer<NumOfPlaneCFT; layer++){
+    for(Int_t layer=0; layer<kNumOfLayersCFT; layer++){
       event_raw.MaxSegment[layer][i] = qnan;
       event_raw.MaxMipLow[layer][i]  = qnan;
     }

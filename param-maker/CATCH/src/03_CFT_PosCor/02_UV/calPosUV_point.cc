@@ -26,8 +26,8 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
+#include "../../../../include/hyps_constant.hh"
 
 int main(int argc, char **argv)
 {
@@ -46,12 +46,12 @@ int main(int argc, char **argv)
   TFile *fout = new TFile(filename, "recreate");
   fin->cd();
 
-  TH2F *h1[4][NumOfSegCFT_UV4];
-  TH1D *h2[4][NumOfSegCFT_UV4][36];
+  TH2F *h1[4][kNumOfSegCFT[6]];
+  TH1D *h2[4][kNumOfSegCFT[6]][36];
   TString title, set;
-  Double_t par_pol1[4][NumOfSegCFT[6]][2];
-  Double_t par_pol5[4][NumOfSegCFT[6]][6];
-  Double_t par_point[4][NumOfSegCFT[6]][36];
+  Double_t par_pol1[4][kNumOfSegCFT[6]][2];
+  Double_t par_pol5[4][kNumOfSegCFT[6]][6];
+  Double_t par_point[4][kNumOfSegCFT[6]][36];
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1000);
   c1->Divide(2, 8);
@@ -65,7 +65,7 @@ int main(int argc, char **argv)
 
   for(Int_t i=0; i<4; i++){
     Int_t uv = 2*i;
-    for(Int_t j=0; j<NumOfSegCFT[uv]; j++){
+    for(Int_t j=0; j<kNumOfSegCFT[uv]; j++){
       title.Form("h%d", (i+1)*1000000+j*100);
       set.Form("ResPHI-Z (layer:%d seg:%d)", i, j);
       h1[i][j] = new TH2F(title, set, 1080, -360, 720, 40, -5, 5);
@@ -81,7 +81,7 @@ int main(int argc, char **argv)
   for(Int_t i=0; i<4; i++){
     std::cout << "UV" << i+1 << std::endl;
     Int_t uv = i*2;
-    for(Int_t j=0; j<NumOfSegCFT[uv]; j++){
+    for(Int_t j=0; j<kNumOfSegCFT[uv]; j++){
       TString name;
       name.Form("h%d", (i+1)*1000+j);
       h1[i][j] = (TH2F *)fin->Get(name);
@@ -89,11 +89,11 @@ int main(int argc, char **argv)
       Double_t fit_range1 = 91.;
       Double_t fit_range2 = 449.;
       if (i==0 || i==2) {
-	fit_range1 -= 360.*(Double_t)j/(Double_t)NumOfSegCFT[uv];
-	fit_range2 -= 360.*(Double_t)j/(Double_t)NumOfSegCFT[uv];
+	fit_range1 -= 360.*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
+	fit_range2 -= 360.*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
       } else {
-	fit_range1 = -269. + 360*(Double_t)j/(Double_t)NumOfSegCFT[uv];
-	fit_range2 = 89. + 360.*(Double_t)j/(Double_t)NumOfSegCFT[uv];
+	fit_range1 = -269. + 360*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
+	fit_range2 = 89. + 360.*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
       }
       for(Int_t k=0; k<36; k++){
 	Double_t point_range1 = fit_range1 + k*10;
@@ -132,13 +132,13 @@ int main(int argc, char **argv)
     if(i==3) pdfname = pdfname4;
     c1->Print(pdfname + "[", "pdf");
 
-    for(Int_t j=0; j<NumOfSegCFT[uv]; j++){
+    for(Int_t j=0; j<kNumOfSegCFT[uv]; j++){
       Double_t fit_range1 = 91.;
       Double_t fit_range2 = 449.;
       if (i==0 || i==2) {
-	fit_range1 -= 360.*(Double_t)j/(Double_t)NumOfSegCFT[uv];
+	fit_range1 -= 360.*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
       } else {
-	fit_range1 = -269. + 360*(Double_t)j/(Double_t)NumOfSegCFT[uv];
+	fit_range1 = -269. + 360*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
       }
 
       Double_t x[36], y[36];

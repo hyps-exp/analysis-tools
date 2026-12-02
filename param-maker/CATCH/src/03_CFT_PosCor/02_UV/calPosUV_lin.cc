@@ -26,8 +26,8 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
+#include "../../../../include/hyps_constant.hh"
 
 const Int_t MaxHits2 = 60;
 const auto qnan = TMath::QuietNaN();
@@ -70,7 +70,7 @@ int main(int argc, char **argv)
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1000);
   c1->Divide(2, 8);
-  TH2F *h[4][NumOfSegCFT_UV4];
+  TH2F *h[4][kNumOfSegCFT[6]];
   TString title, set;
   Double_t par_pol1[2];
 
@@ -83,7 +83,7 @@ int main(int argc, char **argv)
 
   for(Int_t i=0; i<4; i++){
     Int_t uv = 2*i;
-    for(Int_t j=0; j<NumOfSegCFT[uv]; j++){
+    for(Int_t j=0; j<kNumOfSegCFT[uv]; j++){
       title.Form("h%d_%d", i, j);
       set.Form("PHI-Z (layer:%d seg:%d)", i, j);
       h[i][j] = new TH2F(title, set, 1080, -360, 720, 400, 0, 400);
@@ -108,7 +108,7 @@ int main(int argc, char **argv)
 
 	  event.phi1[j][nh] = event.phi[j][nh] + 360;
 	  event.phi2[j][nh] = event.phi[j][nh] - 360;
-	  event.calz1[j][nh] = calz + offsetCATCH;
+	  event.calz1[j][nh] = calz + kOffsetCATCH;
 
 	  h[j][(Int_t)ss]->Fill(event.phi[j][nh], event.calz1[j][nh]);
 	  h[j][(Int_t)ss]->Fill(event.phi1[j][nh], event.calz1[j][nh]);
@@ -138,7 +138,7 @@ int main(int argc, char **argv)
     c1->Print(pdfname + "[", "pdf");
     Int_t uv = 2*i;
 
-    for(Int_t j=0; j<NumOfSegCFT[uv]; j++){
+    for(Int_t j=0; j<kNumOfSegCFT[uv]; j++){
       if(j%10==0){
 	std::cout<< i << "\t" << j <<std::endl;
       }
@@ -146,11 +146,11 @@ int main(int argc, char **argv)
       Double_t fit_range1 = 91.;
       Double_t fit_range2 = 449.;
       if (i==0 || i==2) {
-        fit_range1 -= 360.*(Double_t)j/(Double_t)NumOfSegCFT[uv];
-        fit_range2 -= 360.*(Double_t)j/(Double_t)NumOfSegCFT[uv];
+        fit_range1 -= 360.*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
+        fit_range2 -= 360.*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
       } else {
-        fit_range1 = -269. + 360*(Double_t)j/(Double_t)NumOfSegCFT[uv];
-        fit_range2 = 89. + 360.*(Double_t)j/(Double_t)NumOfSegCFT[uv];
+        fit_range1 = -269. + 360*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
+        fit_range2 = 89. + 360.*(Double_t)j/(Double_t)kNumOfSegCFT[uv];
       }
       Int_t num = j%16;
       TF1 *func;
@@ -158,7 +158,7 @@ int main(int argc, char **argv)
       h[i][j]->Draw();
       h[i][j]->Fit("pol1", "", "", fit_range1, fit_range2);
       func = h[i][j]->GetFunction("pol1");
-      if(num==15 || j==NumOfSegCFT[uv]-1){
+      if(num==15 || j==kNumOfSegCFT[uv]-1){
 	c1->Print(pdfname, "pdf");
       }
 

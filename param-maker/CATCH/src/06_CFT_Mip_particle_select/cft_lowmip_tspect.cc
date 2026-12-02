@@ -19,7 +19,6 @@
 #include <TLatex.h>
 #include <TSpectrum.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
 #include "../../../include/hyps_constant.hh"
 
@@ -139,12 +138,12 @@ bool IsPhysicalFit(TH1D *h, Double_t mean, Double_t sig)
 
 struct Event{
   Int_t ntCFT;
-  Int_t MaxSegment[NumOfPlaneCFT][MaxDepth];
-  Double_t MaxMipLow[NumOfPlaneCFT][MaxDepth];
-  Double_t MaxAdcLow[NumOfPlaneCFT][MaxDepth];
+  Int_t MaxSegment[kNumOfLayersCFT][MaxDepth];
+  Double_t MaxMipLow[kNumOfLayersCFT][MaxDepth];
+  Double_t MaxAdcLow[kNumOfLayersCFT][MaxDepth];
   Double_t theta_cft[MaxDepth];
-  Int_t segBGOt[NumOfSegBGO+1];
-  Double_t energyBGO[NumOfSegBGO+1];
+  Int_t segBGOt[kNumOfSegBGO+1];
+  Double_t energyBGO[kNumOfSegBGO+1];
   Int_t segPiIDt[MaxDepth];
 };
 static Event event;
@@ -195,11 +194,11 @@ int main(int argc, char **argv)
   c1->Divide(4, 8);
   filename.Form("%s/run%05d/catch_cft_lowgain_mip_%05d.pdf", pdf_path.Data(), runnumber, runnumber);
   c1->Print(filename + "[", "pdf");
-  TH1D *h1[NumOfPlaneCFT][NumOfSegCFT[7]] = {nullptr};
-  TF1 *f1[NumOfPlaneCFT][NumOfSegCFT[7]];
+  TH1D *h1[kNumOfLayersCFT][kNumOfSegCFT[7]] = {nullptr};
+  TF1 *f1[kNumOfLayersCFT][kNumOfSegCFT[7]];
 
   std::cout << "#D Start drawing and fitting hists" << std::endl;
-  for(Int_t layer=0; layer<NumOfPlaneCFT; layer++){
+  for(Int_t layer=0; layer<kNumOfLayersCFT; layer++){
     if(layer%2 == 0){
       ofs << "# UV " << layer/2 + 1 << std::endl;
       output << "# UV " << layer/2 + 1 << std::endl;
@@ -207,7 +206,7 @@ int main(int argc, char **argv)
       ofs << "# PHI " << (layer-1)/2 + 1 << std::endl;
       output << "# PHI " << (layer-1)/2 + 1 << std::endl;
     }
-    for(Int_t seg=0; seg<NumOfSegCFT[layer]; seg++){
+    for(Int_t seg=0; seg<kNumOfSegCFT[layer]; seg++){
       std::cout << "" << std::endl;
       std::cout << "" << std::endl;
       std::cout << "layer : " << layer << ", seg : " << seg << std::endl;
@@ -299,7 +298,7 @@ int main(int argc, char **argv)
 	  << 0 << "\t"
 	  << std::fixed << std::setprecision(3) << mean << std::endl;
 
-      if(num == 32 || seg == NumOfSegCFT[layer] - 1){
+      if(num == 32 || seg == kNumOfSegCFT[layer] - 1){
 	c1->Print(filename, "pdf");
       }
     }

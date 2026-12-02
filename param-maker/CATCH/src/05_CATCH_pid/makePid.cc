@@ -25,7 +25,6 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
 
 const Int_t bin = 40;

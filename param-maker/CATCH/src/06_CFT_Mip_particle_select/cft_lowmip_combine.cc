@@ -12,7 +12,6 @@
 #include <TFile.h>
 #include <TLatex.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
 #include "../../../include/hyps_constant.hh"
 
@@ -42,7 +41,7 @@ int main(int argc, char **argv)
   // get HDPRM
 
   // CFT
-  Double_t hdprm_cft[NumOfPlaneCFT][NumOfSegCFT_PHI4];
+  Double_t hdprm_cft[kNumOfLayersCFT][kNumOfSegCFT[7]];
   std::vector<Int_t> ch;
   txtfile.Form("%s/run%05d/catch_cft_lowmip_hand_%05d.txt", txt_path.Data(), runnumber, runnumber);
   std::ifstream cftfile(txtfile);

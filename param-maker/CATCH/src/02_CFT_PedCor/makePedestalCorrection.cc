@@ -28,8 +28,8 @@
 #include "TApplication.h"
 #include "TRint.h"
 
-#include "DetectorID.hh"
 #include "PathID.hh"
+#include "../../../include/hyps_constant.hh"
 
 
 int main(int argc, char **argv)
@@ -83,7 +83,7 @@ int main(int argc, char **argv)
   };
 
   char buf1[100], buf2[100];
-  for (int j=0; j<NumOfSegCFT[LayerId]; j++) {
+  for (int j=0; j<kNumOfSegCFT[LayerId]; j++) {
     std::cout << "layer " << LayerId << ", segment " << j << std::endl;
     std::vector <Struct> vec_result;
 

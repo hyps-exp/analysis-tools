@@ -19,8 +19,8 @@
 #include <TGraphErrors.h>
 #include <TDatabasePDG.h>
 
-#include "DetectorID.hh"
 #include "PathID.hh"
+#include "../../../include/hyps_constant.hh"
 
 const Int_t MaxHits2 = 60;
 const Int_t NumOfCut = 14;
@@ -102,17 +102,17 @@ int main(int argc, char **argv)
 
   Double_t mass = TDatabasePDG::Instance()->GetParticle(2212)->Mass(); // proton
   TString hist, title, cond, cut, func;
-  TH2D *h1[NumOfSegBGO];
-  TH1D *h2[NumOfSegBGO][NumOfCut];
-  TF1 *f1, *f2[NumOfSegBGO];
-  TGraphErrors *gr1[NumOfSegBGO];
-  Double_t x_func[Num], x_graph[NumOfSegBGO][NumOfCut], x_err[NumOfSegBGO][NumOfCut], y_err[NumOfSegBGO][NumOfCut], adc;
+  TH2D *h1[kNumOfSegBGO];
+  TH1D *h2[kNumOfSegBGO][NumOfCut];
+  TF1 *f1, *f2[kNumOfSegBGO];
+  TGraphErrors *gr1[kNumOfSegBGO];
+  Double_t x_func[Num], x_graph[kNumOfSegBGO][NumOfCut], x_err[kNumOfSegBGO][NumOfCut], y_err[kNumOfSegBGO][NumOfCut], adc;
 
   for(Int_t i=0; i<Num; i++){
     x_func[i] = i*0.02;
   }
 
-  for(Int_t i=0; i<NumOfSegBGO; i++){
+  for(Int_t i=0; i<kNumOfSegBGO; i++){
     hist.Form("h1%02d", i);
     title.Form("BGO pulse height vs E_kin seg : %d", i);
     h1[i] = new TH2D(hist, title, 250, 0, 250, 100, 0, 20000);
@@ -175,7 +175,7 @@ int main(int argc, char **argv)
 
   // make param
   ofs << "#seg \t n \t energy \t adc" << std::endl;
-  for(Int_t i=0; i<NumOfSegBGO; i++){ // make hist(ph vs adc (seg))
+  for(Int_t i=0; i<kNumOfSegBGO; i++){ // make hist(ph vs adc (seg))
     std:: cout << "#D start for loop : " << i << std::endl;
     ofs << "#seg: " << i << std::endl;
     c2->cd(i+1);
