@@ -26,7 +26,7 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 int main(int argc, char **argv)
@@ -39,7 +39,7 @@ int main(int argc, char **argv)
 
   int runnumber = std::atoi(argv[1]);
 
-  TString filename = Form("%s/run%05d/run%05d_CFTTracking.root", root_path.Data(), runnumber, runnumber);
+  TString filename = Form("%s/run%05d/run%05d_CFTTracking.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
 
   TChain *chain = new TChain("tree");
   chain->Add(filename);
@@ -48,9 +48,9 @@ int main(int argc, char **argv)
   TFile *fin = new TFile(filename);
   fin->cd();
 
-  std::ofstream outputfile(Form("%s/run%05d/run%05d_CATCH_CFT_HDPHC.txt", txt_path.Data(), runnumber, runnumber));
+  std::ofstream outputfile(Form("%s/run%05d/run%05d_CATCH_CFT_HDPHC.txt", path_util::txt_dir().c_str(), runnumber, runnumber));
   TString pdfname;
-  pdfname.Form("%s/run%05d/run%05d_CATCH_HDPHC.pdf", pdf_path.Data(), runnumber, runnumber);
+  pdfname.Form("%s/run%05d/run%05d_CATCH_HDPHC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
 
   int NumOfAna = 50000;
 

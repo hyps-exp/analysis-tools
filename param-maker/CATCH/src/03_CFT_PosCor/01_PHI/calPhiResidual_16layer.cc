@@ -29,7 +29,7 @@
 #include "TApplication.h"
 #include "TRint.h"
 
-#include "PathID.hh"
+#include "../../../../include/path_util.hh"
 #include "../../../../include/hyps_constant.hh"
 
 const int MaxHits2=60;
@@ -61,7 +61,7 @@ int main(int argc, char **argv)
   int runnumber = std::atoi(argv[1]);
   int count     = std::atoi(argv[2]);
 
-  TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", root_path.Data(), runnumber, runnumber);
+  TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
 
   TChain *chain = new TChain("tree");
   chain->Add(filename);
@@ -77,9 +77,9 @@ int main(int argc, char **argv)
 
   TString name;
   if(count == 0)
-    name.Form("%s/run%05d/catch_calPhiResidual_16layer_phicor_%05d.pdf", pdf_path.Data(), runnumber, runnumber);
+    name.Form("%s/run%05d/catch_calPhiResidual_16layer_phicor_%05d.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
   else if(count == 1)
-    name.Form("%s/run%05d/catch_calPhiResidual_16layer_phicor_%05d_phiuvphicor.pdf", pdf_path.Data(), runnumber, runnumber);
+    name.Form("%s/run%05d/catch_calPhiResidual_16layer_phicor_%05d_phiuvphicor.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
 
   c1->Print(name+"[","pdf");
 
@@ -184,9 +184,9 @@ int main(int argc, char **argv)
 
 
   if(count == 0)
-    name.Form("%s/run%05d/catch_calPhiResidual_16layer_phi_pos_corr_phicor_%05d.txt", txt_path.Data(), runnumber, runnumber);
+    name.Form("%s/run%05d/catch_calPhiResidual_16layer_phi_pos_corr_phicor_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   else if(count == 1)
-    name.Form("%s/run%05d/catch_calPhiResidual_16layer_phi_pos_corr_phiuvphicor_%05d.txt", txt_path.Data(), runnumber, runnumber);
+    name.Form("%s/run%05d/catch_calPhiResidual_16layer_phi_pos_corr_phiuvphicor_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
 
   FILE *fp = fopen(name,"w");
   if (!fp) {

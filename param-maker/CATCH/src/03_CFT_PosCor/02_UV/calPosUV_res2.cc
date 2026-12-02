@@ -27,7 +27,7 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "PathID.hh"
+#include "../../../../include/path_util.hh"
 #include "../../../../include/hyps_constant.hh"
 
 const Int_t MaxHits2 = 60;
@@ -54,14 +54,14 @@ int main(int argc, char **argv)
   int runnumber = std::atoi(argv[1]);
   int again     = std::atoi(argv[2]);
 
-  TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", root_path.Data(), runnumber, runnumber);
+  TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TChain *chain = new TChain("tree");
   chain->Add(filename);
 
   SetBranchAddress(chain);
   Int_t n_entries = chain->GetEntries();
 
-  filename.Form("%s/run%05d/run%05d_fiberpol5_%d.root", root_path.Data(), runnumber, runnumber, again+1);
+  filename.Form("%s/run%05d/run%05d_fiberpol5_%d.root", path_util::rootfile_dir().c_str(), runnumber, runnumber, again+1);
   TFile *fout = new TFile(filename, "recreate");
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1000);
@@ -74,13 +74,13 @@ int main(int argc, char **argv)
   Double_t par_pol5_2[4][kNumOfSegCFT[6]][6];
 
   TString pdfname1, pdfname2, pdfname3, pdfname4, txtname;
-  pdfname1.Form("%s/run%05d/catch_calPosUV_res%d_%05d_phi-z1.pdf", pdf_path.Data(), runnumber, again+1, runnumber);
-  pdfname2.Form("%s/run%05d/catch_calPosUV_res%d_%05d_phi-z2.pdf", pdf_path.Data(), runnumber, again+1, runnumber);
-  pdfname3.Form("%s/run%05d/catch_calPosUV_res%d_%05d_phi-z3.pdf", pdf_path.Data(), runnumber, again+1, runnumber);
-  pdfname4.Form("%s/run%05d/catch_calPosUV_res%d_%05d_phi-z4.pdf", pdf_path.Data(), runnumber, again+1, runnumber);
-  txtname.Form("%s/run%05d/catch_calPosUV_res%d_%05d_u_pos_pol5.txt", txt_path.Data(), runnumber, again+1, runnumber);
+  pdfname1.Form("%s/run%05d/catch_calPosUV_res%d_%05d_phi-z1.pdf", path_util::pdf_dir().c_str(), runnumber, again+1, runnumber);
+  pdfname2.Form("%s/run%05d/catch_calPosUV_res%d_%05d_phi-z2.pdf", path_util::pdf_dir().c_str(), runnumber, again+1, runnumber);
+  pdfname3.Form("%s/run%05d/catch_calPosUV_res%d_%05d_phi-z3.pdf", path_util::pdf_dir().c_str(), runnumber, again+1, runnumber);
+  pdfname4.Form("%s/run%05d/catch_calPosUV_res%d_%05d_phi-z4.pdf", path_util::pdf_dir().c_str(), runnumber, again+1, runnumber);
+  txtname.Form("%s/run%05d/catch_calPosUV_res%d_%05d_u_pos_pol5.txt", path_util::txt_dir().c_str(), runnumber, again+1, runnumber);
 
-  filename.Form("%s/run%05d/catch_calPosUV_res%d_%05d_u_pos_pol5.txt", txt_path.Data(), runnumber, again, runnumber);
+  filename.Form("%s/run%05d/catch_calPosUV_res%d_%05d_u_pos_pol5.txt", path_util::txt_dir().c_str(), runnumber, again, runnumber);
   std::ifstream filename2(filename);
   if(!filename2.is_open()){
     std::cerr << "#E " << "file open fail : " << filename << std::endl;

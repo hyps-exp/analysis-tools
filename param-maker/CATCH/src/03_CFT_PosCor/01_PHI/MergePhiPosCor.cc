@@ -14,7 +14,7 @@
 #include <sstream>
 #include <iomanip>
 
-#include "PathID.hh"
+#include "../../../../include/path_util.hh"
 
 int main(int argc, char **argv)
 {
@@ -34,7 +34,7 @@ int main(int argc, char **argv)
 
   std::ostringstream oss;
 
-  oss << txt_path
+  oss << path_util::txt_dir()
       << "/run"
       << std::setw(5) << std::setfill('0') << runnumber
       << "/catch_calPhiResidual_16layer_phi_pos_corr_phicor_"
@@ -44,7 +44,7 @@ int main(int argc, char **argv)
   if(count == 1){
     oss.str("");
     oss.clear();
-    oss << txt_path
+    oss << path_util::txt_dir()
 	<< "/run"
 	<< std::setw(5) << std::setfill('0') << runnumber
 	<< "/catch_calPhiResidual_16layer_phi_pos_corr_phiuvphicor_"
@@ -89,12 +89,12 @@ int main(int argc, char **argv)
       }
     }
 
-  oss << "../../param/CFTPOS/CftPosParam_nocor";
+  oss << path_util::param_dir() << "/CFTPOS/CftPosParam_nocor";
 
   if(count == 1){
     oss.str("");
     oss.clear();
-    oss << "../../param/CFTPOS/CftPosParam_hyps_common_run"
+    oss << path_util::param_dir() << "/CFTPOS/CftPosParam_hyps_common_run"
 	<< std::setw(5) << std::setfill('0') << runnumber
 	<< "_phiuvcor";
   }
@@ -108,14 +108,14 @@ int main(int argc, char **argv)
     return 0;
   }
 
-  oss << "../../param/CFTPOS/CftPosParam_hyps_common_run"
+  oss << path_util::param_dir() << "/CFTPOS/CftPosParam_hyps_common_run"
       << std::setw(5) << std::setfill('0') << runnumber
       << "_phicor";
 
   if(count == 1){
     oss.str("");
     oss.clear();
-    oss << "../../param/CFTPOS/CftPosParam_hyps_common_run"
+    oss << path_util::param_dir() << "/CFTPOS/CftPosParam_hyps_common_run"
 	<< std::setw(5) << std::setfill('0') << runnumber;
   }
   filename = oss.str();

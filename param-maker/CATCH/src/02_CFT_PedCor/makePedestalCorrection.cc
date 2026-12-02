@@ -29,7 +29,7 @@
 #include "TApplication.h"
 #include "TRint.h"
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 
@@ -43,11 +43,11 @@ int main(int argc, char **argv)
   int runnumber = atoi(argv[1]);
   int LayerId   = atoi(argv[2]);
 
-  TString filename = Form("%s/run%05d/run%05d_CFT.root", root_path.Data(), runnumber, runnumber);
+  TString filename = Form("%s/run%05d/run%05d_CFT.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TChain *chain = new TChain("tree");
   chain->Add(filename);
 
-  filename.Form("src/02_CFT_PedCor/pedestal_channel.txt");
+  filename.Form("%s/param-maker/CATCH/src/02_CFT_PedCor/pedestal_channel.txt", path_util::top_dir().c_str());
   std::ifstream ifs(filename);
 
   if (!ifs.is_open()) {
@@ -56,7 +56,7 @@ int main(int argc, char **argv)
 
   }
 
-  filename = Form("%s/run%05d/run%05d_CATCH_CFT_makePedestalCorrection_%05d_%d.txt", txt_path.Data(), runnumber, runnumber, runnumber, LayerId);
+  filename = Form("%s/run%05d/run%05d_CATCH_CFT_makePedestalCorrection_%05d_%d.txt", path_util::txt_dir().c_str(), runnumber, runnumber, runnumber, LayerId);
   std::ofstream outputfile(filename);
 
   std::vector <std::pair<int, int>> pairCont;

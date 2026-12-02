@@ -27,7 +27,7 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "PathID.hh"
+#include "../../../../include/path_util.hh"
 #include "../../../../include/hyps_constant.hh"
 
 int main(int argc, char **argv)
@@ -40,10 +40,10 @@ int main(int argc, char **argv)
 
   int runnumber = std::atoi(argv[1]);
 
-  TString filename = Form("%s/run%05d/run%05d_fiberpol5_3.root", root_path.Data(), runnumber, runnumber);
+  TString filename = Form("%s/run%05d/run%05d_fiberpol5_3.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TFile *fin = new TFile(filename);
 
-  filename.Form("%s/run%05d/run%05d_fiberpoint.root", root_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/run%05d_fiberpoint.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TFile *fout = new TFile(filename, "recreate");
   fin->cd();
 
@@ -58,11 +58,11 @@ int main(int argc, char **argv)
   c1->Divide(2, 8);
 
   TString pdfname1, pdfname2, pdfname3, pdfname4, txtname;
-  pdfname1.Form("%s/run%05d/catch_calPosUV_point_%05d_phi-z1.pdf", pdf_path.Data(), runnumber, runnumber);
-  pdfname2.Form("%s/run%05d/catch_calPosUV_point_%05d_phi-z2.pdf", pdf_path.Data(), runnumber, runnumber);
-  pdfname3.Form("%s/run%05d/catch_calPosUV_point_%05d_phi-z3.pdf", pdf_path.Data(), runnumber, runnumber);
-  pdfname4.Form("%s/run%05d/catch_calPosUV_point_%05d_phi-z4.pdf", pdf_path.Data(), runnumber, runnumber);
-  txtname.Form("%s/run%05d/catch_calPosUV_point_%05d_u_pos.txt", txt_path.Data(), runnumber, runnumber);
+  pdfname1.Form("%s/run%05d/catch_calPosUV_point_%05d_phi-z1.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  pdfname2.Form("%s/run%05d/catch_calPosUV_point_%05d_phi-z2.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  pdfname3.Form("%s/run%05d/catch_calPosUV_point_%05d_phi-z3.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  pdfname4.Form("%s/run%05d/catch_calPosUV_point_%05d_phi-z4.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  txtname.Form("%s/run%05d/catch_calPosUV_point_%05d_u_pos.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
 
   for(Int_t i=0; i<4; i++){
     Int_t uv = 2*i;

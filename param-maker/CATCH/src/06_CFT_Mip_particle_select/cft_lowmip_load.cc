@@ -19,7 +19,7 @@
 #include <TApplication.h>
 #include <TSystem.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 // ref : cft_lowmipnew
@@ -65,7 +65,7 @@ int main(int argc, char **argv)
 
   // data setup
   TString filename;
-  filename.Form("%s/run%05d/cft_proton_mip_%05d.root", root_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/cft_proton_mip_%05d.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TFile *fin = TFile::Open(filename, "READ");
   if( !fin || fin->IsZombie() ){
     std::cerr << "#E : Cannot open " << filename << std::endl;
@@ -73,18 +73,18 @@ int main(int argc, char **argv)
   }
   fin->cd();
 
-  filename.Form("../../param/HDPRM/yoshida_HodoParam_hyps_%05d_05", runnumber);
+  filename.Form("%s/HDPRM/yoshida_HodoParam_hyps_%05d_05", path_util::param_dir().c_str(), runnumber);
   std::ifstream ifs(filename);
   if(!ifs.is_open()){
     std::cerr << "#E cannot open file : " << filename << std::endl;
     return -1;
   }
 
-  filename.Form("%s/run%05d/catch_cft_lowmip_load_%05d.txt", txt_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/catch_cft_lowmip_load_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(filename);
   ofs << "### CFT LowGain MIP" << std::endl;
 
-  filename.Form("%s/run%05d/catch_error_cft_lowmip_load_%05d.txt", txt_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/catch_error_cft_lowmip_load_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream output(filename);
   output << "### CFT LowGain MIP" << std::endl;
 
@@ -94,7 +94,7 @@ int main(int argc, char **argv)
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1200);
   c1->Divide(4, 8);
   TCanvas *c2 = new TCanvas("c2", "c2");
-  filename.Form("%s/run%05d/catch_cft_lowmip_load_%05d.pdf", pdf_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/catch_cft_lowmip_load_%05d.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
   c1->Print(filename + "[", "pdf");
   TH1D *h1[kNumOfLayersCFT][kNumOfSegCFT[7]];
   TF1 *f1[kNumOfLayersCFT][kNumOfSegCFT[7]];

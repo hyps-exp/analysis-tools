@@ -20,7 +20,7 @@
 #include <TLatex.h>
 #include <TSpectrum.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 // ref : cft_lowmipnew
@@ -172,7 +172,7 @@ int main(int argc, char **argv)
 
   // data setup
   TString filename;
-  filename.Form("%s/run%05d/cft_proton_mip_%05d.root", root_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/cft_proton_mip_%05d.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TFile *fin = TFile::Open(filename, "READ");
   if( !fin || fin->IsZombie() ){
     std::cerr << "#E : Cannot open " << filename << std::endl;
@@ -180,11 +180,11 @@ int main(int argc, char **argv)
   }
   fin->cd();
 
-  filename.Form("%s/run%05d/catch_cft_lowmip_%05d.txt", txt_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/catch_cft_lowmip_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(filename);
   ofs << "### CFT LowGain MIP" << std::endl;
 
-  filename.Form("%s/run%05d/catch_error_cft_lowmip_%05d.txt", txt_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/catch_error_cft_lowmip_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream output(filename);
   output << "### CFT LowGain MIP" << std::endl;
 
@@ -193,7 +193,7 @@ int main(int argc, char **argv)
   TString hist, title, cond, cut;
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1200);
   c1->Divide(4, 8);
-  filename.Form("%s/run%05d/catch_cft_lowgain_mip_%05d.pdf", pdf_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/catch_cft_lowgain_mip_%05d.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
   c1->Print(filename + "[", "pdf");
   TH1D *h1[kNumOfLayersCFT][kNumOfSegCFT[7]] = {nullptr};
   TF1 *f1[kNumOfLayersCFT][kNumOfSegCFT[7]];

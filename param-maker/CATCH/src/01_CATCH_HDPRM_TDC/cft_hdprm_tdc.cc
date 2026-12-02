@@ -20,7 +20,7 @@
 #include <TString.h>
 #include <TLatex.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 
@@ -53,9 +53,9 @@ int main(int argc, char **argv)
 
   TString rootfile, txtfile, pdffile;
 
-  rootfile.Form("%s/run%05d/run%05d_CFT.root", root_path.Data(), runnumber, runnumber);
-  txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_TDC_layer%d.txt", txt_path.Data(), runnumber, runnumber, layer);
-  pdffile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_TDC_layer%d.pdf", pdf_path.Data(), runnumber, runnumber, layer);
+  rootfile.Form("%s/run%05d/run%05d_CFT.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_TDC_layer%d.txt", path_util::txt_dir().c_str(), runnumber, runnumber, layer);
+  pdffile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_TDC_layer%d.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber, layer);
   TFile *file = new TFile(rootfile);
   if (file->IsZombie()) {
     std::cerr << "#E Cannot open " << rootfile << std::endl;

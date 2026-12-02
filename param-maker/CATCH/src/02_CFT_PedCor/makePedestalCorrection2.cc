@@ -29,7 +29,7 @@
 #include "TApplication.h"
 #include "TRint.h"
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 
@@ -43,7 +43,7 @@ int main(int argc, char **argv)
   int runnumber = atoi(argv[1]);
   int layer     = atoi(argv[2]);
 
-  TString filename = Form("%s/run%05d/run%05d_CFT.root", root_path.Data(), runnumber, runnumber);
+  TString filename = Form("%s/run%05d/run%05d_CFT.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
 
   TFile *fin = new TFile(filename);
   fin->cd();
@@ -78,7 +78,7 @@ int main(int argc, char **argv)
   TChain *chain = new TChain("tree");
   chain->Add(filename);
 
-  filename = Form("%s/run%05d/run%05d_CATCH_CFT_makePedestalCorrection_%05d_%d.txt", txt_path.Data(), runnumber, runnumber, runnumber, layer);
+  filename = Form("%s/run%05d/run%05d_CATCH_CFT_makePedestalCorrection_%05d_%d.txt", path_util::txt_dir().c_str(), runnumber, runnumber, runnumber, layer);
   std::ifstream ifs(filename);
 
   if (!ifs.is_open()) {
@@ -86,7 +86,7 @@ int main(int argc, char **argv)
     return -1;
   }
 
-  filename.Form("%s/run%05d/CFTPedParam_hyps_common_run%05d_layer%d", txt_path.Data(), runnumber, runnumber, layer);
+  filename.Form("%s/run%05d/CFTPedParam_hyps_common_run%05d_layer%d", path_util::txt_dir().c_str(), runnumber, runnumber, layer);
   std::ofstream outputfile(filename);
 
   struct Struct {

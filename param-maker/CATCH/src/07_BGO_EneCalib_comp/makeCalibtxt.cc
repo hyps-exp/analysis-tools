@@ -18,7 +18,7 @@
 #include <TCanvas.h>
 #include <TLatex.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 
 const Int_t MaxHits  = 50;
 const Int_t MaxDepth = 16;
@@ -70,14 +70,14 @@ int main(int argc, char **argv)
   if(count == 0)
     GetTree(chain, runnumber, run_start, run_end);
   else if(count == 1)
-    chain->Add(Form("%s/run%05d/GammaCATCHHypsTracking_%05d_%05d.root", root_path.Data(), runnumber, run_start, run_end));
+    chain->Add(Form("%s/run%05d/GammaCATCHHypsTracking_%05d_%05d.root", path_util::rootfile_dir().c_str(), runnumber, run_start, run_end));
   else
     return -1;
   Clear();
   SetBranchAddress(chain);
 
   TString filename;
-  filename.Form("%s/run%05d/catch_makeCalibtxt.txt.%05d.%d", txt_path.Data(), runnumber, runnumber, count);
+  filename.Form("%s/run%05d/catch_makeCalibtxt.txt.%05d.%d", path_util::txt_dir().c_str(), runnumber, runnumber, count);
   std::ofstream ofs(filename);
   std::cout << "   txt file : " << filename << std::endl;
 
@@ -135,7 +135,7 @@ int main(int argc, char **argv)
 //---------------------------------------------------------------
 void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
 
-  TString dirname = Form("%s/run%05d/", root_path.Data(), runnumber);
+  TString dirname = Form("%s/run%05d/", path_util::rootfile_dir().c_str(), runnumber);
 
   int count = 0;
   for(Int_t i=run_start; i<=run_end; i++){
