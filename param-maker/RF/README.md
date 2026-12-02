@@ -16,7 +16,7 @@ interval used by other detectors' PHC fits (USER/BunchInterval).
   - For HDPHC: a rootfile analyzed **after** the run's RF and T0 HDPRM
     have already been applied (needs the calibrated branches `nhT0`,
     `RF1st`, `udeT0`, `ddeT0`); more statistics is better — merge
-    several runs by listing them in `config/RF/RF_PHC_param.txt`
+    several runs by listing them in `param-maker/config/RF/RF_PHC_param.txt`
     (comma-separated `root_file`)
 
 ## Procedure
@@ -44,7 +44,7 @@ This runs `make_rf_param.C` on `run<run>_Hodoscope.root` and writes:
 - `output/txt/run<run>/run<run>_RF_USER_Bunch.txt`
 
 The RF bunch interval is **not fitted**: it is read from
-`config/RF/rf_fit_conf.txt` (`bunch_interval`, in ns), together with
+`param-maker/config/RF/rf_fit_conf.txt` (`bunch_interval`, in ns), together with
 `peak_rank` (which TDC peak to fit, counted from the right) and the
 other fit-window fractions. Before running, make sure
 `bunch_interval` matches the accelerator filling pattern for this run
@@ -63,7 +63,7 @@ The fit result is plotted as a PNG file:
 (left pad: the fitted peak; right pad: the full TDC spectrum).
 
 If the wrong peak was picked, adjust `peak_rank` in
-`config/RF/rf_fit_conf.txt` and re-run.
+`param-maker/config/RF/rf_fit_conf.txt` and re-run.
 
 ### 3. Re-run the analyzer
 After writing the new RF HDPRM (and T0 HDPRM, if also updated) into
@@ -80,7 +80,7 @@ and writes `output/txt/run<run>/run<run>_RF_HDPHC.txt` (Up/Down
 slewing correction, fit against T0 dE).
 
 Fit settings (slewing fit range, number of dE slices, RF fold period,
-etc.) are read from `config/RF/RF_PHC_param.txt`; see the per-mode
+etc.) are read from `param-maker/config/RF/RF_PHC_param.txt`; see the per-mode
 blocks in that file (B/H/A-mode) for the values to uncomment when
 switching filling pattern. To combine multiple runs for more
 statistics, set `root_file` to a comma-separated list of

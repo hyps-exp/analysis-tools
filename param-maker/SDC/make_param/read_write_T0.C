@@ -19,7 +19,7 @@
 
 void read_write_T0(  TString InFileName = {"DCTdcCalib_hyps_run03207_test"}, TString OutFileName = {"DCTdcCalib_hyps_run3962"}, int run=1000){
 
-  TString DiffFileName = {"../../../config/SDC/diff_t0.txt"};
+  TString DiffFileName = {"../../config/SDC/diff_t0.txt"};
   double diff[sdc::planes.size()];
   {
     std::ifstream diffFile(DiffFileName.Data());

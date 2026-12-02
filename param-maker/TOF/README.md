@@ -55,7 +55,7 @@ PDF: `output/pdf/run<run>/tof_ud_calib_up_run<run>.pdf` and `..._dn_run<run>.pdf
 python3 script/tof_02_adc_param.py <run_number>
 ```
 Per-segment/Up-Down MIP fit ranges come from
-`config/TOF/tof_mip_fit_range.txt` (`seg ud fit_min fit_max`); edit
+`param-maker/config/TOF/tof_mip_fit_range.txt` (`seg ud fit_min fit_max`); edit
 it if a segment's peak is fit incorrectly, then re-run.
 Writes `output/txt/run<run>/run<run>_TOF_HDPRM_ADC.txt`.
 PDF: `output/pdf/run<run>/make_TOF_ADC_param_<run>.pdf`.

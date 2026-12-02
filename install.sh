@@ -5,12 +5,15 @@
 #
 # 1. Make the symbolic links hyps-analyzer, param and hyps-geant4 at the
 #    top of this repository. Each one points to ~/work/HYPS/<name>/pro.
-# 2. Build the programs of CATCH (make in param-maker/CATCH).
+# 2. Copy the settings of the macros from param-maker/config/template/
+#    to param-maker/config/. The copies are the files that the macros
+#    read and that you edit; git does not track them.
+# 3. Build the programs of CATCH (make in param-maker/CATCH).
 #
-# A link that already exists is never changed, so the script can be run
-# again at any time, and a link to another place is kept. It is reported
-# with [INFO] if it is the same as what the script would make, and with
-# [WARN] if it is different.
+# A link or a file that already exists is never changed, so the script
+# can be run again at any time, and a link to another place and an
+# edited file are kept. It is reported with [INFO] if it is the same as
+# what the script would make, and with [WARN] if it is different.
 #
 # If your directories are not in the default places, make the links by
 # yourself, for example:
@@ -21,6 +24,8 @@ set -u
 top_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
 default_root="$HOME/work/HYPS"
 link_names="hyps-analyzer param hyps-geant4"
+config_dir="$top_dir/param-maker/config"
+template_dir="$config_dir/template"
 catch_dir="$top_dir/param-maker/CATCH"
 
 # Bold and colors (ANSI escape sequences). Every message of this script
@@ -79,6 +84,29 @@ for name in $link_names; do
         not_ready=1
     fi
 done
+
+# _____________________________________________________________________________
+# Config files for the macros
+heading "Copy config files for macros"
+if [ ! -d "$template_dir" ]; then
+    error "Directory not found: $template_dir"
+    exit 1
+fi
+while IFS= read -r src; do
+    rel="${src#"$template_dir"/}"
+    dst="$config_dir/$rel"
+    shown="param-maker/config/$rel"
+    if [ -e "$dst" ]; then
+        if cmp -s "$src" "$dst"; then
+            info "$shown already exists (same as the template)"
+        else
+            warn "$shown already exists and differs from the template; it is not copied"
+        fi
+    else
+        mkdir -p "$(dirname "$dst")" && cp "$src" "$dst" || exit 1
+        info "Copied the template to $shown"
+    fi
+done < <(find "$template_dir" -type f | sort)
 
 # _____________________________________________________________________________
 # Programs of CATCH

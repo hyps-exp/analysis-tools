@@ -192,7 +192,8 @@ Re-run the analyzers with the updated parameters before another iteration.
 
 ### 4. Update DCTDC
 
-Edit [`config/SDC/diff_t0.txt`](../../config/SDC/diff_t0.txt) with
+Edit `param-maker/config/SDC/diff_t0.txt` (your copy of the
+[template](../config/template/SDC/diff_t0.txt)) with
 one correction per layer, in SDC0, SDC1, SDC2, SDC3 order.
 The file requires all four headings and respectively 4, 6, 5, 5 values:
 

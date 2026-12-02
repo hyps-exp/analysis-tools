@@ -27,6 +27,11 @@
 /fig
 /tmp
 
+# Settings of the macros: git keeps the templates only; install.sh
+# copies them to param-maker/config/, where each person edits them
+/param-maker/config/*
+!/param-maker/config/template/
+
 # CATCH build
 /param-maker/CATCH/bin/
 /param-maker/CATCH/build/
