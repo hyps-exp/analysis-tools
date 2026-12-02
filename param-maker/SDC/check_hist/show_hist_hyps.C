@@ -1,4 +1,4 @@
-#include "../sdc_common.hh"
+#include "../../include/sdc_common.hh"
 /**
  * @file    show_hist_hyps.C
  * @brief   Draw hist of HypsTracking result

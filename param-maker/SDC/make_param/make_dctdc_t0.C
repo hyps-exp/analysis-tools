@@ -1,4 +1,4 @@
-#include "../sdc_common.hh"
+#include "../../include/sdc_common.hh"
 /**
  * @file    make_dctdc_t0.C
  * @brief   Analysis of t0 calibration

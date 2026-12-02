@@ -1,6 +1,6 @@
 #ifndef SDC_COMMON_HH_
 #define SDC_COMMON_HH_
-#include "../include/hyps_constant.hh"
+#include "hyps_constant.hh"
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>

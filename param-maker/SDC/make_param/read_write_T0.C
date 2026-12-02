@@ -1,4 +1,4 @@
-#include "../sdc_common.hh"
+#include "../../include/sdc_common.hh"
 /**
  * @file    read_write_T0.C
  * @brief   Update t0 calibration

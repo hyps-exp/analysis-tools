@@ -1,4 +1,4 @@
-#include "../sdc_common.hh"
+#include "../../include/sdc_common.hh"
 /**
  * @file    update_XT_SdcOut.C
  * @brief   Update XT calibration

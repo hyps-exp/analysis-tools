@@ -144,7 +144,7 @@ analysis-tools/
 │   ├── CATCH/              # C++ programs; install.sh builds them
 │   ├── config/             # settings read by the macros (fit ranges, coefficients); your copies, not tracked by git
 │   │   └── template/       # templates of the settings, tracked by git; install.sh copies them to config/
-│   ├── include/            # header shared by the macros and the programs
+│   ├── include/            # headers shared by the macros and the programs
 │   ├── RF/
 │   ├── SDC/
 │   ├── T0/

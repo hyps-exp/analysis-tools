@@ -1,4 +1,4 @@
-#include "../sdc_common.hh"
+#include "../../include/sdc_common.hh"
 /**
  * @file    initial_XT_SdcOut.C
  * @brief   Analysis of initial XT calibration

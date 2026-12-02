@@ -1,4 +1,4 @@
-#include "../sdc_common.hh"
+#include "../../include/sdc_common.hh"
 /**
  * @file    show_hist_sdcin.C
  * @brief   Draw hist of SdcInTracking result
