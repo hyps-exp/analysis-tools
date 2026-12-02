@@ -27,7 +27,10 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 # hyps-analyzer and param at the top of this repository (see README.md).
 RUNMANAGER_DIR = SCRIPT_DIR.parent / "hyps-analyzer" / "runmanager"
 CONF_DIR = SCRIPT_DIR.parent / "param" / "conf"
-ROOT_DIRECTORY = Path("/group/had/sks/HYPS/param-maker_out/rootfile")
+# The ROOT files go to the directory of the symbolic link rootfile at
+# the top of this repository. Its real path is used, so that the
+# runlist does not depend on where this repository is.
+ROOT_DIRECTORY = (SCRIPT_DIR.parent / "rootfile").resolve()
 
 
 # _____________________________________________________________________________
@@ -97,6 +100,10 @@ def write_runlist():
             raise ValueError(f"No conf.txt entry covers run {r}")
         records.append((r, conf))
 
+    if not ROOT_DIRECTORY.is_dir():
+        raise ValueError(f"{SCRIPT_DIR.parent / 'rootfile'} is not a directory; "
+                         "it must be the symbolic link to the shared directory "
+                         "of the ROOT files")
     root_directory.mkdir(parents=True, exist_ok=True)
     runlist = RUNMANAGER_DIR / "runlist" / name
     # The real path of the conf directory, so that the runlist does not
