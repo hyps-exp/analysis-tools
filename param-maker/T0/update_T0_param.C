@@ -24,7 +24,7 @@
 #include <string>
 #include <vector>
 
-#include "../../include/hyps_constant.hh"
+#include "../include/hyps_constant.hh"
 
 static const int RUN         = 7013;
 static const int T0_HID_BASE = hist_id::kT0 + 100;  // 50000 + (seg+1)*100 for seg=0

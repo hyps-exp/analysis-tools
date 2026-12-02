@@ -140,11 +140,11 @@ analysis-tools/
 ├── runlist_template.yml    # runlist for runmanager without runs; script/do_run.sh copies it for each job
 ├── calib-run-map/          # calibration run maps, one TOML file for each detector
 ├── images/                 # images shown in the README files
-├── include/                # header shared by the macros
 ├── param-maker/            # macros and programs that make the parameters
 │   ├── CATCH/              # C++ programs; install.sh builds them
 │   ├── config/             # settings read by the macros (fit ranges, coefficients); your copies, not tracked by git
 │   │   └── template/       # templates of the settings, tracked by git; install.sh copies them to config/
+│   ├── include/            # header shared by the macros and the programs
 │   ├── RF/
 │   ├── SDC/
 │   ├── T0/

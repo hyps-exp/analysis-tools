@@ -14,7 +14,7 @@
 
 #include "DetectorID.hh"
 #include "PathID.hh"
-#include "../../../../include/hyps_constant.hh"
+#include "../../../include/hyps_constant.hh"
 
 const Int_t AorT = 0;
 const Int_t UorD = 1;

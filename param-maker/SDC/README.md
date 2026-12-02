@@ -4,7 +4,7 @@ SDC0–SDC3 calibration for DCTDC (per-wire TDC gain and offset) and
 DCDRFT (per-layer drift-time-to-distance, or X–T, relation).
 SDCIn covers SDC0/SDC1; SDCOut covers SDC2/SDC3.
 The macros use the detector definitions and TDC slope in
-[`include/hyps_constant.hh`](../../include/hyps_constant.hh) through
+[`param-maker/include/hyps_constant.hh`](../include/hyps_constant.hh) through
 [`sdc_common.hh`](sdc_common.hh).
 
 ## Generated Parameters

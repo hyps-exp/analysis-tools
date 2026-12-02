@@ -30,7 +30,7 @@
 
 #include "DetectorID.hh"
 #include "PathID.hh"
-#include "../../../../include/hyps_constant.hh"
+#include "../../../include/hyps_constant.hh"
 
 const Int_t PlId = 0;
 const Int_t AorT = static_cast<Int_t>(readout::AdcOrTdc::kTdc);

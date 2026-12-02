@@ -30,7 +30,7 @@
 #include <cstring>
 #include <cctype>
 
-#include "../../include/hyps_constant.hh"
+#include "../include/hyps_constant.hh"
 
 static const int RUN = 7013;
 

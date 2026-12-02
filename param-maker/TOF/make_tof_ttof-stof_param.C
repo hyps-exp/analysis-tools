@@ -27,7 +27,7 @@
 #include <map>
 #include <iomanip>
 
-#include "../../include/hyps_constant.hh"
+#include "../include/hyps_constant.hh"
 
 static const int RUN = 7013;
 

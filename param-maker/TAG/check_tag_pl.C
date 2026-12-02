@@ -1,4 +1,4 @@
-#include "../../include/hyps_constant.hh"
+#include "../include/hyps_constant.hh"
 
 const Int_t NumOfSegTagPL = kNumOfSegTAGPL;
 const Int_t TagPLHid = hist_id::kTAGPL;

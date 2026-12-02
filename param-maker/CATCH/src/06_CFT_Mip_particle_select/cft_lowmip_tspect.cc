@@ -21,7 +21,7 @@
 
 #include "DetectorID.hh"
 #include "PathID.hh"
-#include "../../../../include/hyps_constant.hh"
+#include "../../../include/hyps_constant.hh"
 
 // ref : cft_lowmipnew
 
