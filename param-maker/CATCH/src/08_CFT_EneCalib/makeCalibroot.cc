@@ -121,7 +121,7 @@ int main(int argc, char **argv)
   chain1->Add(filename);
   SetBranchAddress_raw(chain1);
 
-  filename.Form("/group/had/sks/Users/miyu/hyps-geant4/rootfile/run%d_ana.root", run_sim); // pion and proton
+  filename.Form("%s/run%05d/run%d_ana.root", root_path.Data(), runnumber, run_sim); // pion and proton
   TChain *chain2 = new TChain("tree");
   chain2->Add(filename);
   SetBranchAddress_sim(chain2);

@@ -75,7 +75,7 @@ int main(int argc, char **argv)
   int run_end   = std::atoi(argv[4]);
 
   TString file, pdffile, txtfile;
-  file.Form("/group/had/sks/Users/miyu/hyps-geant4/rootfile/run%d_ana.root", run_sim);
+  file.Form("%s/run%05d/run%d_ana.root", root_path.Data(), runnumber, run_sim);
 
   //chain
   TChain *chain_raw = new TChain("tree");
