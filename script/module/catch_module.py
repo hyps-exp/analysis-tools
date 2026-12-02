@@ -66,9 +66,11 @@ def hadd_root(usr: str, run_number: int, output_name: str) -> None:
     script_dir = Path(__file__).resolve().parent.parent
     root_dir = script_dir.parent / 'rootfile' / f'run{run_number:05}'
 
+    # The output file is left out: its name can contain usr too, and
+    # hadd stops if a file is both its target and one of its inputs.
     root_files = sorted(
         file for file in root_dir.glob('*.root')
-        if usr in file.name
+        if usr in file.name and file.name != output_name
     )
 
     if not root_files:
@@ -195,12 +197,20 @@ def change_beamOn(entries: int) -> None:
 def change_symboliclink(run_number: int, count: int) -> None:
     script_dir = Path(__file__).resolve().parent.parent
     target_dir = script_dir.parent / 'output' / 'txt' / f'run{run_number:05}'
-    target_path = Path(work_dir / f'catch_makeCalibtxt.{run_number:05}.{count}').resolve()
+    # The name that makeCalibtxt writes (see makeCalibtxt.cc).
+    target_path = (target_dir / f'catch_makeCalibtxt.txt.{run_number:05}.{count}').resolve()
 
-    link_dir = script_dir.parent / 'hyps-geant4' / 'simulation'
-    link_path = Path(link_dir / 'lambda_decay_info.txt').resolve()
+    # Only the directory is resolved: resolving the link itself would
+    # give the file that an old link points to, and unlink() below would
+    # then remove that file instead of the link.
+    link_dir = (script_dir.parent / 'hyps-geant4' / 'simulation').resolve()
+    link_path = link_dir / 'lambda_decay_info.txt'
 
-    link_path.unlink(missing_ok=True)
+    if link_path.is_symlink():
+        link_path.unlink()
+    elif link_path.exists():
+        raise FileExistsError(f'{link_path} is not a symbolic link; '
+                              'it is not replaced')
     link_path.symlink_to(target_path)
 
 
@@ -225,8 +235,8 @@ def program_simulation(run_number: int, switch: int) -> None:
         )
 
     except subprocess.CalledProcessError as e:
-        print(f'error: {program} faild (exit code: {e.returncode})',
-              file=sys.stderr)
+        print(f'error: Submitter_analysis-tools.sh in {work_dir} faild '
+              f'(exit code: {e.returncode})', file=sys.stderr)
         return 1
     except FileNotFoundError as e:
         print(f'error: executable or working directory no found: {e}',
@@ -238,7 +248,7 @@ def cat_file_cft(filename: str, run_number: int) -> None:
     script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'output' / 'txt' / f'run{run_number:05}'
 
-    files - [
+    files = [
         Path(work_dir / f"{filename}_layer0"),
         Path(work_dir / f"{filename}_layer1"),
         Path(work_dir / f"{filename}_layer2"),
@@ -265,7 +275,7 @@ def cat_file(files: list[str], output: str, run_number: int) -> None:
     output = Path(work_dir / f"{output}")
 
     with output.open("wb") as f_out:
-        for file in files:
+        for file in files_path:
             f_out.write(file.read_bytes())
 
 # _____________________________________________________________________________
