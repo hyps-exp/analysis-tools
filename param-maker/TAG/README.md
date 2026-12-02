@@ -59,7 +59,7 @@ You can add an image and link it as follows:
 [Figure 1](#fig1) shows the fit result of pedestal and MIP.
 
 <p align="center" id="fig1">
-  <img src="../images/test.png" alt="Fit result of pedestal and MIP" width="480">
+  <img src="../../images/test.png" alt="Fit result of pedestal and MIP" width="480">
   <br>
   <em>Figure 1. Fit result of pedestal and MIP.</em>
 </p>
