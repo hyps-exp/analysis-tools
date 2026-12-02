@@ -8,6 +8,7 @@
 #include <math.h>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>

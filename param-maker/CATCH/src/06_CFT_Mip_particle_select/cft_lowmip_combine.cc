@@ -9,6 +9,7 @@
 #include <math.h>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TLatex.h>
 
