@@ -1,5 +1,7 @@
+#include "../include/path_util.hh"
+
 void EGammaCalib_share(int runnumber){
-  string filename = Form("../../rootfile/run%05d/run%05d_GammaPKplusLambda.root", runnumber, runnumber);
+  string filename = Form("%s/run%05d/run%05d_GammaPKplusLambda.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TChain *hyps = new TChain("hyps");
   hyps->Add(filename.c_str());
 
