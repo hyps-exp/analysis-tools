@@ -73,7 +73,7 @@ int main(int argc, char **argv)
   }
   fin->cd();
 
-  filename.Form("%s/HDPRM/yoshida_HodoParam_hyps_%05d_05", path_util::param_dir().c_str(), runnumber);
+  filename.Form("%s/HDPRM/HodoParam_hyps_common_run%05d", path_util::param_dir().c_str(), runnumber);
   std::ifstream ifs(filename);
   if(!ifs.is_open()){
     std::cerr << "#E cannot open file : " << filename << std::endl;
