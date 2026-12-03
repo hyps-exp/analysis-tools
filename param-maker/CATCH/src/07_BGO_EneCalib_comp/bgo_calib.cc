@@ -20,8 +20,8 @@
 #include <TGraphErrors.h>
 #include <TDatabasePDG.h>
 
-#include "../../../include/path_util.hh"
-#include "../../../include/hyps_constant.hh"
+#include "path_util.hh"
+#include "hyps_constant.hh"
 
 const Int_t MaxHits2 = 60;
 const Int_t NumOfCut = 14;

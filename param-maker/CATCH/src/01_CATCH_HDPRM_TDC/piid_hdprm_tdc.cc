@@ -28,8 +28,8 @@
 #include <TString.h>
 #include <TLatex.h>
 
-#include "../../../include/path_util.hh"
-#include "../../../include/hyps_constant.hh"
+#include "path_util.hh"
+#include "hyps_constant.hh"
 
 const Int_t PlId = 0;
 const Int_t AorT = static_cast<Int_t>(readout::AdcOrTdc::kTdc);

@@ -26,7 +26,7 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "../../../include/path_util.hh"
+#include "path_util.hh"
 
 const Int_t bin = 40;
 

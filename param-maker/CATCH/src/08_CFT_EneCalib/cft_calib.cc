@@ -19,8 +19,8 @@
 #include <TLatex.h>
 #include <TGraphErrors.h>
 
-#include "../../../include/path_util.hh"
-#include "../../../include/hyps_constant.hh"
+#include "path_util.hh"
+#include "hyps_constant.hh"
 
 const Int_t AorT = 0;
 const Int_t UorD = 3;

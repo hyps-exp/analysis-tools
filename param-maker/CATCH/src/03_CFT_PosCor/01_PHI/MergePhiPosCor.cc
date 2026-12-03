@@ -14,7 +14,7 @@
 #include <sstream>
 #include <iomanip>
 
-#include "../../../../include/path_util.hh"
+#include "path_util.hh"
 
 int main(int argc, char **argv)
 {
