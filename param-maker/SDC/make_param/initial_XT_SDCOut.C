@@ -54,7 +54,7 @@ void initial_XT_SDCOut(TString FileName2 = {"07162_Out"} , int run=7162){
     if(!std::isfinite(tEntry) || tEntry<=0) throw std::runtime_error("Empty initial XT histogram");
     double ml = MaxL[i];
     int nBin = MaxBin - MinBin + 1;
-    double x[nBin], y[nBin];
+    std::vector<double> x(nBin), y(nBin);
 
     for(int j=MinBin; j<=MaxBin; j++){
       int idx = j - MinBin;
@@ -65,7 +65,7 @@ void initial_XT_SDCOut(TString FileName2 = {"07162_Out"} , int run=7162){
 
     c1->cd(i+1);
     
-    g = new TGraph(nBin, x, y);
+    g = new TGraph(nBin, x.data(), y.data());
     g->SetName("g");
     g->SetMarkerColor(kRed);
     g->SetMarkerStyle(2);

@@ -60,8 +60,8 @@ void update_XT_SdcIn(TString FileName = {"07162_In"}, int run=7162){
     int NumOfArray = NumOfArrays[i];
     if(NumOfEmpArrays[i]+NumOfArray > h1->GetNbinsX())
       throw std::runtime_error("XT projection bins exceed histogram range");
-    double mean[NumOfArray], sigma[NumOfArray];
-    TH1D *h2[NumOfArray];
+    std::vector<double> mean(NumOfArray), sigma(NumOfArray);
+    std::vector<TH1D*> h2(NumOfArray);
     TString c2_name = Form("canvas2_h01_%d", i);
     c2[i] = new TCanvas(c2_name, c2_name, 1300, 1000);
     if(i<kNumOfLayersSDC0) c2[i]->Divide(10,15);
