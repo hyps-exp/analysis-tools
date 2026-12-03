@@ -69,7 +69,7 @@ def hadd_root(usr: str, run_number: int, output_name: str) -> None:
     # The output file is left out: its name can contain usr too, and
     # hadd stops if a file is both its target and one of its inputs.
     root_files = sorted(
-        file for file in root_dir.glob('*.root')
+        file for file in root_dir.glob('run*.root')
         if usr in file.name and file.name != output_name
     )
 
