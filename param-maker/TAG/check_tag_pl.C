@@ -1,3 +1,4 @@
+#include "../include/path_util.hh"
 #include "../include/hyps_constant.hh"
 
 const Int_t NumOfSegTagPL = kNumOfSegTAGPL;
@@ -12,20 +13,20 @@ void check_tag_pl(Int_t runnumber)
   std::cout << "" << std::endl;
   std::cout << "" << std::endl;
 
-  TFile *file = new TFile(Form("../../rootfile/run%05d/run%05d_Hodoscope.root", runnumber, runnumber));
+  TFile *file = new TFile(Form("%s/run%05d/run%05d_Hodoscope.root", path_util::rootfile_dir().c_str(), runnumber, runnumber));
   if (file->IsZombie()) {
     std::cerr << "#E Cannot open " << file->GetName() << std::endl;
     return;
   }
 
   TString filename;
-  filename.Form("../../output/txt/run%05d/run%05d_TAG_PL_HDPRM_TDC.txt", runnumber, runnumber);
+  filename.Form("%s/run%05d/run%05d_TAG_PL_HDPRM_TDC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
 
   std::cout << "txtfile : " << filename << std::endl;
 
   std::ofstream outputfile(filename);
 
-  filename.Form("../../output/pdf/run%05d/run%05d_TAG_PL_HDPRM_TDC.pdf", runnumber, runnumber);
+  filename.Form("%s/run%05d/run%05d_TAG_PL_HDPRM_TDC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
   std::cout << "pdffile : " << filename << std::endl;
   std::cout << "" << std::endl;
 

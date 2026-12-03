@@ -19,7 +19,7 @@
 
 void read_write_T0(  TString InFileName = {"DCTdcCalib_hyps_run03207_test"}, TString OutFileName = {"DCTdcCalib_hyps_run3962"}, int run=1000){
 
-  TString DiffFileName = {"../../config/SDC/diff_t0.txt"};
+  TString DiffFileName = path_util::config_dir() + "/SDC/diff_t0.txt";
   double diff[sdc::planes.size()];
   {
     std::ifstream diffFile(DiffFileName.Data());
@@ -63,9 +63,9 @@ void read_write_T0(  TString InFileName = {"DCTdcCalib_hyps_run03207_test"}, TSt
     }
   }
  
-  TString infilename = Form("../../../param/DCTDC/%s", InFileName.Data());
+  TString infilename = Form("%s/DCTDC/%s", path_util::param_dir().c_str(), InFileName.Data());
   std::ifstream infile(infilename);
-  TString outfilename = Form("../../../output/txt/run%05d/%s", run, OutFileName.Data());
+  TString outfilename = Form("%s/run%05d/%s", path_util::txt_dir().c_str(), run, OutFileName.Data());
   if(!infile) throw std::runtime_error("Cannot open input DCTDC");
   if(infilename==outfilename) throw std::runtime_error("Input and output must differ");
   sdc::outputDirectory(run);

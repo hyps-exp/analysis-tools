@@ -4,10 +4,12 @@
 #include <ostream>
 #include <iomanip>
 #include <string>
+#include <vector>
 #include <filesystem>
 #include <math.h>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>
@@ -18,7 +20,7 @@
 #include <TLatex.h>
 #include <TGraphErrors.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 const Int_t MaxDepth = 16;
@@ -110,7 +112,7 @@ int main(int argc, char **argv)
   int run_end   = std::atoi(argv[4]);
 
   TString filename;
-  filename.Form("%s/run%05d/GammaCATCHHypsTracking_%05d_%05d.root", root_path.Data(), runnumber, run_start, run_end);
+  filename.Form("%s/run%05d/GammaCATCHHypsTracking_%05d_%05d.root", path_util::rootfile_dir().c_str(), runnumber, run_start, run_end);
 
   std::cout << "#D To make root file" << std::endl;
   std::cout << "   root file : " << filename << std::endl;
@@ -121,12 +123,12 @@ int main(int argc, char **argv)
   chain1->Add(filename);
   SetBranchAddress_raw(chain1);
 
-  filename.Form("%s/run%05d/run%d_ana.root", root_path.Data(), runnumber, run_sim); // pion and proton
+  filename.Form("%s/run%05d/run%d_ana.root", path_util::rootfile_dir().c_str(), runnumber, run_sim); // pion and proton
   TChain *chain2 = new TChain("tree");
   chain2->Add(filename);
   SetBranchAddress_sim(chain2);
 
-  filename.Form("%s/run%05d/cft_ana_geant4_%05d_%05d_%d.root", root_path.Data(), runnumber, run_start, run_end, run_sim);
+  filename.Form("%s/run%05d/cft_ana_geant4_%05d_%05d_%d.root", path_util::rootfile_dir().c_str(), runnumber, run_start, run_end, run_sim);
   TFile *fout = new TFile(filename, "recreate");
   TTree *tree = new TTree("tree", "tree");
   MakeTree(tree);

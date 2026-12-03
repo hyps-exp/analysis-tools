@@ -10,6 +10,7 @@
 #include <sstream>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>
@@ -26,6 +27,7 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 int main(int argc, char **argv)
@@ -37,12 +39,12 @@ int main(int argc, char **argv)
 
   int runnumber = atoi(argv[1]);
 
-  TString filename = Form("../../rootfile/run%05d_CFT.root", runnumber);
+  TString filename = Form("%s/run%05d/run%05d_CFT.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
 
   TChain *chain = new TChain("tree");
   chain->Add(filename);
 
-  filename.Form("src/02_CFT_PedCor/pedestal_channel_%05d.txt", runnumber);
+  filename.Form("%s/param-maker/CATCH/src/02_CFT_PedCor/pedestal_channel_%05d.txt", path_util::top_dir().c_str(), runnumber);
   std::ofstream outputfile(filename);
 
   std::cout << "#D start" << std::endl;

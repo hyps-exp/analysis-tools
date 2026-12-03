@@ -15,6 +15,10 @@
 # edited file are kept. It is reported with [INFO] if it is the same as
 # what the script would make, and with [WARN] if it is different.
 #
+# The last line gives the numbers of the errors and the warnings of this
+# script, because the output of make pushes them out of the screen.
+# The warnings and the errors of make itself are not counted.
+#
 # If your directories are not in the default places, make the links by
 # yourself, for example:
 #   ln -sfn /path/to/hyps-analyzer/pro hyps-analyzer
@@ -45,13 +49,33 @@ else
 fi
 
 # _____________________________________________________________________________
+# The warnings and the errors are counted, to show the numbers at the end.
+n_warn=0
+n_error=0
+
 heading() { echo "${CYAN}========== $* ==========${NC}"; }
 info()    { echo "${GREEN}[INFO]${NC}  ${BOLD}$*${NC}"; }
-warn()    { echo "${YELLOW}[WARN]${NC}  ${BOLD}$*${NC}" >&2; }
-error()   { echo "${RED}[ERROR]${NC} ${BOLD}$*${NC}" >&2; }
+warn()    { n_warn=$((n_warn + 1));   echo "${YELLOW}[WARN]${NC}  ${BOLD}$*${NC}" >&2; }
+error()   { n_error=$((n_error + 1)); echo "${RED}[ERROR]${NC} ${BOLD}$*${NC}" >&2; }
 # What to do about the warning or the error of the line above: no
 # label, and the same indent as the text of that line.
 hint()    { echo "        ${BOLD}Hint: $*${NC}" >&2; }
+
+# "1 error", "2 errors"
+count()   { if [ "$1" -eq 1 ]; then echo "$1 $2"; else echo "$1 $2s"; fi; }
+
+# Shown whenever the script ends, also when it stops in the middle.
+summary() {
+    local status=$?
+    local counts
+    counts="$(count "$n_error" error), $(count "$n_warn" warning)"
+    if [ "$status" -eq 0 ]; then
+        info "Installation finished ($counts)"
+    else
+        echo "${RED}[ERROR]${NC} ${BOLD}Installation failed ($counts)${NC}" >&2
+    fi
+}
+trap summary EXIT
 
 # _____________________________________________________________________________
 info "Installation started"
@@ -127,4 +151,3 @@ if [ "$not_ready" -ne 0 ]; then
     error "A symbolic link is not ready; see the warnings above"
     exit 1
 fi
-info "Installation finished"

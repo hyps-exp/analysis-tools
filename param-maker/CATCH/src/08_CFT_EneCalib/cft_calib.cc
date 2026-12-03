@@ -8,6 +8,7 @@
 #include <math.h>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>
@@ -18,7 +19,7 @@
 #include <TLatex.h>
 #include <TGraphErrors.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 const Int_t AorT = 0;
@@ -42,14 +43,14 @@ int main(int argc, char **argv)
   std::cout << "" << std::endl;
 
   TString rootfile, pdffile, txtfile;
-  rootfile.Form("%s/run%05d/cft_ana_geant4_%05d_%05d_%d.root", root_path.Data(), runnumber, run_start, run_end, run_sim);
+  rootfile.Form("%s/run%05d/cft_ana_geant4_%05d_%05d_%d.root", path_util::rootfile_dir().c_str(), runnumber, run_start, run_end, run_sim);
   std::cout << "   file name : " << rootfile << std::endl;
 
   TChain *chain = new TChain("tree");
   chain->Add(rootfile);
 
-  pdffile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_Calib.pdf", pdf_path.Data(), runnumber, runnumber);
-  txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_Calib.txt", txt_path.Data(), runnumber, runnumber);
+  pdffile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_Calib.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_Calib.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(txtfile);
   ofs << "## CFT Energy Calibration Parameter" << std::endl;
 

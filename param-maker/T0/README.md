@@ -34,7 +34,7 @@ Both files must sit under `rootfile/run<run>/` for the same `<run>`.
 Go to `hyps-analyzer` and run `UserHodoscope` for the physics run,
 and `UserHodoscope_pedrun` for the dedicated pedestal run, with the
 conf file that matches the run's current parameters. Place both
-resulting rootfiles under `root/run<run>/` (same run number) as
+resulting rootfiles under `rootfile/run<run>/` (same run number) as
 `run<run>_Hodoscope.root` and `run<run>_Hodoscope_pedrun.root`.
 
 ### 1. Make HDPRM

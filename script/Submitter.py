@@ -276,7 +276,10 @@ def main() -> None:
         flag = "TOF"
     else:
         flag = "other"
-    subprocess.run(["bash", "conf.sh", str(args.run), flag], check=True,)
+    # conf.sh is next to this script; it is given by its full path so
+    # that this script can be started from any directory.
+    subprocess.run(["bash", str(TARGET_SCRIPT.with_name("conf.sh")),
+                    str(args.run), flag], check=True)
     try:
         output_name, *lists = build_params(args.run, args.key)
         check_directory(output_name)

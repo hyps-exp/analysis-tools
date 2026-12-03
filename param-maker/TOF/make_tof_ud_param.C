@@ -28,21 +28,13 @@
 #include <vector>
 #include <iomanip>
 
+#include "../include/path_util.hh"
 #include "../include/hyps_constant.hh"
 
 static const int RUN = 7013;
 
 
 static const double TDC_P1 = -module_lsb::kHulHrTdc;
-
-static TString base_dir()
-{
-    TString f = __FILE__;
-    if (!gSystem->IsAbsoluteFileName(f))
-        f = TString(gSystem->WorkingDirectory()) + "/" + f;
-    return gSystem->DirName(gSystem->DirName(gSystem->DirName(f)));
-}
-static TString base_path(const char* rel) { return base_dir() + "/" + rel; }
 
 
 bool fitPeak(TH1D* h, int seg, const char* tag, int min_ent, double nsigma,
@@ -124,7 +116,7 @@ void make_tof_ud_param(
     const double RANGE_MARGIN = range_margin_ns / TMath::Abs(TDC_P1);  // -> raw TDC counts
 
     TString rf = root_file ? TString(root_file)
-                           : base_path(Form("rootfile/run%05d/run%05d_Hodoscope.root", RUN, RUN));
+                           : TString::Format("%s/run%05d/run%05d_Hodoscope.root", path_util::rootfile_dir().c_str(), RUN, RUN);
     int run_num = RUN;
     {
         TString bn = gSystem->BaseName(rf);
@@ -132,9 +124,9 @@ void make_tof_ud_param(
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
     TString po = param_out ? TString(param_out)
-                           : base_path(Form("output/txt/run%05d/run%05d_TOF_HDPRM_TDC.txt", run_num, run_num));
-    TString pdf_up = base_path(Form("output/pdf/run%05d/tof_ud_calib_up_run%05d.pdf", run_num, run_num));
-    TString pdf_dn = base_path(Form("output/pdf/run%05d/tof_ud_calib_dn_run%05d.pdf", run_num, run_num));
+                           : TString::Format("%s/run%05d/run%05d_TOF_HDPRM_TDC.txt", path_util::txt_dir().c_str(), run_num, run_num);
+    TString pdf_up = TString::Format("%s/run%05d/tof_ud_calib_up_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
+    TString pdf_dn = TString::Format("%s/run%05d/tof_ud_calib_dn_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
     gSystem->mkdir(gSystem->DirName(po), kTRUE);
     gSystem->mkdir(gSystem->DirName(pdf_up), kTRUE);

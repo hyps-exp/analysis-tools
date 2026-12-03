@@ -33,6 +33,7 @@ from module.catch_module import parse_args
 from module.catch_module import check_directory
 from module.catch_module import program_catch
 from module.catch_module import program_count
+from module.catch_module import cat_file
 
 from module.calib_run_map import find_entry, CalibRunMapError
 
@@ -76,7 +77,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         f"catch_calPosUV_res3_{filename_run:05}_u_pos_pol5.txt",
         f"catch_calPosUV_point_{filename_run:05}_u_pos.txt"
     ]
-    output = "CftPosParam_hyps_common_run{filename_run:05}_phiuvcor"
+    output = f"CftPosParam_hyps_common_run{filename_run:05}_phiuvcor"
     cat_file(files, output, filename_run)
 
     elapsed = time.perf_counter() - t0

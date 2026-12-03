@@ -9,10 +9,11 @@
 #include <math.h>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TLatex.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 const Int_t AorT = 0;
@@ -43,7 +44,7 @@ int main(int argc, char **argv)
   // CFT
   Double_t hdprm_cft[kNumOfLayersCFT][kNumOfSegCFT[7]];
   std::vector<Int_t> ch;
-  txtfile.Form("%s/run%05d/catch_cft_lowmip_hand_%05d.txt", txt_path.Data(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/catch_cft_lowmip_hand_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ifstream cftfile(txtfile);
   std::string line;
   if(!cftfile.is_open()){
@@ -65,10 +66,10 @@ int main(int argc, char **argv)
   std::sort(ch.begin(), ch.end());
 
   // prepare write a file
-  txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_ADC.txt", txt_path.Data(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_ADC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream writefile(txtfile);
 
-  txtfile.Form("%s/run%05d/catch_cft_lowmip_load_%05d.txt", txt_path.Data(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/catch_cft_lowmip_load_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ifstream readfile(txtfile);
   if(!readfile.is_open()){
     std::cerr << "#E file open fail : " << txtfile << std::endl;

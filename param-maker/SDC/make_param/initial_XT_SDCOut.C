@@ -16,11 +16,11 @@ void initial_XT_SDCOut(TString FileName2 = {"07162_Out"} , int run=7162){
   sdc::outputDirectory(run);
   TFile *file2;
   TString OutFileName = Form("run%05d_DC_DCDRFT_out.txt", run);
-  TString PDFName = Form("../../../output/pdf/run%05d/Initial_SDCOut_%05d.pdf", run, run);
+  TString PDFName = Form("%s/run%05d/Initial_SDCOut_%05d.pdf", path_util::pdf_dir().c_str(), run, run);
   
-  TString filename2 = Form("../../../rootfile/run%05d/run%s.root", run, FileName2.Data());
+  TString filename2 = Form("%s/run%05d/run%s.root", path_util::rootfile_dir().c_str(), run, FileName2.Data());
   file2 = sdc::open(filename2);
-  TString outfilename = Form("../../../output/txt/run%05d/%s", run, OutFileName.Data());
+  TString outfilename = Form("%s/run%05d/%s", path_util::txt_dir().c_str(), run, OutFileName.Data());
   std::ostringstream outfile;
   outfile << std::setprecision(17);
 
@@ -54,7 +54,7 @@ void initial_XT_SDCOut(TString FileName2 = {"07162_Out"} , int run=7162){
     if(!std::isfinite(tEntry) || tEntry<=0) throw std::runtime_error("Empty initial XT histogram");
     double ml = MaxL[i];
     int nBin = MaxBin - MinBin + 1;
-    double x[nBin], y[nBin];
+    std::vector<double> x(nBin), y(nBin);
 
     for(int j=MinBin; j<=MaxBin; j++){
       int idx = j - MinBin;
@@ -65,7 +65,7 @@ void initial_XT_SDCOut(TString FileName2 = {"07162_Out"} , int run=7162){
 
     c1->cd(i+1);
     
-    g = new TGraph(nBin, x, y);
+    g = new TGraph(nBin, x.data(), y.data());
     g->SetName("g");
     g->SetMarkerColor(kRed);
     g->SetMarkerStyle(2);

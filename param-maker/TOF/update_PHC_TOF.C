@@ -27,6 +27,7 @@
 #include <string>
 #include <vector>
 
+#include "../include/path_util.hh"
 #include "../include/hyps_constant.hh"
 
 static const int RUN  = 7013;
@@ -36,15 +37,6 @@ static const int NSEG = kNumOfSegTOF;
 static const double TMPL_P0 = 2.0;
 static const double TMPL_P1 = 0.0;
 static const double TMPL_P2 = 2.0;
-
-static TString base_dir()
-{
-    TString f = __FILE__;
-    if (!gSystem->IsAbsoluteFileName(f))
-        f = TString(gSystem->WorkingDirectory()) + "/" + f;
-    return gSystem->DirName(gSystem->DirName(gSystem->DirName(f)));
-}
-static TString base_path(const char* rel) { return base_dir() + "/" + rel; }
 
 struct PHCPar { double p0, p1, p2; bool ok; };
 
@@ -87,7 +79,7 @@ void update_PHC_TOF(
     const char* param_out = nullptr)
 {
     TString rf = root_file ? TString(root_file)
-                           : base_path(Form("rootfile/run%05d/run%05d_HypsTracking.root", RUN, RUN));
+                           : TString::Format("%s/run%05d/run%05d_HypsTracking.root", path_util::rootfile_dir().c_str(), RUN, RUN);
 
     // Build TChain from comma-separated file list
     TChain* tree = new TChain("hyps");
@@ -119,8 +111,8 @@ void update_PHC_TOF(
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
     TString po  = param_out ? TString(param_out)
-                            : base_path(Form("output/txt/run%05d/run%05d_TOF_HDPHC.txt", run_num, run_num));
-    TString pdf = base_path(Form("output/pdf/run%05d/update_PHC_TOF_%05d.pdf", run_num, run_num));
+                            : TString::Format("%s/run%05d/run%05d_TOF_HDPHC.txt", path_util::txt_dir().c_str(), run_num, run_num);
+    TString pdf = TString::Format("%s/run%05d/update_PHC_TOF_%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
     gSystem->mkdir(gSystem->DirName(po), kTRUE);
     gSystem->mkdir(gSystem->DirName(pdf), kTRUE);

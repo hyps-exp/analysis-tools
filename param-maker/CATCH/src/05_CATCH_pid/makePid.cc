@@ -9,6 +9,7 @@
 #include <sstream>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>
@@ -25,7 +26,7 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 
 const Int_t bin = 40;
 
@@ -43,7 +44,7 @@ int main(int argc, char **argv)
   int count     = std::atoi(argv[2]);
 
   TChain *chain = new TChain("tree");
-  chain->Add(Form("%s/run%05d/run%05d_CATCH.root", root_path.Data(), runnumber, runnumber));
+  chain->Add(Form("%s/run%05d/run%05d_CATCH.root", path_util::rootfile_dir().c_str(), runnumber, runnumber));
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1200);
   c1->Divide(2, 4);
@@ -67,8 +68,8 @@ int main(int argc, char **argv)
   }
 
   TString hist, title, cond, cut, pdfname, txtfile;
-  txtfile.Form("%s/run%05d/CATCHPid_hyps_common_run%05d_%d", txt_path.Data(), runnumber, runnumber, count);
-  pdfname.Form("%s/run%05d/CATCHPid_hyps_common_run%05d_%d.pdf", pdf_path.Data(), runnumber, runnumber, count);
+  txtfile.Form("%s/run%05d/CATCHPid_hyps_common_run%05d_%d", path_util::txt_dir().c_str(), runnumber, runnumber, count);
+  pdfname.Form("%s/run%05d/CATCHPid_hyps_common_run%05d_%d.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber, count);
 
   c1->Print(pdfname + "[", "pdf");
   cond.Form("dE_cft");
@@ -176,7 +177,7 @@ int main(int argc, char **argv)
 //-------------------------------------------------------------------------
 int SetFitParam(double fit_par_gaus[bin][2], double limit_sigma[2], double fit_par_exp[2][2]){
 
-  TString filename = Form("%s/makePid_dE_fit_range.txt", param_path.Data());
+  TString filename = Form("%s/CATCH/makePid_dE_fit_range.txt", path_util::config_dir().c_str());
   std::ifstream ifs(filename);
 
   if(!ifs.is_open()){

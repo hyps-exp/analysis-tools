@@ -133,7 +133,7 @@ SOURCES = {
         'CFT_Pos_2': {
             'toml': 'CATCH',
             'method': 'cp',
-            'files': ['CftPosParam_hyps_common_run{run:05d}_phiwvcor'],
+            'files': ['CftPosParam_hyps_common_run{run:05d}_phiuvcor'],
         },
         'CFT_Pos_3': {
             'toml': 'CATCH',

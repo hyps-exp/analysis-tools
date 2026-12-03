@@ -5,7 +5,6 @@
 BIN_DIR   := bin
 SRC_DIR   := src
 BUILD_DIR := build
-INC_DIR   := include
 
 # ============================================================
 # Source directories
@@ -85,12 +84,14 @@ CXX := /usr/bin/g++
 CPPFLAGS += -Dlynx
 CPPFLAGS += -DLINUX
 CPPFLAGS += -DOFFLINE
-CPPFLAGS += -I$(INC_DIR)
 
 CXXFLAGS += -O2
 CXXFLAGS += -g
 CXXFLAGS += -std=c++17
 CXXFLAGS += -m64
+# A std::string or a TString given to Form("%s") without .c_str() or
+# .Data() is an error, not a silent mistake.
+CXXFLAGS += -Werror=format
 CXXFLAGS += $(OPT)
 
 # ============================================================

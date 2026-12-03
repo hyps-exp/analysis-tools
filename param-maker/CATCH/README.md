@@ -42,10 +42,10 @@ cd ~/work/HYPS/analysis-tools
 RUN=7035
 ```
 
-Generate the ROOT inputs with `script/Submitter.py` before running the corresponding calibration script. Launch the submitter from `script/` so it can find `conf.sh`. For example, to prepare the inputs for step 01, run:
+Generate the ROOT inputs with `script/Submitter.py` before running the corresponding calibration script. For example, to prepare the inputs for step 01, run:
 
 ```bash
-(cd script && python3 Submitter.py "$RUN" CATCH_hodo)
+python3 script/Submitter.py "$RUN" CATCH_hodo
 ```
 
 Pass the key for the step you are about to run:
@@ -147,5 +147,3 @@ python3 script/catch_08_cft_enecalib.py "$RUN"
 ```
 
 Run-map key used by this script: `HDPRM`. Place the input `GammaCATCHHypsTracking` ROOT files under `rootfile/runNNNNN/`. The script uses `hadd_root()` to merge them into `GammaCATCHHypsTracking_<first-run-5-digits>_<last-run-5-digits>.root`, run `makeCalibtxt` in mode `1`, run the Geant4 simulation and analyzer, and then run `makeCalibroot` and `cft_calib`. Confirm that the simulated `run<simulation-run>_ana.root` is in the mapped run directory before running the comparison.
-
-On a rerun, move any existing merged `GammaCATCHHypsTracking_<first-run-5-digits>_<last-run-5-digits>.root` out of the input directory before starting. The input scan matches every ROOT filename containing `GammaCATCHHypsTracking`, including a previous merged output.

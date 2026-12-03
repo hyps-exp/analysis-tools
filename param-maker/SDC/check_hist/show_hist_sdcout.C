@@ -42,11 +42,11 @@ void show_hist_sdcout(TString FileName={"run03962_Out"}, int run=3962){
   const int NumOfSDCOut = kNumOfLayersSDCOut;
   
   for(int i=0; i<NumOfFile; i++){
-    TString PDFName = Form("../../../output/pdf/run%05d/%s.pdf", run, FileName.Data());
+    TString PDFName = Form("%s/run%05d/%s.pdf", path_util::pdf_dir().c_str(), run, FileName.Data());
     c0 = new TCanvas("titleCanvas", "Title Page", 800, 600);
     c0->cd();
     c0->Print(PDFName + "[", "pdf");
-    TString filename = Form("../../../rootfile/run%05d/run%s.root", run, FileName.Data());
+    TString filename = Form("%s/run%05d/run%s.root", path_util::rootfile_dir().c_str(), run, FileName.Data());
     file[i] = sdc::open(filename);
     if(residual_dcout==1){
       TString c1name = Form("c1_%s", FileName.Data());

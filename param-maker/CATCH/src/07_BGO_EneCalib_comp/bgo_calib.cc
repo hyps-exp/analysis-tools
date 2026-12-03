@@ -8,6 +8,7 @@
 #include <math.h>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>
@@ -19,7 +20,7 @@
 #include <TGraphErrors.h>
 #include <TDatabasePDG.h>
 
-#include "PathID.hh"
+#include "../../../include/path_util.hh"
 #include "../../../include/hyps_constant.hh"
 
 const Int_t MaxHits2 = 60;
@@ -75,7 +76,7 @@ int main(int argc, char **argv)
   int run_end   = std::atoi(argv[4]);
 
   TString file, pdffile, txtfile;
-  file.Form("%s/run%05d/run%d_ana.root", root_path.Data(), runnumber, run_sim);
+  file.Form("%s/run%05d/run%d_ana.root", path_util::rootfile_dir().c_str(), runnumber, run_sim);
 
   //chain
   TChain *chain_raw = new TChain("tree");
@@ -86,9 +87,9 @@ int main(int argc, char **argv)
 
   SetBranchAddress(chain_raw, chain_sim);
 
-  pdffile.Form("%s/run%05d/catch_bgo_calib_sim_%05d_%05d.pdf", pdf_path.Data(), runnumber, run_start, run_end);
+  pdffile.Form("%s/run%05d/catch_bgo_calib_sim_%05d_%05d.pdf", path_util::pdf_dir().c_str(), runnumber, run_start, run_end);
   // change tag
-  txtfile.Form("%s/run%05d/BGOEnergyCalib_hyps_common_run%05d", txt_path.Data(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/BGOEnergyCalib_hyps_common_run%05d", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(txtfile);
 
   TCanvas *c1 = new TCanvas("c1", "c1");
@@ -279,7 +280,7 @@ void Clear()
 //---------------------------------------------------------------
 void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
 
-  TString dirname = Form("%s/run%05d/", root_path.Data(), runnumber);
+  TString dirname = Form("%s/run%05d/", path_util::rootfile_dir().c_str(), runnumber);
 
   int count = 0;
   for(int i=run_start; i<=run_end; i++){

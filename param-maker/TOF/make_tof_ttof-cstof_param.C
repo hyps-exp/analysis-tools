@@ -37,18 +37,10 @@
 #include <map>
 #include <iomanip>
 
+#include "../include/path_util.hh"
 #include "../include/hyps_constant.hh"
 
 static const int RUN = 7013;
-
-static TString base_dir()
-{
-    TString f = __FILE__;
-    if (!gSystem->IsAbsoluteFileName(f))
-        f = TString(gSystem->WorkingDirectory()) + "/" + f;
-    return gSystem->DirName(gSystem->DirName(gSystem->DirName(f)));
-}
-static TString base_path(const char* rel) { return base_dir() + "/" + rel; }
 
 void make_tof_ttof_cstof_param(
     const char* root_file    = nullptr,
@@ -80,7 +72,7 @@ void make_tof_ttof_cstof_param(
     const int    HIST_BIN = (int)((hist_hi - hist_lo) / 0.05 + 0.5);  // 0.05 ns/bin
 
     TString rf = root_file ? TString(root_file)
-                           : base_path(Form("rootfile/run%05d/run%05d_HypsTracking.root", RUN, RUN));
+                           : TString::Format("%s/run%05d/run%05d_HypsTracking.root", path_util::rootfile_dir().c_str(), RUN, RUN);
     int run_num = RUN;
     {
         TString bn = gSystem->BaseName(rf);
@@ -88,10 +80,10 @@ void make_tof_ttof_cstof_param(
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
     TString ip = input_param ? TString(input_param)
-                             : base_path(Form("output/txt/run%05d/run%05d_TOF_HDPHC.txt", run_num, run_num));
+                             : TString::Format("%s/run%05d/run%05d_TOF_HDPHC.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString po = param_out ? TString(param_out)
-                           : base_path(Form("output/txt/run%05d/run%05d_TOF_HDPHC_ttof-cstof.txt", run_num, run_num));
-    TString pdf = base_path(Form("output/pdf/run%05d/tof_abs_fit_cstof_run%05d.pdf", run_num, run_num));
+                           : TString::Format("%s/run%05d/run%05d_TOF_HDPHC_ttof-cstof.txt", path_util::txt_dir().c_str(), run_num, run_num);
+    TString pdf = TString::Format("%s/run%05d/tof_abs_fit_cstof_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
     gSystem->mkdir(gSystem->DirName(po), kTRUE);
     gSystem->mkdir(gSystem->DirName(pdf), kTRUE);

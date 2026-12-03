@@ -10,6 +10,7 @@
 #include <sstream>
 
 #include <TROOT.h>
+#include <TString.h>
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>
@@ -26,7 +27,7 @@
 #include <TCanvas.h>
 #include <TAxis.h>
 
-#include "PathID.hh"
+#include "../../../../include/path_util.hh"
 #include "../../../../include/hyps_constant.hh"
 
 const Int_t MaxHits2 = 60;
@@ -58,14 +59,14 @@ int main(int argc, char **argv)
 
   int runnumber = std::atoi(argv[1]);
 
-  TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", root_path.Data(), runnumber, runnumber);
+  TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TChain *chain = new TChain("tree");
   chain->Add(filename);
 
   SetBranchAddress(chain);
   Int_t n_entries = chain->GetEntries();
 
-  filename.Form("%s/run%05d/run%05d_fiberlinear.root", root_path.Data(), runnumber, runnumber);
+  filename.Form("%s/run%05d/run%05d_fiberlinear.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TFile *fout = new TFile(filename, "recreate");
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1000);
@@ -75,11 +76,11 @@ int main(int argc, char **argv)
   Double_t par_pol1[2];
 
   TString pdfname1, pdfname2, pdfname3, pdfname4, txtname;
-  pdfname1.Form("%s/run%05d/catch_calPosUV_lin_%05d_phi-z1.pdf", pdf_path.Data(), runnumber, runnumber);
-  pdfname2.Form("%s/run%05d/catch_calPosUV_lin_%05d_phi-z2.pdf", pdf_path.Data(), runnumber, runnumber);
-  pdfname3.Form("%s/run%05d/catch_calPosUV_lin_%05d_phi-z3.pdf", pdf_path.Data(), runnumber, runnumber);
-  pdfname4.Form("%s/run%05d/catch_calPosUV_lin_%05d_phi-z4.pdf", pdf_path.Data(), runnumber, runnumber);
-  txtname.Form("%s/run%05d/catch_calPosUV_lin_%05d_u_pos.txt", txt_path.Data(), runnumber, runnumber);
+  pdfname1.Form("%s/run%05d/catch_calPosUV_lin_%05d_phi-z1.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  pdfname2.Form("%s/run%05d/catch_calPosUV_lin_%05d_phi-z2.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  pdfname3.Form("%s/run%05d/catch_calPosUV_lin_%05d_phi-z3.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  pdfname4.Form("%s/run%05d/catch_calPosUV_lin_%05d_phi-z4.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  txtname.Form("%s/run%05d/catch_calPosUV_lin_%05d_u_pos.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
 
   for(Int_t i=0; i<4; i++){
     Int_t uv = 2*i;
