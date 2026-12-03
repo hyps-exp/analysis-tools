@@ -91,7 +91,7 @@ static RFFitConf LoadRFFitConf()
 }
 
 // main
-void make_rf_param(
+int make_rf_param(
     const char* root_file    = nullptr,
     const char* param_out    = nullptr,
     const char* user_out     = nullptr,
@@ -142,13 +142,13 @@ void make_rf_param(
     TFile* f = TFile::Open(rf, "READ");
     if (!f || f->IsZombie()) {
         std::cerr << "[ERROR] Cannot open ROOT file: " << rf.Data() << std::endl;
-        return;
+        return 1;
     }
     TTree* t = (TTree*)f->Get("tree");
     if (!t) {
         std::cerr << "[ERROR] TTree 'tree' not found in " << rf.Data() << std::endl;
         f->Close();
-        return;
+        return 1;
     }
 
 
@@ -174,7 +174,7 @@ void make_rf_param(
     if (vmin > vmax) {
         std::cerr << "[ERROR] No valid rft values found in first " << nscan << " events." << std::endl;
         f->Close();
-        return;
+        return 1;
     }
 
     double margin = 2.0 * kBunchCounts;
@@ -220,7 +220,7 @@ void make_rf_param(
     if (npeaks == 0) {
         std::cerr << "[ERROR] No peaks found by TSpectrum." << std::endl;
         delete h;
-        return;
+        return 1;
     }
 
     Double_t* px = sp.GetPositionX();
@@ -235,13 +235,13 @@ void make_rf_param(
     if (valid_count == 0) {
         std::cerr << "[ERROR] All peaks within edge margin (edge_cut=" << edge_cut << ")." << std::endl;
         delete h;
-        return;
+        return 1;
     }
     if (peak_rank < 1 || peak_rank > valid_count) {
         std::cerr << "[ERROR] peak_rank=" << peak_rank << " is out of range (found "
                   << valid_count << " valid peaks)." << std::endl;
         delete h;
-        return;
+        return 1;
     }
     double rightmost_x = valid_peaks[peak_rank - 1];
     std::printf("  Found %d valid peaks, selected rank %d from right: x=%.0f\n",
@@ -316,6 +316,7 @@ void make_rf_param(
         std::ofstream fout(po.Data());
         if (!fout.is_open()) {
             std::cerr << "[ERROR] Cannot write " << po.Data() << std::endl;
+            return 1;
         } else {
             fout << "# RF (CId=1): p0=TDC peak (updated), p1=slope (fixed)\n";
             fout << Form("1\t0\t0\t1\t0\t%.0f\t%.11f\n", mean, TMPL_P1);
@@ -331,6 +332,7 @@ void make_rf_param(
         std::ofstream fout(uo.Data());
         if (!fout.is_open()) {
             std::cerr << "[ERROR] Cannot write " << uo.Data() << std::endl;
+            return 1;
         } else {
             fout << Form("BunchInterval %.6g\n", bunch_interval);
             fout.close();
@@ -343,4 +345,5 @@ void make_rf_param(
     std::printf("\n=== Done ===\n");
     std::printf("Created: %s\n", po.Data());
     std::printf("Created: %s\n", uo.Data());
+    return 0;
 }

@@ -42,7 +42,7 @@
 
 static const int RUN = 7013;
 
-void make_tof_ttof_cstof_param(
+int make_tof_ttof_cstof_param(
     const char* root_file    = nullptr,
     const char* input_param  = nullptr,   
                                     
@@ -105,7 +105,7 @@ void make_tof_ttof_cstof_param(
     std::ifstream fin(ip.Data());
     if (!fin.is_open()) {
         std::cerr << "[ERROR] Cannot open " << ip.Data() << std::endl;
-        return;
+        return 1;
     }
     std::string line;
     while (std::getline(fin, line)) {
@@ -126,13 +126,13 @@ void make_tof_ttof_cstof_param(
     TFile* f = TFile::Open(rf);
     if (!f || f->IsZombie()) {
         std::cerr << "[ERROR] Cannot open " << rf.Data() << std::endl;
-        return;
+        return 1;
     }
     TTree* tr = (TTree*)f->Get("hyps");
     if (!tr) {
         std::cerr << "[ERROR] TTree 'hyps' not found in " << rf.Data() << std::endl;
         f->Close();
-        return;
+        return 1;
     }
 
     Int_t    ntHyps;
@@ -298,7 +298,7 @@ void make_tof_ttof_cstof_param(
     if (!fout.is_open()) {
         std::cerr << "[ERROR] Cannot write " << po.Data() << std::endl;
         f->Close();
-        return;
+        return 1;
     }
 
     fout << "# TOF PHC Up/Down (CId=14): absolute timing shift (cstof-tTofCalc[" << calc_idx << "])\n";
@@ -319,4 +319,5 @@ void make_tof_ttof_cstof_param(
     printf("\n[INFO] -> Output param: %s\n", po.Data());
     f->Close();
     printf("\n=== Done ===\n");
+    return 0;
 }

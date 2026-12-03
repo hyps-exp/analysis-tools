@@ -74,7 +74,7 @@ static TGraphErrors* make_walk_graph(TH2D* h2, double half_win = 0.5)
     return nullptr;
 }
 
-void update_PHC_TOF(
+int update_PHC_TOF(
     const char* root_file = nullptr,  
     const char* param_out = nullptr)
 {
@@ -100,7 +100,7 @@ void update_PHC_TOF(
     }
     if (added_files.empty()) {
         fprintf(stderr, "[ERROR] No valid ROOT files loaded\n");
-        delete tree; return;
+        delete tree; return 1;
     }
 
     // Run number for the output names comes from the first input file
@@ -240,9 +240,13 @@ void update_PHC_TOF(
 
    
     po.ReplaceAll("//", "/");
+    // 1 if the parameter file cannot be written. The macro goes on to the
+    // end, and returns this value.
+    int status = 0;
     std::ofstream fout(po.Data());
     if (!fout) {
         fprintf(stderr, "[ERROR] Cannot write %s\n", po.Data());
+        status = 1;
     } else {
         fout << "# TOF Up  (TGraph Gaussian-slice fit: p[0]=slope, p[2]=intercept)\n";
         for (int s = 0; s < NSEG; s++)
@@ -267,4 +271,5 @@ void update_PHC_TOF(
     delete tree;
     printf("[INFO] -> %s\n", pdf.Data());
     printf("=== Done ===\n");
+    return status;
 }

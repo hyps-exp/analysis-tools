@@ -108,7 +108,7 @@ static double fit_mip(TH1* h, double pedestal, double fallback, bool& ok,
     return fallback;
 }
 
-void make_TOF_ADC_param(
+int make_TOF_ADC_param(
     const char* root_file = nullptr,
     const char* param_out = nullptr,
     const char* fit_conf  = nullptr)   
@@ -134,7 +134,7 @@ void make_TOF_ADC_param(
     TFile* f = TFile::Open(rf);
     if (!f || f->IsZombie()) {
         fprintf(stderr, "[ERROR] Cannot open %s\n", rf.Data());
-        return;
+        return 1;
     }
     printf("=== make_TOF_ADC_param  run %05d ===\n", run_num);
     printf("Root  : %s\n",   rf.Data());
@@ -284,11 +284,15 @@ void make_TOF_ADC_param(
            n_p0, 2*NSEG, n_p1, 2*NSEG);
 
     // TOF ADC param output
+    // 1 if the parameter file cannot be written. The macro goes on to the
+    // end, and returns this value.
+    int status = 0;
     {
         po.ReplaceAll("//", "/");
         std::ofstream fout(po.Data());
         if (!fout) {
             fprintf(stderr, "[ERROR] Cannot write %s\n", po.Data());
+            status = 1;
         } else {
             fout << "# TOF ADC Up  (p0=pedestal Gaussian fit, p1=MIP Landau fit)\n";
             for (int s = 0; s < NSEG; s++)
@@ -307,4 +311,5 @@ void make_TOF_ADC_param(
     f->Close();
     printf("[INFO] -> %s\n", pdf.Data());
     printf("=== Done ===\n");
+    return status;
 }

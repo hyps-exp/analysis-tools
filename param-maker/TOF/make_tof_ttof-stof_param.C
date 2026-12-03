@@ -36,7 +36,7 @@ static const int RUN = 7013;
 // not used, so a wrong input slope cannot propagate.
 static const double TDC_P1 = -module_lsb::kHulHrTdc;  // -1/1024 ns per TDC count (TDC FW >= 5.0)
 
-void make_tof_ttof_stof_param(
+int make_tof_ttof_stof_param(
     const char* root_file    = nullptr,
     const char* input_param  = nullptr,   
                                            
@@ -99,7 +99,7 @@ void make_tof_ttof_stof_param(
     std::ifstream fin(ip.Data());
     if (!fin.is_open()) {
         std::cerr << "[ERROR] Cannot open " << ip.Data() << std::endl;
-        return;
+        return 1;
     }
     std::string line;
     while (std::getline(fin, line)) {
@@ -120,13 +120,13 @@ void make_tof_ttof_stof_param(
     TFile* f = TFile::Open(rf);
     if (!f || f->IsZombie()) {
         std::cerr << "[ERROR] Cannot open " << rf.Data() << std::endl;
-        return;
+        return 1;
     }
     TTree* tr = (TTree*)f->Get("hyps");
     if (!tr) {
         std::cerr << "[ERROR] TTree 'hyps' not found in " << rf.Data() << std::endl;
         f->Close();
-        return;
+        return 1;
     }
 
     Int_t    ntHyps;
@@ -292,7 +292,7 @@ void make_tof_ttof_stof_param(
     if (!fout.is_open()) {
         std::cerr << "[ERROR] Cannot write " << po.Data() << std::endl;
         f->Close();
-        return;
+        return 1;
     }
 
     fout << "# TOF TDC Up/Down (CId=14, aort=1): absolute timing shift (tTofCalc[" << calc_idx << "]-stof)\n";
@@ -309,4 +309,5 @@ void make_tof_ttof_stof_param(
     printf("\n[INFO] -> Output param: %s\n", po.Data());
     f->Close();
     printf("\n=== Done ===\n");
+    return 0;
 }

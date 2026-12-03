@@ -4,7 +4,7 @@
 const Int_t NumOfSegTagPL = kNumOfSegTAGPL;
 const Int_t TagPLHid = hist_id::kTAGPL;
 
-void check_tag_pl(Int_t runnumber)
+int check_tag_pl(Int_t runnumber)
 {
 
   std::cout << "..." << std::endl;
@@ -16,7 +16,7 @@ void check_tag_pl(Int_t runnumber)
   TFile *file = new TFile(Form("%s/run%05d/run%05d_Hodoscope.root", path_util::rootfile_dir().c_str(), runnumber, runnumber));
   if (file->IsZombie()) {
     std::cerr << "#E Cannot open " << file->GetName() << std::endl;
-    return;
+    return 1;
   }
 
   TString filename;
@@ -25,6 +25,10 @@ void check_tag_pl(Int_t runnumber)
   std::cout << "txtfile : " << filename << std::endl;
 
   std::ofstream outputfile(filename);
+  if (!outputfile) {
+    std::cerr << "#E Cannot open " << filename << std::endl;
+    return 1;
+  }
 
   filename.Form("%s/run%05d/run%05d_TAG_PL_HDPRM_TDC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
   std::cout << "pdffile : " << filename << std::endl;
@@ -57,7 +61,7 @@ void check_tag_pl(Int_t runnumber)
     h1[i] = (TH1D*)gROOT->FindObject(hist);
     if (!h1[i]) {
       std::cerr << "#E Histogram " << hist << " not found" << std::endl;
-      return;
+      return 1;
     }
 
     max_bin = h1[i]->GetMaximumBin();
@@ -76,7 +80,7 @@ void check_tag_pl(Int_t runnumber)
     f1[i]    = h1[i]->GetFunction("gaus");
     if (!f1[i]) {
       std::cerr << "#E Fit failed for " << hist << std::endl;
-      return;
+      return 1;
     }
     mean[i]  = f1[i]->GetParameter(1);
 
@@ -103,5 +107,5 @@ void check_tag_pl(Int_t runnumber)
 	       << "\t" << 1 << "\t" << 0 << "\t"
 	       << mean[i] << "\t" << p1 << std::endl;
   }
-
+  return 0;
 }

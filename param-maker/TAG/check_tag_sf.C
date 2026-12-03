@@ -4,7 +4,7 @@
 const Int_t NumOfSegTagSF = kNumOfSegTAGSF;
 const Int_t TagSFHid = hist_id::kTAGSF;
 
-void check_tag_sf(Int_t runnumber)
+int check_tag_sf(Int_t runnumber)
 {
 
   std::cout << "..." << std::endl;
@@ -16,7 +16,7 @@ void check_tag_sf(Int_t runnumber)
   TFile *file = new TFile(Form("%s/run%05d/run%05d_Hodoscope.root", path_util::rootfile_dir().c_str(), runnumber, runnumber));
   if (file->IsZombie()) {
     std::cerr << "#E Cannot open " << file->GetName() << std::endl;
-    return;
+    return 1;
   }
 
   TString filename;
@@ -25,6 +25,10 @@ void check_tag_sf(Int_t runnumber)
   std::cout << "txtfile : " << filename << std::endl;
 
   std::ofstream outputfile(filename);
+  if (!outputfile) {
+    std::cerr << "#E Cannot open " << filename << std::endl;
+    return 1;
+  }
 
   filename.Form("%s/run%05d/run%05d_TAG_SF_HDPRM_TDC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
   std::cout << "pdffile : " << filename << std::endl;
@@ -57,7 +61,7 @@ void check_tag_sf(Int_t runnumber)
     h1[i] = (TH1D*)gROOT->FindObject(hist);
     if (!h1[i]) {
       std::cerr << "#E Histogram " << hist << " not found" << std::endl;
-      return;
+      return 1;
     }
 
     max_bin = h1[i]->GetMaximumBin();
@@ -75,7 +79,7 @@ void check_tag_sf(Int_t runnumber)
     f1[i]    = h1[i]->GetFunction("gaus");
     if (!f1[i]) {
       std::cerr << "#E Fit failed for " << hist << std::endl;
-      return;
+      return 1;
     }
     mean[i][0] = f1[i]->GetParameter(1);
 
@@ -96,7 +100,7 @@ void check_tag_sf(Int_t runnumber)
     h2[i] = (TH1D*)gROOT->FindObject(hist);
     if (!h2[i]) {
       std::cerr << "#E Histogram " << hist << " not found" << std::endl;
-      return;
+      return 1;
     }
 
     max_bin = h2[i]->GetMaximumBin();
@@ -114,7 +118,7 @@ void check_tag_sf(Int_t runnumber)
     f2[i]    = h2[i]->GetFunction("gaus");
     if (!f2[i]) {
       std::cerr << "#E Fit failed for " << hist << std::endl;
-      return;
+      return 1;
     }
     mean[i][1] = f2[i]->GetParameter(1);
 
@@ -142,5 +146,5 @@ void check_tag_sf(Int_t runnumber)
 		 << mean[j][i] << "\t" << p1 << std::endl;
     }
   }
-
+  return 0;
 }

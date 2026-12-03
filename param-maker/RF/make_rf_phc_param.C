@@ -333,7 +333,7 @@ static bool FitOneSide(TH2D* h2, const char* label,
 }
 
 // main
-void make_rf_phc_param(
+int make_rf_phc_param(
     const char* root_file     = nullptr,
     const char* param_out     = nullptr,  
     double bunch_interval     = kUnsetVal,    
@@ -387,7 +387,7 @@ void make_rf_phc_param(
         }
         if (added_files.empty()) {
             std::cerr << "[ERROR] No valid ROOT files loaded." << std::endl;
-            delete t; return;
+            delete t; return 1;
         }
     }
 
@@ -468,7 +468,7 @@ void make_rf_phc_param(
 
     if (h2u->GetEntries() < 100 || h2d->GetEntries() < 100) {
         std::cerr << "[ERROR] Too few entries for fitting." << std::endl;
-        delete h2u; delete h2d; return;
+        delete h2u; delete h2d; return 1;
     }
 
     std::printf("[2/3] Slicing and fitting ...\n");
@@ -627,7 +627,7 @@ void make_rf_phc_param(
     std::ofstream fout(po.Data());
     if (!fout.is_open()) {
         std::cerr << "[ERROR] Cannot write " << po.Data() << std::endl;
-        return;
+        return 1;
     }
     fout << "# RF PHC (CId=1, PlId=1): Type1 slewing p0=slope*0.5, p1=offset, p2=intercept*0.5\n";
     fout << Form("1\t1\t0\t0\t1\t3\t%.8g\t%.8g\t%.8g\n", p0u, p1u, p2u);
@@ -638,4 +638,5 @@ void make_rf_phc_param(
 
     std::printf("\n=== Done ===\n");
     std::printf("Created: %s\n", po.Data());
+    return 0;
 }

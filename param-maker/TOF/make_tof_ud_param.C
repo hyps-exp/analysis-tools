@@ -100,7 +100,7 @@ bool fitPeak(TH1D* h, int seg, const char* tag, int min_ent, double nsigma,
 }
 
 //main
-void make_tof_ud_param(
+int make_tof_ud_param(
     const char* root_file  = nullptr,
     const char* param_out  = nullptr,
     int    min_ent    = 100,
@@ -138,13 +138,13 @@ void make_tof_ud_param(
     TFile* f = TFile::Open(rf);
     if (!f || f->IsZombie()) {
         std::cerr << "[ERROR] Cannot open " << rf.Data() << std::endl;
-        return;
+        return 1;
     }
     TTree* tr = (TTree*)f->Get("tree");
     if (!tr) {
         std::cerr << "[ERROR] TTree 'tree' not found in " << rf.Data() << std::endl;
         f->Close();
-        return;
+        return 1;
     }
 
     Double_t tofut[N_SEG][MAXDEPTH];
@@ -180,7 +180,7 @@ void make_tof_ud_param(
     if (vmin_up > vmax_up || vmin_dn > vmax_dn) {
         std::cerr << "[ERROR] No valid tofut/tofdt values found in first " << nscan << " events." << std::endl;
         f->Close();
-        return;
+        return 1;
     }
     double hlo_up = TMath::Max(0.0, vmin_up - RANGE_MARGIN), hhi_up = vmax_up + RANGE_MARGIN;
     double hlo_dn = TMath::Max(0.0, vmin_dn - RANGE_MARGIN), hhi_dn = vmax_dn + RANGE_MARGIN;
@@ -260,7 +260,7 @@ void make_tof_ud_param(
     if (!fout.is_open()) {
         std::cerr << "[ERROR] Cannot write " << po.Data() << std::endl;
         f->Close();
-        return;
+        return 1;
     }
 
     fout << "# TOF TDC Up/Down (CId=14, aort=1): p0=fitted raw TDC peak, p1=fixed TDC slope\n";
@@ -273,4 +273,5 @@ void make_tof_ud_param(
     printf("\n[INFO] -> Output param: %s\n", po.Data());
 
     f->Close();
+    return 0;
 }

@@ -122,7 +122,7 @@ static PeakFitResult FixedRangeGausFit(TH1* h, double lo, double hi)
     return res;
 }
 
-void update_T0_param(
+int update_T0_param(
     const char* root_file     = nullptr,
     const char* ped_root_file = nullptr,
     const char* param_out     = nullptr,
@@ -209,7 +209,7 @@ void update_T0_param(
     // hadc_ped (ADC pedestal) comes from the dedicated pedestal run (prf).
     // ----------------------------------------------------------------
     TFile* f = TFile::Open(rf);
-    if (!f || f->IsZombie()) { fprintf(stderr, "[ERROR] Cannot open %s\n", rf.Data()); return; }
+    if (!f || f->IsZombie()) { fprintf(stderr, "[ERROR] Cannot open %s\n", rf.Data()); return 1; }
 
     TH1* htdc[2], *hadc[2];
     for (int ud = 0; ud < 2; ud++) {
@@ -233,7 +233,7 @@ void update_T0_param(
         }
     } else {
         TFile* fp = TFile::Open(prf);
-        if (!fp || fp->IsZombie()) { fprintf(stderr, "[ERROR] Cannot open %s\n", prf.Data()); return; }
+        if (!fp || fp->IsZombie()) { fprintf(stderr, "[ERROR] Cannot open %s\n", prf.Data()); return 1; }
         for (int ud = 0; ud < 2; ud++) {
             hadc_ped[ud] = (TH1*)fp->Get(Form("h%d", T0_HID_BASE + 1 + ud));
             if (hadc_ped[ud]) {
@@ -363,11 +363,15 @@ void update_T0_param(
     // ----------------------------------------------------------------
     // Write T0-only HDPRM lines to txt
     // ----------------------------------------------------------------
+    // 1 if the parameter file cannot be written. The macro goes on to the
+    // end, and returns this value.
+    int status = 0;
     {
         po.ReplaceAll("//", "/");
         std::ofstream fout(po.Data());
         if (!fout) {
             fprintf(stderr, "[ERROR] Cannot write %s\n", po.Data());
+            status = 1;
         } else {
             fout << "# T0 (CId=11) ADC: p0=pedestal, p1=MIP\n";
             for (int ud = 0; ud < 2; ud++)
@@ -381,4 +385,5 @@ void update_T0_param(
     }
 
     printf("[INFO] -> %s\n=== Done ===\n", pdf.Data());
+    return status;
 }
