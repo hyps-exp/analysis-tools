@@ -29,6 +29,7 @@ This guide covers the numbered CATCH calibration scripts in [`script/`](../../sc
 6. [Fit and review CFT MIP peaks](#06-cft-mip-correction)
 7. [Calibrate BGO energy](#07-bgo-energy-calibration)
 8. [Calibrate CFT energy](#08-cft-energy-calibration)
+9. [Apply and verify the calibration parameters](#09-apply-and-verify-the-calibration-parameters)
 
 ## How to Use
 
@@ -147,3 +148,39 @@ python3 script/catch_08_cft_enecalib.py "$RUN"
 ```
 
 Run-map key used by this script: `HDPRM`. Place the input `GammaCATCHHypsTracking` ROOT files under `rootfile/runNNNNN/`. The script uses `hadd_root()` to merge them into `GammaCATCHHypsTracking_<first-run-5-digits>_<last-run-5-digits>.root`, run `makeCalibtxt` in mode `1`, run the Geant4 simulation and analyzer, and then run `makeCalibroot` and `cft_calib`. Confirm that the simulated `run<simulation-run>_ana.root` is in the mapped run directory before running the comparison.
+
+### 09. Apply and Verify the Calibration Parameters
+
+After reviewing the fit PDFs and text outputs, use [`script/param_writer.py`](../../script/param_writer.py) to update the shared `param/` checkout. The shell wrapper accepts the same arguments:
+
+```bash
+./script/param_writer.sh <filename_run> <param_type> <detector> [input_run]
+```
+
+Pass the destination parameter file's run number as `filename_run`. The optional `input_run` selects the run number in the source filename. The writer defaults to the first `input_runs` entry in the matching run map, or to `filename_run` when no input range is defined. If the calibration output is named for a different run within that range, pass the actual source run explicitly. For example, to apply the combined PHI and UV correction for the CFTPOS file run 7029:
+
+```bash
+./script/param_writer.sh 7029 CFTPOS CFT_Pos_2 7029
+```
+
+| Calibration | Parameter type | Detector argument |
+| --- | --- | --- |
+| CATCH TDC offsets | `HDPRM` | `CATCH_TDC` |
+| CFT pedestal correction | `CFTPED` | `CFT_Ped` |
+| CFT position correction | `CFTPOS` | `CFT_Pos_1` for PHI, `CFT_Pos_2` for PHI and UV, `CFT_Pos_3` for the unsuffixed parameter file |
+| CFT pulse-height correction | `HDPHC` | `CFT_PHC` |
+| CATCH particle identification | `CATCHPID` | `CATCH_PID` |
+| CFT LowGain MIP correction | `HDPRM` | `CFT_LG` |
+| BGO energy calibration | `BGOCALIB` | `BGO_Calib` |
+| CFT energy calibration | `HDPRM` | `CFT_Calib` |
+
+> [!IMPORTANT]
+> The writer updates shared files and invokes `gitpush.py` to commit and push the updated parameter file. Confirm the source, destination, and detector argument before running it.
+
+Check the following source conventions in the writer before applying a calibration:
+
+- `CATCH_TDC`, `CFT_PHC`, `CFT_LG`, and `CFT_Calib` read from `output/analysis-tools_output/` using the filenames configured in `SOURCES`. The macros above write under `output/txt/runNNNNN/` with different names. Stage the reviewed files under the configured names before running the writer. For `CATCH_TDC`, the writer expects a single CFT file containing all eight layers, plus one file each for BGO and PiID.
+- `CATCH_PID` reads from `output/txt/runNNNNN/` and selects the file with the highest numeric `count` suffix. Check that this is the fit you reviewed.
+- The current `BGO_Calib` entry selects a `catch_makeCalibtxt.txt.*` simulation input, while step 07 writes the fitted parameters to `BGOEnergyCalib_hyps_common_runNNNNN`. Correct the source mapping before using this entry to publish the fitted BGO parameters.
+
+After applying the reviewed parameters, regenerate the relevant analyzer ROOT files with the updated configuration and compare the diagnostic plots with the original results.
