@@ -108,14 +108,14 @@ int main(int argc, char **argv)
     return 0;
   }
 
-  oss << path_util::param_dir() << "/CFTPOS/CftPosParam_hyps_common_run"
+  oss << path_util::txt_dir() << "/CFTPOS/CftPosParam_hyps_common_run"
       << std::setw(5) << std::setfill('0') << runnumber
       << "_phicor";
 
   if(count == 1){
     oss.str("");
     oss.clear();
-    oss << path_util::param_dir() << "/CFTPOS/CftPosParam_hyps_common_run"
+    oss << path_util::txt_dir() << "/CFTPOS/CftPosParam_hyps_common_run"
 	<< std::setw(5) << std::setfill('0') << runnumber;
   }
   filename = oss.str();
