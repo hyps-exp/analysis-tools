@@ -139,7 +139,7 @@ void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
 
   int count = 0;
   for(Int_t i=run_start; i<=run_end; i++){
-    TString filename = dirname + Form("run%05d_GammaCATCHCFT.root", i);
+    TString filename = dirname + Form("run%05d_GammaCATCHHypsTracking.root", i);
 
     std::filesystem::path filepath = filename.Data();
 
