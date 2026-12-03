@@ -1,69 +1,84 @@
-> [!NOTE]
-> This is an example of README.md for each detector.
-> Please copy this, and edit as you want.
+# TAG Calibration
 
-# (Detector Name) Calibration
-Please describe the rule of the directory briefly.
+This directory contains ROOT macros for calibrating the TAG-PL and TAG-SF TDC offsets and fitting the TAG-SF photon-energy relation. The TDC workflows are launched through the Python scripts in [`script/`](../../script/).
 
-## Generated Patameters
-- HDPRM
-- HDPHC
+## Generated Parameters
+
+- `HDPRM` TDC offsets for TAG-PL and both TAG-SF planes
+- Separate quadratic photon-energy coefficients for the front and back TAG-SF planes, printed by the optional energy-fit macro
 
 ## Required Inputs
-- Rootfile created by `UserHodoscope`
-  - For HDPRM: 1 run
-  - For HDPHC: More than 30M events (~ 3-5 runs)
+
+- ROOT on `PATH`, Python 3 with `tomllib` or `tomli`, and a configured `hyps-analyzer` checkout
+- A `Hodoscope` ROOT file containing the TAG histograms for the calibration run
+- For the optional photon-energy fit, a `GammaPKplusLambda` ROOT file with the `hyps` tree
 
 ## Procedure
-If you have multiple steps, please describe them here.
-You can use Numbered list as follows:
-0. Run `UserHodoscope` ([details](#0-generate-rootfiles))
-1. Execute `Foo.C` ([details](#1-make-hdprm))
-2. Execute `Bar.C`[details](#2-check-the-results)
-3. Re-run `UserHodoscope` [details](#3-re-run-the-analyer)
 
-...
+0. [Prepare the input ROOT file](#0-prepare-the-input-root-file)
+1. [Calibrate TAG-PL and TAG-SF TDC offsets](#01-tdc-calibration)
+2. [Apply and verify the TDC parameters](#02-apply-and-verify-the-tdc-parameters)
+3. [Fit the photon-energy relation, if needed](#03-optional-photon-energy-fit)
 
 ## How to Use
-Please explain how to use each macro here.
 
-### 0. Generate rootfiles
-At first, you need to generate the rootfile for the input.
-Go to the `hyps-analyzer` and run the `UserHodoscope`.
-Note that you should specify the correct conf file.
+### 0. Prepare the input ROOT file
 
-### 1. Make HDPRM
-To make HDPRM, execute the `Foo.C`.
+Set up the repository from its root.
+
 ```bash
-root -l -b -q Foo.C
+cd ~/work/HYPS/analysis-tools
+./install.sh
+RUN=7000
 ```
 
-If there is any problem, the error message will be printed.
+Both TAG TDC scripts use the `HDPRM` section of [`calib-run-map/T0.toml`](../../calib-run-map/T0.toml). They look up `RUN` in `valid_runs` and open `rootfile/runNNNNN/runNNNNN_Hodoscope.root`, where `NNNNN` is the five-digit `filename_run` from that entry.
 
-### 2. Check the fit result
-The fit result is printed as a PDF file.
-The path for the file is,
-`analysis-tools/output/pdf/run<run number>/Foo.pdf`
+The current Submitter has a `TOF_hodo_1st` key that runs `Hodoscope` using the **TOF** run map. Use it when the selected TOF input and output run match the TAG input above and its analyzer configuration produces the TAG histograms. For example, both maps select run 7000 for `RUN=7000`.
 
-### 3. Re-run the analyzer
-After checkig the fit result, you should re-run the analyzer
-using new parameters you created.
+```bash
+python3 script/Submitter.py "$RUN" TOF_hodo_1st
+```
 
----
-## *Please delete the below section before you publish*
+If the maps select different runs, run `Hodoscope` for the TAG calibration run with the appropriate analyzer configuration, and confirm that the resulting file is at the TAG input path before continuing.
 
-## Adding and Link Images
-You can add an image and link it as follows:
+### 01. TDC Calibration
 
+Run these commands from the repository root. Each wrapper takes the target run as its only required argument. Both use the same ROOT input.
 
-[Figure 1](#fig1) shows the fit result of pedestal and MIP.
+```bash
+python3 script/tag_pl_01_hdprm_tdc.py "$RUN"
+python3 script/tag_sf_01_hdprm_tdc.py "$RUN"
+```
 
-<p align="center" id="fig1">
-  <img src="../../images/test.png" alt="Fit result of pedestal and MIP" width="480">
-  <br>
-  <em>Figure 1. Fit result of pedestal and MIP.</em>
-</p>
+| Detector | ROOT macro | Output filename stem |
+| --- | --- | --- |
+| TAG-PL | [`check_tag_pl.C`](check_tag_pl.C) | `runNNNNN_TAG_PL_HDPRM_TDC` |
+| TAG-SF | [`check_tag_sf.C`](check_tag_sf.C) | `runNNNNN_TAG_SF_HDPRM_TDC` |
 
-I you want to use an image, please put it inside `analysis-tools/images/`.
-> [!NOTE]
-> **Only `PNG` files are acceptable for images.**
+The macros use Gaussian fits around the TDC peaks to extract the offsets. TAG-SF fits the front and back planes separately. Find the `.txt` parameter files under `output/txt/runNNNNN/` and the `.pdf` fit plots under `output/pdf/runNNNNN/`.
+
+Check that the fit plots and text files are complete and that the fits follow the intended peaks. If a histogram is missing or a fit fails, check the analyzer input and the macro output before applying any parameters. The Python wrapper can report elapsed time even when the ROOT macro reports an error.
+
+### 02. Apply and Verify the TDC Parameters
+
+After reviewing the fit results, use the parameter writer to apply the offsets to the existing shared HDPRM file. Pass the mapped `filename_run` as `CALIB_RUN`. The example below is for `RUN=7000`.
+
+```bash
+CALIB_RUN=7000
+./script/param_writer.sh "$CALIB_RUN" HDPRM TAG_PL
+./script/param_writer.sh "$CALIB_RUN" HDPRM TAG_SF
+```
+
+These commands update shared calibration parameters. Check the updated entries, then regenerate the Hodoscope ROOT file with the updated analyzer configuration and inspect the TAG timing distributions.
+
+### 03. Optional Photon-Energy Fit
+
+Use [`EGammaCalib_share.cc`](EGammaCalib_share.cc) with `rootfile/runNNNNN/runNNNNN_GammaPKplusLambda.root`. In this step, pass the run number in the ROOT filename directly. The macro fits the reconstructed photon-energy peaks by TAG-SF segment and fits a quadratic curve separately for the front and back planes.
+
+```bash
+ENERGY_RUN=7000  # Replace with the run in the GammaPKplusLambda ROOT filename.
+(cd param-maker/TAG && root -l "EGammaCalib_share.cc(${ENERGY_RUN})")
+```
+
+Inspect the ROOT canvas and record the coefficients printed as `parf` and `parb`. The macro does not write a parameter file or a PDF.
