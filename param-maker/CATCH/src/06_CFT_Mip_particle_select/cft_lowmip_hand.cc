@@ -100,6 +100,23 @@ int main(int argc, char **argv)
   Int_t layer, seg;
   Int_t count = 0;
   std::cout << "#D Start drawing and fitting hists" << std::endl;
+  const auto read_fit_limit = [](const char* prompt, Double_t& limit) {
+    while(true){
+      std::cout << prompt << std::endl;
+      std::string token;
+      if(!(std::cin >> token))
+        return false;
+
+      std::istringstream input(token);
+      Double_t value;
+      if((input >> value) && input.eof()){
+        limit = value;
+        return true;
+      }
+      std::cout << "Please enter a number." << std::endl;
+    }
+  };
+
   std::string line;
   while(ifs.good() && std::getline(ifs, line)){
     if(line[0] != '#'){
@@ -139,10 +156,10 @@ int main(int argc, char **argv)
     while(1){
 
       std::cout << "range" << std::endl;
-      std::cout << "min : " << std::endl;
-      std::cin >> min;
-      std::cout << "max : " << std::endl;
-      std::cin >> max;
+      if(!read_fit_limit("min : ", min) || !read_fit_limit("max : ", max)){
+        c1->Print(filename + "]", "pdf");
+        return 1;
+      }
 
 
       h1[layer][seg]->Fit(hist, "", "", min, max);
@@ -152,7 +169,10 @@ int main(int argc, char **argv)
       gSystem->ProcessEvents();
 
       std::cout << "correct (y/-) : " << std::endl;
-      std::cin >> correct;
+      if(!(std::cin >> correct)){
+        c1->Print(filename + "]", "pdf");
+        return 1;
+      }
 
       if(correct == "y")
 	break;
