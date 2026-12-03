@@ -19,8 +19,8 @@
 #include <TApplication.h>
 #include <TSystem.h>
 
-#include "../../../include/path_util.hh"
-#include "../../../include/hyps_constant.hh"
+#include "path_util.hh"
+#include "hyps_constant.hh"
 
 // ref : cft_lowmipnew
 

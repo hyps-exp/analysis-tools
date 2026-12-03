@@ -18,7 +18,7 @@
 #include <TCanvas.h>
 #include <TLatex.h>
 
-#include "../../../include/path_util.hh"
+#include "path_util.hh"
 
 const Int_t MaxHits  = 50;
 const Int_t MaxDepth = 16;

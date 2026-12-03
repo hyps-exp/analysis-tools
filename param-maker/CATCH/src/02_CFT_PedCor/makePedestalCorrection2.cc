@@ -29,8 +29,8 @@
 #include "TApplication.h"
 #include "TRint.h"
 
-#include "../../../include/path_util.hh"
-#include "../../../include/hyps_constant.hh"
+#include "path_util.hh"
+#include "hyps_constant.hh"
 
 
 int main(int argc, char **argv)
