@@ -108,6 +108,7 @@ int main(int argc, char **argv)
   Int_t ll1=0;
   Int_t ll2=0;
   Int_t ll3=0;
+  TF1 *f1 = new TF1("f1", "pol1");
   // fill event (one by one)
   for(Int_t i=0; i<n_entries; i++){
     if(i%10000==0){
@@ -124,7 +125,6 @@ int main(int argc, char **argv)
 	Int_t seg_n = (Int_t)seg;
 
 	if(fabs(seg-seg_n)<0.001){
-	  TF1 *f1 = new TF1("f1", "pol1");
 	  f1->SetParameters(par_pol1[j][seg_n][0], par_pol1[j][seg_n][1]);
 
 	  Double_t phi2 = phi + 360;
@@ -173,6 +173,8 @@ int main(int argc, char **argv)
       }
     }
   }
+
+  delete f1;
 
   //fit, write text, and save pdf
 
