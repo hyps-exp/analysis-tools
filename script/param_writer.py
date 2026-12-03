@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Write calibration parameters 
+Write calibration parameters
 
 Change history:
   2026-11-19  Akao Ryogo  First version
@@ -38,7 +38,7 @@ SOURCES = {
             'toml': 'TOF',
             'files': ['run{run:05d}_TOF_HDPRM_ttof-stof.txt'],
         },
-        
+
         'CATCH_TDC': {
             'toml': 'CATCH',
             'dir': CATCH_DIR,
@@ -46,19 +46,19 @@ SOURCES = {
                       'run{run:05d}_BGO_HDPRM_TDC.txt',
                       'run{run:05d}_PiID_HDPRM_TDC.txt'],
         },
-        
+
         'CFT_LG': {
             'toml': 'CATCH',
             'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPRM_ADC.txt'],
         },
-        
+
         'CFT_Calib': {
             'toml': 'CATCH',
             'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPRM_CALIB.txt'],
         },
-        
+
         'TAG_PL': {
             'toml': 'T0',
             'files': ['run{run:05d}_TAG_PL_HDPRM_TDC.txt'],
@@ -69,7 +69,7 @@ SOURCES = {
         },
     },
     'USER': {
-        
+
         'RF': {
             'toml': 'USER',
             'key': 'word',
@@ -77,7 +77,7 @@ SOURCES = {
         },
     },
     'DCTDC': {
-        
+
         'SDC': {
             'toml': 'SDC',
             'key': 'int2',
@@ -85,7 +85,7 @@ SOURCES = {
         },
     },
     'DCDRFT': {
-        
+
         'SDC': {
             'toml': 'SDC',
             'key': 'int2',
@@ -94,23 +94,23 @@ SOURCES = {
         },
     },
     'HDPHC': {
-        
+
         'CFT_PHC': {
             'toml': 'CATCH',
             'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPHC.txt'],
         },
-        
+
         'TOF_PHC': {
             'toml': 'TOF',
             'files': ['run{run:05d}_TOF_HDPHC.txt'],
         },
-        
+
         'TOF_PHC_col': {
             'toml': 'TOF',
             'files': ['run{run:05d}_TOF_HDPHC_ttof-cstof.txt'],
         },
-        
+
         'RF_PHC': {
             'toml': 'RF',
             'files': ['run{run:05d}_RF_HDPHC.txt'],
@@ -145,7 +145,7 @@ SOURCES = {
         'BGO_Calib': {
             'toml': 'CATCH',
             'method': 'cp',
-            'files': ['catch_makeCalibtxt.txt.{run:05d}.{n}'],
+            'files': ['BGOEnergyCalib_hyps_common_run{run:05d}'],
         },
     },
     'CATCHPID': {
