@@ -60,14 +60,22 @@ def main(argv: Optional[list[str]] = None) -> int:
     start = datetime.now()
     t0 = time.perf_counter()
 
-    program0 = "cft_hdprm_tdc"
-    for layer in range(0, 8):
-        program_cft_layer(program0, filename_run, layer)
+    try:
+        program0 = "cft_hdprm_tdc"
+        for layer in range(0, 8):
+            program_cft_layer(program0, filename_run, layer)
 
-    program1 = "bgo_hdprm_tdc"
-    program_catch(program1, filename_run)
-    program2 = "piid_hdprm_tdc"
-    program_catch(program2, filename_run)
+        program1 = "bgo_hdprm_tdc"
+        program_catch(program1, filename_run)
+        program2 = "piid_hdprm_tdc"
+        program_catch(program2, filename_run)
+    except subprocess.CalledProcessError as e:
+        print(f'error: {e.cmd[0]} failed (exit code: {e.returncode})',
+              file=sys.stderr)
+        return e.returncode
+    except OSError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
 
     elapsed = time.perf_counter() - t0
     end = datetime.now()

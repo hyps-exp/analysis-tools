@@ -61,16 +61,23 @@ def main(argv: Optional[list[str]] = None) -> int:
     start = datetime.now()
     t0 = time.perf_counter()
 
-    program0 = 'makeCalibtxt'
-    entries = program_calib(program0, filename_run, start_number, end_number, 0)
+    try:
+        program0 = 'makeCalibtxt'
+        entries = program_calib(program0, filename_run, start_number, end_number, 0)
 
-    setup_simulation(filename_run, entries, 0)
-    program_simulation(filename_run, 0)
-    program_simulation(filename_run, 1)
+        setup_simulation(filename_run, entries, 0)
+        program_simulation(filename_run, 0)
+        program_simulation(filename_run, 1)
 
-    program1 = 'bgo_calib'
-    dummy = program_calib(program1, filename_run, filename_run+100000, start_number, end_number)
-
+        program1 = 'bgo_calib'
+        dummy = program_calib(program1, filename_run, filename_run+100000, start_number, end_number)
+    except subprocess.CalledProcessError as e:
+        print(f'error: {e.cmd[0]} failed (exit code: {e.returncode})',
+              file=sys.stderr)
+        return e.returncode
+    except OSError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
 
     elapsed = time.perf_counter() - t0
     end = datetime.now()

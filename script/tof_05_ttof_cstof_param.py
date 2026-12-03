@@ -51,21 +51,12 @@ def make_tof_ttof_cstof_param(run_number: int) -> None:
     run_dir = base_dir / 'rootfile' / f'run{run_number:05d}'
     root_file = run_dir / f'run{run_number:05d}_HypsTracking.root'
 
-    try:
-        subprocess.run(
-            ['root', '-l', '-b', '-q',
-             f'{macro}("{root_file}")'],
-             cwd=base_dir,
-             check=True
-        )
-    except subprocess.CalledProcessError as e:
-        print(f'error: make_tof_ttof_cstof_param failed (exit code: {e.returncode})',
-              file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        print(f'error: root or macro not found: {e}',
-              file=sys.stderr)
-        return 1
+    subprocess.run(
+        ['root', '-l', '-b', '-q',
+         f'{macro}("{root_file}")'],
+         cwd=base_dir,
+         check=True
+    )
 
 
 # _____________________________________________________________________________
@@ -83,7 +74,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     start = datetime.now()
     t0 = time.perf_counter()
 
-    make_tof_ttof_cstof_param(run_number)
+    try:
+        make_tof_ttof_cstof_param(run_number)
+    except subprocess.CalledProcessError as e:
+        print(f'error: make_tof_ttof_cstof_param failed (exit code: {e.returncode})',
+              file=sys.stderr)
+        return e.returncode
+    except FileNotFoundError as e:
+        print(f'error: root or macro not found: {e}',
+              file=sys.stderr)
+        return 1
 
     elapsed = time.perf_counter() - t0
     end = datetime.now()

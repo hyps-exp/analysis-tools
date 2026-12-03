@@ -60,13 +60,21 @@ def main(argv: Optional[list[str]] = None) -> int:
     start = datetime.now()
     t0 = time.perf_counter()
 
-    program0 = "calPhiResidual_16layer"
-    program_count(program0, filename_run, count)
-    program1 = "MergePhiPosCor"
-    program_count(program1, filename_run, count)
+    try:
+        program0 = "calPhiResidual_16layer"
+        program_count(program0, filename_run, count)
+        program1 = "MergePhiPosCor"
+        program_count(program1, filename_run, count)
 
-    # rewrite HDPRM
-    # end
+        # rewrite HDPRM
+        # end
+    except subprocess.CalledProcessError as e:
+        print(f'error: {e.cmd[0]} failed (exit code: {e.returncode})',
+              file=sys.stderr)
+        return e.returncode
+    except OSError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
 
     elapsed = time.perf_counter() - t0
     end = datetime.now()

@@ -59,9 +59,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     start = datetime.now()
     t0 = time.perf_counter()
 
-    program0 = "check_tag_sf"
-    program_tag(program0, filename_run)
-
+    try:
+        program0 = "check_tag_sf"
+        program_tag(program0, filename_run)
+    except subprocess.CalledProcessError as e:
+        print(f'error: check_tag_sf failed (exit code: {e.returncode})',
+              file=sys.stderr)
+        return e.returncode
+    except OSError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
 
     elapsed = time.perf_counter() - t0
     end = datetime.now()

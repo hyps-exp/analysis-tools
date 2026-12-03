@@ -62,23 +62,31 @@ def main(argv: Optional[list[str]] = None) -> int:
     start = datetime.now()
     t0 = time.perf_counter()
 
-    program0 = "calPosUV_lin"
-    program_catch(program0, filename_run)
-    program1 = "calPosUV_res"
-    program_catch(program1, filename_run)
-    program2 = "calPosUV_res2"
-    program_count(program2, filename_run, 1)
-    program_count(program2, filename_run, 2)
-    program3 = "calPosUV_point"
-    program_catch(program3, filename_run)
+    try:
+        program0 = "calPosUV_lin"
+        program_catch(program0, filename_run)
+        program1 = "calPosUV_res"
+        program_catch(program1, filename_run)
+        program2 = "calPosUV_res2"
+        program_count(program2, filename_run, 1)
+        program_count(program2, filename_run, 2)
+        program3 = "calPosUV_point"
+        program_catch(program3, filename_run)
 
-    files = [
-        f"catch_calPhiResidual_16layer_phi_pos_corr_phicor_{filename_run:05}.txt",
-        f"catch_calPosUV_res3_{filename_run:05}_u_pos_pol5.txt",
-        f"catch_calPosUV_point_{filename_run:05}_u_pos.txt"
-    ]
-    output = f"CftPosParam_hyps_common_run{filename_run:05}_phiuvcor"
-    cat_file(files, output, filename_run)
+        files = [
+            f"catch_calPhiResidual_16layer_phi_pos_corr_phicor_{filename_run:05}.txt",
+            f"catch_calPosUV_res3_{filename_run:05}_u_pos_pol5.txt",
+            f"catch_calPosUV_point_{filename_run:05}_u_pos.txt"
+        ]
+        output = f"CftPosParam_hyps_common_run{filename_run:05}_phiuvcor"
+        cat_file(files, output, filename_run)
+    except subprocess.CalledProcessError as e:
+        print(f'error: {e.cmd[0]} failed (exit code: {e.returncode})',
+              file=sys.stderr)
+        return e.returncode
+    except OSError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
 
     elapsed = time.perf_counter() - t0
     end = datetime.now()

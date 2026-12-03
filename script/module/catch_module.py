@@ -93,85 +93,53 @@ def program_catch(program: str, run_number: int) -> None:
     script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'CATCH'
 
-    try:
-        subprocess.run(
-            [f'./bin/{program}', str(run_number)],
-             cwd=work_dir,
-             check=True
-        )
-    except subprocess.CalledProcessError as e:
-        print(f'error: {program} faild (exit code: {e.returncode})',
-              file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        print(f'error: executable or working directory no found: {e}',
-              file=sys.stderr)
-        return 1
+    subprocess.run(
+        [f'./bin/{program}', str(run_number)],
+         cwd=work_dir,
+         check=True
+    )
 
 # _____________________________________________________________________________
 def program_count(program: str, run_number: int, count:int) -> None:
     script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'CATCH'
 
-    try:
-        subprocess.run(
-            [f'./bin/{program}', str(run_number), str(count)],
-             cwd=work_dir,
-             check=True
-        )
-    except subprocess.CalledProcessError as e:
-        print(f'error: {program} faild (exit code: {e.returncode})',
-              file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        print(f'error: executable or working directory no found: {e}',
-              file=sys.stderr)
-        return 1
+    subprocess.run(
+        [f'./bin/{program}', str(run_number), str(count)],
+         cwd=work_dir,
+         check=True
+    )
 
 # _____________________________________________________________________________
 def program_cft_layer(program: str, run_number: int, layer: int) -> None:
     script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'CATCH'
 
-    try:
-        subprocess.run(
-            [f'./bin/{program}', str(run_number), str(layer)],
-             cwd=work_dir,
-             check=True
-        )
-    except subprocess.CalledProcessError as e:
-        print(f'error: {program} faild (exit code: {e.returncode})',
-              file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        print(f'error: executable or working directory no found: {e}',
-              file=sys.stderr)
-        return 1
+    subprocess.run(
+        [f'./bin/{program}', str(run_number), str(layer)],
+         cwd=work_dir,
+         check=True
+    )
 
 # _____________________________________________________________________________
-def program_calib(program: str, par0: int, par1: int, par2: int, par3:int) -> None:
+def program_calib(program: str, par0: int, par1: int, par2: int, par3:int) -> int:
     script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'CATCH'
 
-    try:
-        result = subprocess.run(
-            [f'./bin/{program}', str(par0), str(par1), str(par2), str(par3)],
-            cwd=work_dir,
-            capture_output=True,
-            text=True,
-            check=True
-        )
+    result = subprocess.run(
+        [f'./bin/{program}', str(par0), str(par1), str(par2), str(par3)],
+        cwd=work_dir,
+        capture_output=True,
+        text=True
+    )
+    if result.returncode != 0:
+        # The output was captured. Show it, because it has the reason.
+        print(result.stdout, end='', flush=True)
+        print(result.stderr, end='', file=sys.stderr, flush=True)
+        result.check_returncode()
 
-        entries = int(result.stdout.strip().splitlines()[-1].split(":")[0])
-        return entries
-    except subprocess.CalledProcessError as e:
-        print(f'error: {program} faild (exit code: {e.returncode})',
-              file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        print(f'error: executable or working directory no found: {e}',
-              file=sys.stderr)
-        return 1
+    entries = int(result.stdout.strip().splitlines()[-1].split(":")[0])
+    return entries
 
 # _____________________________________________________________________________
 def setup_simulation(run_number: int, entries: int, count: int) -> None:
@@ -222,26 +190,15 @@ def program_simulation(run_number: int, switch: int) -> None:
     elif switch == 1:
         work_dir = script_dir.parent / 'hyps-geant4' / 'analyzer'
     else:
-        print("#E choose switch number [0/1]")
-        return 1
+        raise ValueError('switch must be 0 or 1')
 
     run_sim = run_number+100000
 
-    try:
-        subprocess.run(
-            [f'./script/Submitter_analysis-tools.sh', str(run_sim)],
-            cwd=work_dir,
-            check=True
-        )
-
-    except subprocess.CalledProcessError as e:
-        print(f'error: Submitter_analysis-tools.sh in {work_dir} faild '
-              f'(exit code: {e.returncode})', file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        print(f'error: executable or working directory no found: {e}',
-              file=sys.stderr)
-        return 1
+    subprocess.run(
+        [f'./script/Submitter_analysis-tools.sh', str(run_sim)],
+        cwd=work_dir,
+        check=True
+    )
 
 # _____________________________________________________________________________
 def cat_file_cft(filename: str, run_number: int) -> None:
@@ -283,18 +240,9 @@ def program_tag(program: str, run_number: int) -> None:
     script_dir = Path(__file__).resolve().parent.parent
     work_dir = script_dir.parent / 'param-maker' / 'TAG'
 
-    try:
-        subprocess.run(
-            ['root', '-l', '-b', '-q',
-             f'{program}.C({run_number})'],
-             cwd=work_dir,
-             check=True
-        )
-    except subprocess.CalledProcessError as e:
-        print(f'error: make_tof_ud_param failed (exit code: {e.returncode})',
-              file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        print(f'error: root or macro not found: {e}',
-              file=sys.stderr)
-        return 1
+    subprocess.run(
+        ['root', '-l', '-b', '-q',
+         f'{program}.C({run_number})'],
+         cwd=work_dir,
+         check=True
+    )

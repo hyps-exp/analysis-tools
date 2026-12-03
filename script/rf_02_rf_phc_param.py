@@ -47,21 +47,12 @@ def make_rf_phc_param(run_number: int) -> None:
     # resolving it against its own hardcoded default run directory.
     root_file = run_dir / f'run{run_number:05d}_Hodoscope.root'
 
-    try:
-        subprocess.run(
-            ['root', '-l', '-b', '-q',
-             f'{macro}("{root_file}")'],
-             cwd=base_dir,
-             check=True
-        )
-    except subprocess.CalledProcessError as e:
-        print(f'error: make_rf_phc_param failed (exit code: {e.returncode})',
-              file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        print(f'error: root or macro not found: {e}',
-              file=sys.stderr)
-        return 1
+    subprocess.run(
+        ['root', '-l', '-b', '-q',
+         f'{macro}("{root_file}")'],
+         cwd=base_dir,
+         check=True
+    )
 
 
 # _____________________________________________________________________________
@@ -79,7 +70,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     start = datetime.now()
     t0 = time.perf_counter()
 
-    make_rf_phc_param(run_number)
+    try:
+        make_rf_phc_param(run_number)
+    except subprocess.CalledProcessError as e:
+        print(f'error: make_rf_phc_param failed (exit code: {e.returncode})',
+              file=sys.stderr)
+        return e.returncode
+    except FileNotFoundError as e:
+        print(f'error: root or macro not found: {e}',
+              file=sys.stderr)
+        return 1
 
     elapsed = time.perf_counter() - t0
     end = datetime.now()

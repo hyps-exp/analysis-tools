@@ -62,23 +62,30 @@ def main(argv: Optional[list[str]] = None) -> int:
     start = datetime.now()
     t0 = time.perf_counter()
 
-    usr = 'GammaCATCHHypsTracking'
-    output_name = f'GammaCATCHHypsTracking_{start_number:05}_{end_number:05}.root'
-    hadd_root(usr, filename_run, output_name)
+    try:
+        usr = 'GammaCATCHHypsTracking'
+        output_name = f'GammaCATCHHypsTracking_{start_number:05}_{end_number:05}.root'
+        hadd_root(usr, filename_run, output_name)
 
-    program0 = 'makeCalibtxt'
-    entries = program_calib(program0, filename_run, start_number, end_number, 1)
+        program0 = 'makeCalibtxt'
+        entries = program_calib(program0, filename_run, start_number, end_number, 1)
 
-    setup_simulation(filename_run, entries, 1)
-    program_simulation(filename_run, 0)
-    program_simulation(filename_run, 1)
+        setup_simulation(filename_run, entries, 1)
+        program_simulation(filename_run, 0)
+        program_simulation(filename_run, 1)
 
-    program1 = 'makeCalibroot'
-    dummy = program_calib(program1, filename_run, filename_run+100000, start_number, end_number)
+        program1 = 'makeCalibroot'
+        dummy = program_calib(program1, filename_run, filename_run+100000, start_number, end_number)
 
-    program2 = 'cft_calib'
-    dummy = program_calib(program2, filename_run, filename_run+100000, start_number, end_number)
-
+        program2 = 'cft_calib'
+        dummy = program_calib(program2, filename_run, filename_run+100000, start_number, end_number)
+    except subprocess.CalledProcessError as e:
+        print(f'error: {e.cmd[0]} failed (exit code: {e.returncode})',
+              file=sys.stderr)
+        return e.returncode
+    except OSError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
 
     elapsed = time.perf_counter() - t0
     end = datetime.now()
