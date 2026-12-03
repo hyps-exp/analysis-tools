@@ -1,69 +1,151 @@
-> [!NOTE]
-> This is an example of README.md for each detector.
-> Please copy this, and edit as you want.
+# CATCH Calibration
 
-# (Detector Name) Calibration
-Please describe the rule of the directory briefly.
+This guide covers the numbered CATCH calibration scripts in [`script/`](../../script/). The C++ sources, Makefile, and compiled executables are in this directory. Each Python script starts the corresponding executables from `param-maker/CATCH/bin/`.
 
-## Generated Patameters
-- HDPRM
-- HDPHC
+## Generated Parameters
+
+- CFT, BGO, and PiID TDC parameters (HDPRM)
+- CFT pedestal, position, and pulse-height corrections
+- CATCH particle identification curves and CFT LowGain MIP corrections
+- BGO and CFT energy calibration parameters
 
 ## Required Inputs
-- Rootfile created by `UserHodoscope`
-  - For HDPRM: 1 run
-  - For HDPHC: More than 30M events (~ 3-5 runs)
+
+- ROOT with `root-config` and `hadd`, a C++17 compiler, and Make
+- Python 3 with `tomllib` or the `tomli` fallback used by the run-map loader
+- ROOT files generated with the appropriate `hyps-analyzer` configuration for each step
+- A target run covered by [`calib-run-map/CATCH.toml`](../../calib-run-map/CATCH.toml)
+- A ROOT display and an interactive terminal for manual MIP fitting in step 06
+- A configured `hyps-geant4` simulation and analyzer for steps 07 and 08
 
 ## Procedure
-If you have multiple steps, please describe them here.
-You can use Numbered list as follows:
-0. Run `UserHodoscope` ([details](#0-generate-rootfiles))
-1. Execute `Foo.C` ([details](#1-make-hdprm))
-2. Execute `Bar.C`[details](#2-check-the-results)
-3. Re-run `UserHodoscope` [details](#3-re-run-the-analyer)
 
-...
+0. [Prepare ROOT files and build the programs](#0-prepare-root-files-and-build-the-programs)
+1. [Calibrate TDCs](#01-tdc-calibration)
+2. [Correct CFT pedestals](#02-cft-pedestal-correction)
+3. [Correct PHI positions](#03-01-phi-position-correction) and [UV positions](#03-02-uv-position-correction)
+4. [Correct CFT pulse heights](#04-cft-pulse-height-correction)
+5. [Generate CATCH particle identification curves](#05-catch-particle-identification)
+6. [Fit and review CFT MIP peaks](#06-cft-mip-correction)
+7. [Calibrate BGO energy](#07-bgo-energy-calibration)
+8. [Calibrate CFT energy](#08-cft-energy-calibration)
 
 ## How to Use
-Please explain how to use each macro here.
 
-### 0. Generate rootfiles
-At first, you need to generate the rootfile for the input.
-Go to the `hyps-analyzer` and run the `UserHodoscope`.
-Note that you should specify the correct conf file.
+### 0. Prepare ROOT files and build the programs
 
-### 1. Make HDPRM
-To make HDPRM, execute the `Foo.C`.
+From the repository root, run the installer to set up the links, copy the calibration configuration templates, and build the CATCH programs.
+
 ```bash
-root -l -b -q Foo.C
+cd ~/work/HYPS/analysis-tools
+./install.sh
+RUN=7035
 ```
 
-If there is any problem, the error message will be printed.
+Generate the ROOT inputs with `script/Submitter.py` before running the corresponding calibration script. Launch the submitter from `script/` so it can find `conf.sh`. For example, to prepare the inputs for step 01, run:
 
-### 2. Check the fit result
-The fit result is printed as a PDF file.
-The path for the file is,
-`analysis-tools/output/pdf/run<run number>/Foo.pdf`
+```bash
+(cd script && python3 Submitter.py "$RUN" CATCH_hodo)
+```
 
-### 3. Re-run the analyzer
-After checkig the fit result, you should re-run the analyzer
-using new parameters you created.
+Pass the key for the step you are about to run:
 
----
-## *Please delete the below section before you publish*
+| Step | Submitter key |
+| --- | --- |
+| 01 TDC calibration | `CATCH_hodo` |
+| 02 CFT pedestal correction | `CFT_ped` |
+| 03-01 and 03-02 CFT position correction | `CFT_pos` |
+| 04 CFT pulse-height correction | `CFT_phc` |
+| 05 CATCH particle identification | `CATCH_pid` |
+| 06 CFT MIP correction | `CFT_mip` |
+| 08 CFT energy calibration | `CATCH_ene` |
 
-## Adding and Link Images
-You can add an image and link it as follows:
+For step 07, prepare the `GammaCATCHCFT` ROOT files separately. The current `CATCH_ene` key submits `GammaCATCHHypsTracking`, which is the input for step 08. Run the `catch_*.py` commands below from the repository root.
 
+Replace `7035` with the run to which the calibration will apply. The script selects an entry by `valid_runs` under its run-map key. It uses that entry's `filename_run` for file and directory names. Steps 07 and 08 also use the inclusive range in `input_runs`. For example, target run 7035 maps to file run 7035 for `HDPRM` and `HDPHC`, 7404 for `CFTPED`, and 7029 for `CFTPOS`.
 
-[Figure 1](#fig1) shows the fit result of pedestal and MIP.
+In the examples, `NNNNN` is the five-digit, zero-padded `filename_run`. Look under `rootfile/runNNNNN/` for ROOT files, `output/pdf/runNNNNN/` for diagnostic plots, and `output/txt/runNNNNN/` for parameter files. Check standard error and confirm that the expected output was produced. Some wrappers continue after a child program fails. When a later step needs updated parameters, inspect the plots, select the new parameters in the analyzer configuration, and regenerate the relevant ROOT files.
 
-<p align="center" id="fig1">
-  <img src="../images/test.png" alt="Fit result of pedestal and MIP" width="480">
-  <br>
-  <em>Figure 1. Fit result of pedestal and MIP.</em>
-</p>
+### 01. TDC Calibration
 
-I you want to use an image, please put it inside `analysis-tools/images/`.
-> [!NOTE]
-> **Only `PNG` files are acceptable for images.**
+```bash
+python3 script/catch_01_hdprm_tdc.py "$RUN"
+```
+
+Run-map key: `HDPRM`. Prepare `runNNNNN_CFT.root` and `runNNNNN_BGO.root`. The script runs `cft_hdprm_tdc` for all eight CFT layers, then runs `bgo_hdprm_tdc` and `piid_hdprm_tdc`. The PiID program reads the CFT ROOT file. Review the layer and detector PDFs and the corresponding parameter files.
+
+### 02. CFT Pedestal Correction
+
+```bash
+python3 script/catch_02_cft_pedcor.py "$RUN"
+```
+
+Run-map key: `CFTPED`. Prepare `runNNNNN_CFT.root`. The script runs `makePedestalCorrection` and `makePedestalCorrection2` for all eight layers, then combines the eight layer files in layer order into `output/txt/runNNNNN/CFTPedParam_hyps_common_runNNNNN`. Check the layer fits and confirm that the combined file was generated.
+
+### 03-01. PHI Position Correction
+
+```bash
+python3 script/catch_03_01_phi_cft_poscor.py "$RUN" 0
+```
+
+Run-map key: `CFTPOS`. Prepare `runNNNNN_CFTTrackingCosmic.root`. The script runs `calPhiResidual_16layer` followed by `MergePhiPosCor`. The required second argument is the correction pass. Use `0` for the initial pass. For the follow-up pass, apply the PHI and UV corrections, regenerate the cosmic ROOT file, and run the command with `1`. Inspect the residual PDFs after each pass.
+
+### 03-02. UV Position Correction
+
+```bash
+python3 script/catch_03_02_uv_cft_poscor.py "$RUN"
+```
+
+Run-map key: `CFTPOS`. Use the cosmic ROOT file and the PHI correction from step 03-01 for the same `filename_run`. The script runs `calPosUV_lin`, `calPosUV_res`, `calPosUV_res2` (passes `1` and `2`), and `calPosUV_point`. Review the UV residual plots. The script combines these files from `output/txt/runNNNNN/` in the following order:
+
+1. `catch_calPhiResidual_16layer_phi_pos_corr_phicor_NNNNN.txt`
+2. `catch_calPosUV_res3_NNNNN_u_pos_pol5.txt`
+3. `catch_calPosUV_point_NNNNN_u_pos.txt`
+
+The combined output is `CftPosParam_hyps_common_runNNNNN_phiuvcor` in the same directory. The merge overwrites this output, so confirm the input files are present before rerunning the step.
+
+### 04. CFT Pulse-Height Correction
+
+```bash
+python3 script/catch_04_hdphc_cft.py "$RUN"
+```
+
+Run-map key: `HDPHC`. Prepare `runNNNNN_CFTTracking.root`. The script runs `makePHC`. Review `runNNNNN_CATCH_HDPHC.pdf` and the pulse-height correction parameters.
+
+### 05. CATCH Particle Identification
+
+```bash
+python3 script/catch_05_catchpid.py "$RUN" 0
+```
+
+Run-map key used by this script: `HDPRM`. Prepare `runNNNNN_CATCH.root`. The script runs `makePid`. The required second argument, `count`, appears in the output name `CATCHPid_hyps_common_runNNNNN_<count>`. Review the identification curves in the corresponding PDF. If the curves do not fit the data, edit [`param-maker/config/CATCH/makePid_dE_fit_range.txt`](../config/CATCH/makePid_dE_fit_range.txt) to adjust the fit ranges, rerun `catch_05_catchpid.py`, and check the new PDF.
+
+### 06. CFT MIP Correction
+
+```bash
+python3 script/catch_06_cftmip_auto.py "$RUN"
+# Inspect the automatic fit PDF, then run the interactive step.
+python3 script/catch_06_cftmip_hand.py "$RUN"
+```
+
+Both scripts use `HDPRM`. Place the ROOT files whose names contain `MIPCFT` in `rootfile/runNNNNN/`. The automatic step merges them with `hadd -f` into `cft_proton_mip_NNNNN.root` and runs `cft_lowmip_load`. The manual step runs `cft_lowmip_hand` to adjust fit ranges and review fits, then runs `cft_lowmip_combine` to combine the results.
+
+### 07. BGO Energy Calibration
+
+```bash
+python3 script/catch_07_bgo_enecalib.py "$RUN"
+```
+
+Run-map key used by this script: `HDPRM`. Prepare the `runXXXXX_GammaCATCHCFT.root` files for the range selected by `input_runs`. The intended sequence is `makeCalibtxt` in mode `0`, Geant4 simulation, Geant4 analyzer, then `bgo_calib` to compare measured and simulated data. The simulation run number is `filename_run + 100000`. Review the BGO calibration PDF and parameters after the comparison.
+
+For both energy calibration steps, the setup updates the event count in `hyps-geant4/simulation/run.analysis-tools.mac` and recreates `hyps-geant4/simulation/lambda_decay_info.txt` as a symlink to `output/txt/runNNNNN/catch_makeCalibtxt.txt.NNNNN.<mode>`. Mode `0` is used for BGO and mode `1` for CFT. The simulation and analyzer submitters run through LSF. Run the energy calibration steps one at a time when they share this Geant4 checkout.
+
+### 08. CFT Energy Calibration
+
+```bash
+python3 script/catch_08_cft_enecalib.py "$RUN"
+```
+
+Run-map key used by this script: `HDPRM`. Place the input `GammaCATCHHypsTracking` ROOT files under `rootfile/runNNNNN/`. The script uses `hadd_root()` to merge them into `GammaCATCHHypsTracking_<first-run-5-digits>_<last-run-5-digits>.root`, run `makeCalibtxt` in mode `1`, run the Geant4 simulation and analyzer, and then run `makeCalibroot` and `cft_calib`. Confirm that the simulated `run<simulation-run>_ana.root` is in the mapped run directory before running the comparison.
+
+On a rerun, move any existing merged `GammaCATCHHypsTracking_<first-run-5-digits>_<last-run-5-digits>.root` out of the input directory before starting. The input scan matches every ROOT filename containing `GammaCATCHHypsTracking`, including a previous merged output.
