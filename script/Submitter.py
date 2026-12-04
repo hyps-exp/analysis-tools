@@ -54,13 +54,13 @@ def build_params(number: int, key: str):
         first_run = entry.input_first
         last_run = entry.input_last
         return dir_run, ["Hodoscope", first_run, last_run, dir_run, "others"], None, None
-    elif key == "TOF_hodo_1st":
+    elif key == "TOF_hodo_1run":
         entry = find_entry("TOF", "HDPRM", number)
         dir_run = entry.filename_run
         first_run = entry.input_first
         last_run = entry.input_last
         return dir_run, ["Hodoscope", first_run, last_run, dir_run, "others"], None, None
-    elif key == "TOF_Hyps":
+    elif key == "TOF_hyps_1run":
         entry = find_entry("TOF", "HDPRM", number)
         dir_run = entry.filename_run
         first_run = entry.input_first
