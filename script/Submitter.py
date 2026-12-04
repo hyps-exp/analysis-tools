@@ -45,7 +45,7 @@ def build_params(number: int, key: str):
         last_run = entry.input_last
         pedestal_run = entry.pedestal_run
         return (dir_run,
-                ["Hodoscope", first_run, last_run, dir_run, "others"],
+                ["Hodoscope", first_run, last_run, dir_run, "production"],
                 ["Hodoscope_pedrun", pedestal_run, pedestal_run, dir_run, "others"],
                 None)
     elif key == "RF_phc":
@@ -53,25 +53,25 @@ def build_params(number: int, key: str):
         dir_run = entry.filename_run
         first_run = entry.input_first
         last_run = entry.input_last
-        return dir_run, ["Hodoscope", first_run, last_run, dir_run, "others"], None, None
+        return dir_run, ["Hodoscope", first_run, last_run, dir_run, "production"], None, None
     elif key == "TOF_hodo_1run":
         entry = find_entry("TOF", "HDPRM", number)
         dir_run = entry.filename_run
         first_run = entry.input_first
         last_run = entry.input_last
-        return dir_run, ["Hodoscope", first_run, last_run, dir_run, "others"], None, None
+        return dir_run, ["Hodoscope", first_run, last_run, dir_run, "production"], None, None
     elif key == "TOF_hyps_1run":
         entry = find_entry("TOF", "HDPRM", number)
         dir_run = entry.filename_run
         first_run = entry.input_first
         last_run = entry.input_last
-        return dir_run, ["HypsTracking", first_run, last_run, dir_run, "others"], None, None
+        return dir_run, ["HypsTracking", first_run, last_run, dir_run, "production"], None, None
     elif key == "TOF_phc":
         entry = find_entry("TOF", "HDPHC", number)
         dir_run = entry.filename_run
         first_run = entry.input_first
         last_run = entry.input_last
-        return dir_run, ["HypsTracking", first_run, last_run, dir_run, "others"], None, None
+        return dir_run, ["HypsTracking", first_run, last_run, dir_run, "production"], None, None
     elif key == "CATCH_hodo":
         entry = find_entry("CATCH", "HDPRM", number)
         dir_run = entry.filename_run
@@ -299,7 +299,7 @@ def main() -> None:
     parser.add_argument("key")
     parser.add_argument("--dry-run", action="store_true", help="Print commands without starting jobs")
     args = parser.parse_args()
-    if(args.key == "TOF_hodo_1st"):
+    if(args.key == "TOF_hodo_1run"):
         flag = "TOF"
     else:
         flag = "other"
