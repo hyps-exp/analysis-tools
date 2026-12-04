@@ -85,8 +85,8 @@ int make_tof_ttof_cstof_param(
                            : TString::Format("%s/run%05d/run%05d_TOF_HDPHC_ttof-cstof.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString pdf = TString::Format("%s/run%05d/tof_abs_fit_cstof_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
-    gSystem->mkdir(gSystem->DirName(po), kTRUE);
-    gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(po), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
 
     printf("=== make_tof_ttof-cstof_param  run %05d ===\n", run_num);
     printf("ROOT file   : %s\n", rf.Data());

@@ -114,8 +114,8 @@ int update_PHC_TOF(
                             : TString::Format("%s/run%05d/run%05d_TOF_HDPHC.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString pdf = TString::Format("%s/run%05d/update_PHC_TOF_%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
-    gSystem->mkdir(gSystem->DirName(po), kTRUE);
-    gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(po), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
 
     printf("=== update_PHC_TOF  run %05d ===\n", run_num);
     for (int i = 0; i < (int)added_files.size(); i++)

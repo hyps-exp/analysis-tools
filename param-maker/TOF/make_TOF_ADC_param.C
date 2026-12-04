@@ -128,8 +128,8 @@ int make_TOF_ADC_param(
                             : TString::Format("%s/run%05d/run%05d_TOF_HDPRM_ADC.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString pdf = TString::Format("%s/run%05d/make_TOF_ADC_param_%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
-    gSystem->mkdir(gSystem->DirName(po), kTRUE);
-    gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(po), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
 
     TFile* f = TFile::Open(rf);
     if (!f || f->IsZombie()) {

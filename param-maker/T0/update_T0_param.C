@@ -145,8 +145,8 @@ int update_T0_param(
                                  : TString::Format("%s/run%05d/run%05d_T0_HDPRM_ADC_TDC.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString pdf = TString::Format("%s/run%05d/update_T0_param_%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
-    gSystem->mkdir(gSystem->DirName(po), kTRUE);
-    gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(po), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
 
     // ADC fit ranges: parse "8 comma-separated values", else use defaults
     double adc_ped_lo[2], adc_ped_hi[2], adc_mip_lo[2], adc_mip_hi[2];

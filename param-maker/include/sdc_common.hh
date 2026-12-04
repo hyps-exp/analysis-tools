@@ -89,10 +89,10 @@ inline void writeParameters(const TString& path, const std::string& text) {
 inline void outputDirectory(int run) {
   const TString txt_dir=Form("%s/run%05d", path_util::txt_dir().c_str(),run);
   const TString pdf_dir=Form("%s/run%05d", path_util::pdf_dir().c_str(),run);
-  if(gSystem->AccessPathName(txt_dir) && gSystem->mkdir(txt_dir,true)!=0)
-    throw std::runtime_error("Cannot create output directory");
-  if(gSystem->AccessPathName(pdf_dir) && gSystem->mkdir(pdf_dir,true)!=0)
-    throw std::runtime_error("Cannot create output directory");
+  // if(gSystem->AccessPathName(txt_dir) && gSystem->mkdir(txt_dir,true)!=0)
+  //   throw std::runtime_error("Cannot create output directory");
+  // if(gSystem->AccessPathName(pdf_dir) && gSystem->mkdir(pdf_dir,true)!=0)
+  //   throw std::runtime_error("Cannot create output directory");
 }
 }
 #endif

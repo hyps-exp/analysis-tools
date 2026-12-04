@@ -79,8 +79,8 @@ int make_tof_ttof_stof_param(
                            : TString::Format("%s/run%05d/run%05d_TOF_HDPRM_ttof-stof.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString pdf = TString::Format("%s/run%05d/tof_abs_fit_stof_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
-    gSystem->mkdir(gSystem->DirName(po), kTRUE);
-    gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(po), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
 
     printf("=== make_tof_ttof-stof_param  run %05d ===\n", run_num);
     printf("ROOT file   : %s\n", rf.Data());

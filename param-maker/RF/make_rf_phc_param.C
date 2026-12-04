@@ -401,8 +401,8 @@ int make_rf_phc_param(
                           : TString::Format("%s/run%05d/run%05d_RF_HDPHC.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString txtdir = TString::Format("%s/run%05d", path_util::txt_dir().c_str(), run_num);
     TString outdir = TString::Format("%s/run%05d", path_util::pdf_dir().c_str(), run_num);
-    gSystem->mkdir(txtdir, kTRUE);
-    gSystem->mkdir(outdir, kTRUE);
+    // gSystem->mkdir(txtdir, kTRUE);
+    // gSystem->mkdir(outdir, kTRUE);
 
     std::printf("=== RF PHC Parameter Maker (Hodoscope)  run%05d ===\n", run_num);
     for (int i = 0; i < (int)added_files.size(); i++)

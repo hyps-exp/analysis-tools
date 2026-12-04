@@ -128,8 +128,8 @@ int make_tof_ud_param(
     TString pdf_up = TString::Format("%s/run%05d/tof_ud_calib_up_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
     TString pdf_dn = TString::Format("%s/run%05d/tof_ud_calib_dn_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
-    gSystem->mkdir(gSystem->DirName(po), kTRUE);
-    gSystem->mkdir(gSystem->DirName(pdf_up), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(po), kTRUE);
+    // gSystem->mkdir(gSystem->DirName(pdf_up), kTRUE);
 
     printf("=== make_tof_ud_param  run %05d ===\n", run_num);
     printf("Root  : %s\n", rf.Data());
