@@ -269,18 +269,18 @@ def resolve_numbered_file(src_dir: Path, template: str,
     return max(candidates)[1]
 
 # _____________________________________________________________________________
-def write_param_cp(base_dir: Path, input_run: int, dir_template: str,
+def write_param_cp(base_dir: Path, source_run: int, dir_template: str,
                    filename: str, param_type: str, detector: str,
                    target_name: str) -> None:
-    src_dir = base_dir / dir_template.format(run=input_run)
+    src_dir = base_dir / dir_template.format(run=source_run)
     if '{n}' in filename:
-        source = resolve_numbered_file(src_dir, filename, input_run)
+        source = resolve_numbered_file(src_dir, filename, source_run)
         if source is None:
-            pattern = filename.replace('{n}', '*').format(run=input_run)
+            pattern = filename.replace('{n}', '*').format(run=source_run)
             sys.exit(f'error: no file matching {pattern} in {src_dir} '
                       f'for {param_type} of {detector}')
     else:
-        source = src_dir / filename.format(run=input_run)
+        source = src_dir / filename.format(run=source_run)
         if not source.exists():
             sys.exit(f'error: source not found: {source}')
 
@@ -293,13 +293,13 @@ def write_param_cp(base_dir: Path, input_run: int, dir_template: str,
     print(f'[INFO] Copied {source} -> {target}')
 
 # _____________________________________________________________________________
-def load_source_lines(base_dir: Path, input_run: int, dir_template: str,
+def load_source_lines(base_dir: Path, source_run: int, dir_template: str,
                        filenames: list[str], param_type: str,
                        detector: str, key_func) -> dict:
-    src_dir = base_dir / dir_template.format(run=input_run)
+    src_dir = base_dir / dir_template.format(run=source_run)
     merged = {}
     for name in filenames:
-        path = src_dir / name.format(run=input_run)
+        path = src_dir / name.format(run=source_run)
         if not path.exists():
             print(f'[WARN] source not found (skipped): {path}',
                   file=sys.stderr)
@@ -313,7 +313,7 @@ def load_source_lines(base_dir: Path, input_run: int, dir_template: str,
 
     if not merged:
         sys.exit(f'error: no source lines found for {param_type} of '
-                  f'{detector} (input_run {input_run})')
+                  f'{detector} (looked under run{source_run:05d})')
     return merged
 
 # _____________________________________________________________________________
@@ -411,6 +411,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     base_dir = script_dir.parent
     param_dir = script_dir.parent / 'param'
 
+    source_run = entry.filename_run if toml_detector == 'CATCH' else input_run
+
     if source['method'] == 'cp':
         if len(filenames) != 1:
             sys.exit(f"error: method 'cp' needs exactly one file "
@@ -419,10 +421,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         target_name = (source['target'] or
                        param_filename(args.param_type, args.run_number))
         target_name = target_name.format(run=args.run_number)
-        write_param_cp(base_dir, input_run, dir_template, filenames[0],
+        write_param_cp(base_dir, source_run, dir_template, filenames[0],
                        args.param_type, args.detector, target_name)
     else:
-        new_lines = load_source_lines(base_dir, input_run, dir_template,
+        new_lines = load_source_lines(base_dir, source_run, dir_template,
                                       filenames, args.param_type,
                                       args.detector, key_func)
         target = find_param_file(base_dir, args.param_type,
