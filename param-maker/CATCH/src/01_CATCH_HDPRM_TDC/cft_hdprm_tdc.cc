@@ -4,6 +4,7 @@
 #include <sstream>
 #include <ostream>
 #include <string>
+#include <vector>
 #include <iomanip>
 #include <math.h>
 
@@ -49,7 +50,7 @@ int main(int argc, char **argv)
   std::cout << ".." << std::endl;
   std::cout << "." << std::endl;
 
-  Double_t hdprm_new[kNumOfSegCFT[layer]];
+  std::vector<Double_t> hdprm_new(kNumOfSegCFT[layer]);
 
   TString rootfile, txtfile, pdffile;
 
@@ -73,8 +74,8 @@ int main(int argc, char **argv)
 
   std::cout << "#D Start calculating" << std::endl;
   TH2D *h;
-  TH1D *h_cft[kNumOfSegCFT[layer]];
-  TF1 *f[kNumOfSegCFT[layer]];
+  std::vector<TH1D*> h_cft(kNumOfSegCFT[layer]);
+  std::vector<TF1*> f(kNumOfSegCFT[layer]);
   TString title, hist;
   TCanvas *c1 = new TCanvas("c1", "c1", 1000, 800);
   c1->Divide(4, 8);

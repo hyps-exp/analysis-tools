@@ -72,7 +72,7 @@ int main(int argc, char **argv)
   c1->Print(pdffile + "[", "pdf");
 
   // 1 : simulation, 2 : calculation
-  Int_t bin = 20;
+  const Int_t bin = 20;
   Double_t first = 0.7;
   Double_t last  = 1.2;
   Double_t first_x = 0.5;
