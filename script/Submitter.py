@@ -38,13 +38,40 @@ def build_params(number: int, key: str):
         last_run = entry.input_last
         hyps_run = entry.hyps_run
         return dir_run, ["SdcInTracking", first_run, last_run, dir_run, "others"], ["SdcOutTracking", first_run, last_run, dir_run, "others"], ["HypsTracking", hyps_run, hyps_run, dir_run, "production"]
-    elif key == "TOF_hodo_1st": # example
-        entry = find_entry("TOF", "HDPRM", number)
+    elif key == "Counter_hodo":
+        entry = find_entry("T0", "HDPRM", number)
         dir_run = entry.filename_run
         first_run = entry.input_first
         last_run = entry.input_last
         pedestal_run = entry.pedestal_run
-        return dir_run, ["Hodoscope", first_run, last_run, dir_run, "others"]
+        return (dir_run,
+                ["Hodoscope", first_run, last_run, dir_run, "others"],
+                ["Hodoscope_pedrun", pedestal_run, pedestal_run, dir_run, "others"],
+                None)
+    elif key == "RF_phc":
+        entry = find_entry("RF", "HDPHC", number)
+        dir_run = entry.filename_run
+        first_run = entry.input_first
+        last_run = entry.input_last
+        return dir_run, ["Hodoscope", first_run, last_run, dir_run, "others"], None, None
+    elif key == "TOF_hodo_1st":
+        entry = find_entry("TOF", "HDPRM", number)
+        dir_run = entry.filename_run
+        first_run = entry.input_first
+        last_run = entry.input_last
+        return dir_run, ["Hodoscope", first_run, last_run, dir_run, "others"], None, None
+    elif key == "TOF_Hyps":
+        entry = find_entry("TOF", "HDPRM", number)
+        dir_run = entry.filename_run
+        first_run = entry.input_first
+        last_run = entry.input_last
+        return dir_run, ["HypsTracking", first_run, last_run, dir_run, "others"], None, None
+    elif key == "TOF_phc":
+        entry = find_entry("TOF", "HDPHC", number)
+        dir_run = entry.filename_run
+        first_run = entry.input_first
+        last_run = entry.input_last
+        return dir_run, ["HypsTracking", first_run, last_run, dir_run, "others"], None, None
     elif key == "CATCH_hodo":
         entry = find_entry("CATCH", "HDPRM", number)
         dir_run = entry.filename_run
