@@ -42,8 +42,9 @@ default link or from the template.
 To get the templates again, for example after the form of a template
 was changed, run `./install.sh --overwrite-config`. It replaces your
 files in `param-maker/config/` with the templates. A file that differs
-from its template is renamed to `<name>.bak.<date>-<time>` first, so
-you can write your values again in the new file.
+from its template is moved to `param-maker/config/backup/` first, under
+the same path, as `<name>.bak.<date>_<time>`, so you can write your
+values again in the new file.
 
 > [!NOTE]
 > `install.sh` makes the links to the default places below. If your

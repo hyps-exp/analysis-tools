@@ -18,8 +18,9 @@
 # --overwrite-config is the one exception: it replaces your files in
 # param-maker/config/ with the templates, for example after the form of
 # a template was changed. A file that differs from its template is
-# renamed to <name>.bak.<date>-<time> first, so your values are not
-# lost. The links are not changed.
+# moved to param-maker/config/backup/ first, under the same path, as
+# <name>.bak.<date>_<time>, so your values are not lost. The links are
+# not changed.
 #
 # The last line gives the numbers of the errors and the warnings of this
 # script, because the output of make pushes them out of the screen.
@@ -36,7 +37,8 @@ usage() {
     echo "Options:"
     echo "  --overwrite-config  replace your files in param-maker/config/ with the"
     echo "                      templates. A file that differs from its template"
-    echo "                      is renamed to <name>.bak.<date>-<time> first."
+    echo "                      is moved to param-maker/config/backup/ first,"
+    echo "                      as <name>.bak.<date>_<time>."
     echo "  -h, --help          show this message"
 }
 
@@ -141,9 +143,11 @@ if [ ! -d "$template_dir" ]; then
     exit 1
 fi
 # With --overwrite-config, a file that differs from its template is
-# renamed before the template is copied. The new name ends with the
-# date and the time, so that an older backup is never overwritten.
-backup_suffix=".bak.$(date +%Y%m%d-%H%M%S)"
+# moved to this directory before the template is copied. Its name gets
+# the date and the time at the end, so that an older backup is never
+# overwritten.
+backup_dir="$config_dir/backup"
+backup_suffix=".bak.$(date +%Y%m%d_%H%M%S)"
 n_overwritten=0
 while IFS= read -r src; do
     rel="${src#"$template_dir"/}"
@@ -154,14 +158,15 @@ while IFS= read -r src; do
             info "$shown already exists (same as the template)"
         elif [ "$overwrite_config" -eq 1 ]; then
             # The template is copied to a temporary name first, so that
-            # your file is renamed only when the copy is ready. A backup
+            # your file is moved only when the copy is ready. A backup
             # that already exists is not replaced.
-            backup="$dst$backup_suffix"
+            backup="$backup_dir/$rel$backup_suffix"
             tmp="$dst.new.$$"
             [ ! -e "$backup" ] && [ ! -L "$backup" ] && cp "$src" "$tmp" &&
+                mkdir -p "$(dirname "$backup")" &&
                 mv "$dst" "$backup" && mv "$tmp" "$dst" ||
                 { rm -f "$tmp"; error "Cannot overwrite $shown"; exit 1; }
-            warn "Overwrote $shown with the template; your file is kept as $(basename "$dst")$backup_suffix"
+            warn "Overwrote $shown with the template; your file is kept as param-maker/config/backup/$rel$backup_suffix"
             n_overwritten=$((n_overwritten + 1))
         else
             warn "$shown already exists and differs from the template; it is not copied"
