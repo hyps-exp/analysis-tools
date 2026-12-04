@@ -1,7 +1,7 @@
 #!/bin/bash
 # Set up this repository after cloning it.
 #
-#   ./install.sh
+#   ./install.sh [--overwrite-config]
 #
 # 1. Make the symbolic links hyps-analyzer, param and hyps-geant4 at the
 #    top of this repository. Each one points to ~/work/HYPS/<name>/pro.
@@ -15,6 +15,12 @@
 # edited file are kept. It is reported with [INFO] if it is the same as
 # what the script would make, and with [WARN] if it is different.
 #
+# --overwrite-config is the one exception: it replaces your files in
+# param-maker/config/ with the templates, for example after the form of
+# a template was changed. A file that differs from its template is
+# renamed to <name>.bak.<date>-<time> first, so your values are not
+# lost. The links are not changed.
+#
 # The last line gives the numbers of the errors and the warnings of this
 # script, because the output of make pushes them out of the screen.
 # The warnings and the errors of make itself are not counted.
@@ -24,6 +30,24 @@
 #   ln -sfn /path/to/hyps-analyzer/pro hyps-analyzer
 
 set -u
+
+usage() {
+    echo "Usage: $0 [--overwrite-config]"
+    echo "Options:"
+    echo "  --overwrite-config  replace your files in param-maker/config/ with the"
+    echo "                      templates. A file that differs from its template"
+    echo "                      is renamed to <name>.bak.<date>-<time> first."
+    echo "  -h, --help          show this message"
+}
+
+overwrite_config=0
+for arg in "$@"; do
+    case "$arg" in
+        --overwrite-config) overwrite_config=1 ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "Unknown option: $arg" >&2; usage >&2; exit 2 ;;
+    esac
+done
 
 top_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
 default_root="$HOME/work/HYPS"
@@ -116,6 +140,11 @@ if [ ! -d "$template_dir" ]; then
     error "Directory not found: $template_dir"
     exit 1
 fi
+# With --overwrite-config, a file that differs from its template is
+# renamed before the template is copied. The new name ends with the
+# date and the time, so that an older backup is never overwritten.
+backup_suffix=".bak.$(date +%Y%m%d-%H%M%S)"
+n_overwritten=0
 while IFS= read -r src; do
     rel="${src#"$template_dir"/}"
     dst="$config_dir/$rel"
@@ -123,6 +152,17 @@ while IFS= read -r src; do
     if [ -e "$dst" ]; then
         if cmp -s "$src" "$dst"; then
             info "$shown already exists (same as the template)"
+        elif [ "$overwrite_config" -eq 1 ]; then
+            # The template is copied to a temporary name first, so that
+            # your file is renamed only when the copy is ready. A backup
+            # that already exists is not replaced.
+            backup="$dst$backup_suffix"
+            tmp="$dst.new.$$"
+            [ ! -e "$backup" ] && [ ! -L "$backup" ] && cp "$src" "$tmp" &&
+                mv "$dst" "$backup" && mv "$tmp" "$dst" ||
+                { rm -f "$tmp"; error "Cannot overwrite $shown"; exit 1; }
+            warn "Overwrote $shown with the template; your file is kept as $(basename "$dst")$backup_suffix"
+            n_overwritten=$((n_overwritten + 1))
         else
             warn "$shown already exists and differs from the template; it is not copied"
         fi
@@ -131,6 +171,9 @@ while IFS= read -r src; do
         info "Copied the template to $shown"
     fi
 done < <(find "$template_dir" -type f | sort)
+if [ "$n_overwritten" -ne 0 ]; then
+    hint "the new files have the values of the templates; write your values again in them"
+fi
 
 # _____________________________________________________________________________
 # Programs of CATCH
