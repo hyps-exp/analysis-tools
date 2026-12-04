@@ -87,7 +87,7 @@ static PeakFitResult AutoPeakGausFit(TH1* h, double nsigma = 2.5)
     res.ok = true; res.mean = mean1; res.sigma = sigma1;
 
     double lo2 = mean1 - nsigma * sigma1, hi2 = mean1 + nsigma * sigma1;
-    TFitResultPtr r2 = h->Fit("gaus", "R+S", "", lo2, hi2);
+    TFitResultPtr r2 = h->Fit("gaus", "R+SQ", "", lo2, hi2);
     if (r2.Get() && r2->Status() == 0) {
         res.mean = r2->Parameter(1); res.sigma = r2->Parameter(2);
         res.range_lo = lo2; res.range_hi = hi2;
@@ -276,7 +276,7 @@ int update_T0_param(
         // --- ADC pedestal: fit on the dedicated pedestal-run histogram ---
         if (hadc_ped[ud]) {
             hadc_ped[ud]->GetListOfFunctions()->Clear();
-            TFitResultPtr rp = hadc_ped[ud]->Fit("gaus", "R+S", "", adc_ped_lo[ud], adc_ped_hi[ud]);
+            TFitResultPtr rp = hadc_ped[ud]->Fit("gaus", "R+SQ", "", adc_ped_lo[ud], adc_ped_hi[ud]);
             if (rp.Get() && rp->Status() == 0) {
                 adc_ped_ok[ud] = true;
                 new_adc_p0[ud] = rp->Parameter(1);
@@ -286,7 +286,7 @@ int update_T0_param(
         // --- ADC MIP: fit on the physics-run histogram ---
         if (hadc[ud]) {
             hadc[ud]->GetListOfFunctions()->Clear();
-            TFitResultPtr rm = hadc[ud]->Fit("gaus", "R+S", "", adc_mip_lo[ud], adc_mip_hi[ud]);
+            TFitResultPtr rm = hadc[ud]->Fit("gaus", "R+SQ", "", adc_mip_lo[ud], adc_mip_hi[ud]);
             if (rm.Get() && rm->Status() == 0) {
                 adc_mip_ok[ud] = true;
                 new_adc_p1[ud] = rm->Parameter(1);

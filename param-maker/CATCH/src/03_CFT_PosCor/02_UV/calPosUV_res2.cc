@@ -230,7 +230,7 @@ int main(int argc, char **argv)
 
       c1->cd(num+1);
       h[i][j]->Draw();
-      h[i][j]->Fit("pol5", "", "", fit_range1, fit_range2);
+      h[i][j]->Fit("pol5", "Q", "", fit_range1, fit_range2);
       f3 = h[i][j]->GetFunction("pol5");
 
       if(num==15 || j==kNumOfSegCFT[uv]-1){

@@ -266,7 +266,7 @@ int main(int argc, char **argv)
 
 	if(sigma1>0){
 	  std::cout << "fit range : " << peak1-sigma1 << " - " <<  peak1+4*sigma1 << std::endl;
-	  h1[layer][seg]->Fit(hist, "", "", peak1-sigma1, peak1+4*sigma1);
+	  h1[layer][seg]->Fit(hist, "Q", "", peak1-sigma1, peak1+4*sigma1);
 	  if(h1[layer][seg]->GetFunction(hist)){
 	    mean = f1[layer][seg]->GetParameter(1);
 	    sig  = f1[layer][seg]->GetParameter(2);
@@ -279,7 +279,7 @@ int main(int argc, char **argv)
 	    mean = 0; sig = 0;
 	  }else{
 	    // Fit : 2nd time
-	    h1[layer][seg]->Fit(hist, "", "", mean-2*sig, mean+2*sig);
+	    h1[layer][seg]->Fit(hist, "Q", "", mean-2*sig, mean+2*sig);
 	    if(h1[layer][seg]->GetFunction(hist)){
 	      N    = f1[layer][seg]->GetParameter(0);
 	      mean = f1[layer][seg]->GetParameter(1);

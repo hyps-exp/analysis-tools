@@ -100,7 +100,7 @@ int main(int argc, char **argv)
 
     Int_t max_bin = h_cft[j]->GetMaximumBin();
     Double_t max  = h_cft[j]->GetBinCenter(max_bin);
-    h_cft[j]->Fit("gaus", "", "", max-10, max+10);
+    h_cft[j]->Fit("gaus", "Q", "", max-10, max+10);
 
     f[j] = h_cft[j]->GetFunction("gaus");
     if(!f[j])

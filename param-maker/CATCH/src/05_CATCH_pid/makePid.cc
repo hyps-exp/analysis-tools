@@ -92,7 +92,7 @@ int main(int argc, char **argv)
     chain->Project(hist, cond, cut);
     hh[i]->Draw();
 
-    hh[i]->Fit("gaus", "", "", fit_par_gaus[i][0], fit_par_gaus[i][1]);
+    hh[i]->Fit("gaus", "Q", "", fit_par_gaus[i][0], fit_par_gaus[i][1]);
 
     f[i] = hh[i]->GetFunction("gaus");
 
@@ -141,8 +141,8 @@ int main(int argc, char **argv)
   gr1->Draw("P");
   gr2->Draw("P");
 
-  gr1->Fit("f1", "", "", fit_par_exp[0][0], fit_par_exp[0][1]);
-  gr2->Fit("f2", "", "", fit_par_exp[1][0], fit_par_exp[1][1]);
+  gr1->Fit("f1", "Q", "", fit_par_exp[0][0], fit_par_exp[0][1]);
+  gr2->Fit("f2", "Q", "", fit_par_exp[1][0], fit_par_exp[1][1]);
 
   c2->Print(pdfname, "pdf");
 

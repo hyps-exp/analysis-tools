@@ -81,7 +81,7 @@ void initial_XT_SDCOut(TString FileName2 = {"07162_Out"} , int run=7162){
     f->SetParameter(4, -1.41421e-7);
     f->SetParameter(5, 4.25782e-10);
 
-    if(int(g->Fit(f, "", "same", Mindt[i]+5, Maxdt[i]-5))!=0) throw std::runtime_error("Initial XT fit failed");
+    if(int(g->Fit(f, "Q", "same", Mindt[i]+5, Maxdt[i]-5))!=0) throw std::runtime_error("Initial XT fit failed");
     f->SetRange(Mindt[i], Maxdt[i]);
     f->SetLineColor(kBlue);
     f->Draw("same");

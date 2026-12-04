@@ -53,7 +53,7 @@ void show_hist_hyps(TString FileName={"run03962_Hyps"}, int run=3962){
 	hist->Draw();
 	if(hnum==15 && Flag==1){
 	  double mean, sigma;
-	  hist->Fit("gaus", "","", -0.5, 0.5);
+	  hist->Fit("gaus", "Q","", -0.5, 0.5);
 	  if(!hist->GetFunction("gaus")) continue;
 	  mean = hist->GetFunction("gaus")->GetParameter(1);
 	  sigma = hist->GetFunction("gaus")->GetParameter(2);

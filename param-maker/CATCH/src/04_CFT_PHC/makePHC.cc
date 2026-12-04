@@ -98,7 +98,7 @@ int main(int argc, char **argv)
 	double max_bin = h1->GetMaximumBin();
 	double max = h1->GetBinCenter(max_bin);
 
-	h1->Fit("gaus", "", "", max-5, max+5);
+	h1->Fit("gaus", "Q", "", max-5, max+5);
 
 	if(!h1->GetFunction("gaus"))
 	   continue;
@@ -142,7 +142,7 @@ int main(int argc, char **argv)
 
       hist = Form("h%d", ((layer+1)*1000+seg)*10+1);
       func1[layer][seg] = new TF1(hist, "pol1");
-      gr[num]->Fit(hist);
+      gr[num]->Fit(hist, "Q");
 
       double p0 = func1[layer][seg]->GetParameter(0);
       double p1 = func1[layer][seg]->GetParameter(1);

@@ -75,7 +75,7 @@ int check_tag_sf(Int_t runnumber)
 
     // Fit
     h1[i]->Draw();
-    h1[i]->Fit("gaus", "", "", max-10, max+10);
+    h1[i]->Fit("gaus", "Q", "", max-10, max+10);
     f1[i]    = h1[i]->GetFunction("gaus");
     if (!f1[i]) {
       std::cerr << "#E Fit failed for " << hist << std::endl;
@@ -114,7 +114,7 @@ int check_tag_sf(Int_t runnumber)
 
     // Fit
     h2[i]->Draw();
-    h2[i]->Fit("gaus", "", "", max-20, max+20);
+    h2[i]->Fit("gaus", "Q", "", max-20, max+20);
     f2[i]    = h2[i]->GetFunction("gaus");
     if (!f2[i]) {
       std::cerr << "#E Fit failed for " << hist << std::endl;

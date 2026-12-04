@@ -76,7 +76,7 @@ int check_tag_pl(Int_t runnumber)
 
     // Fit
     h1[i]->Draw();
-    h1[i]->Fit("gaus", "", "", max-10, max+10);
+    h1[i]->Fit("gaus", "Q", "", max-10, max+10);
     f1[i]    = h1[i]->GetFunction("gaus");
     if (!f1[i]) {
       std::cerr << "#E Fit failed for " << hist << std::endl;

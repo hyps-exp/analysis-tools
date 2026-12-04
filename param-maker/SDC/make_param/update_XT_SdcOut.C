@@ -107,7 +107,7 @@ void update_XT_SdcOut(TString FileName = {"07162_Out"}, int run=7162){
     fn->SetParameter(5, 1.55782e-9);
 
     if(g->GetN()<5) throw std::runtime_error("Too few valid XT points");
-    if(int(g->Fit(fn, "R"))!=0) throw std::runtime_error("XT fit failed");
+    if(int(g->Fit(fn, "RQ"))!=0) throw std::runtime_error("XT fit failed");
     fn->Draw("same");
     c3[i]->Update();
 

@@ -101,7 +101,7 @@ int main(int argc, char **argv)
       chain->Project(buf1, buf2, buf_cut);
 
       h[j][i]->Draw();
-      h[j][i]->Fit("pol5");
+      h[j][i]->Fit("pol5", "Q");
 
       TF1 *func = h[j][i]->GetFunction("pol5");
       for (int k=0; k<6; k++) {
@@ -169,7 +169,7 @@ int main(int argc, char **argv)
     for (int j=0; j<4; j++) {
       c1->cd(j+1);
       h2[j][i]->Draw();
-      h2[j][i]->Fit("pol5");
+      h2[j][i]->Fit("pol5", "Q");
 
       TF1 *func = h2[j][i]->GetFunction("pol5");
       for (int k=0; k<6; k++){

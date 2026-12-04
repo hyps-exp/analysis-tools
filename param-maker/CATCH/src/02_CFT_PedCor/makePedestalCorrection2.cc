@@ -63,7 +63,7 @@ int main(int argc, char **argv)
       hproj->Draw();
       double mean = hproj->GetMean();
       double rms = hproj->GetRMS();
-      hproj->Fit("gaus","","", mean-3*rms, mean+3*rms);
+      hproj->Fit("gaus","Q","", mean-3*rms, mean+3*rms);
 
       double sigma = hproj->GetFunction("gaus")->GetParameter(2);
       mean = hproj->GetFunction("gaus")->GetParameter(1);

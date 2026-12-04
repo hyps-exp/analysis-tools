@@ -150,7 +150,7 @@ int main(int argc, char **argv)
       hist.Form("f%d%03d", layer+1, seg);
       f1[layer][seg] = new TF1(hist, "gaus");
 
-      h1[layer][seg]->Fit(hist, "", "", hdprm_cft[layer][seg]-60, hdprm_cft[layer][seg]+60);
+      h1[layer][seg]->Fit(hist, "Q", "", hdprm_cft[layer][seg]-60, hdprm_cft[layer][seg]+60);
 
       Double_t N = 0;
       Double_t mean = 0;
@@ -161,7 +161,7 @@ int main(int argc, char **argv)
 	sig  = f1[layer][seg]->GetParameter(2);
       }
 
-      h1[layer][seg]->Fit(hist, "", "", mean-2*sig, mean+2*sig);
+      h1[layer][seg]->Fit(hist, "Q", "", mean-2*sig, mean+2*sig);
       if(h1[layer][seg]->GetFunction(hist)){
 	N    = f1[layer][seg]->GetParameter(0);
 	mean = f1[layer][seg]->GetParameter(1);

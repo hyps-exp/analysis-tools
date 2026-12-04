@@ -205,7 +205,7 @@ int main(int argc, char **argv)
       Double_t gmean = h2[i][j]->GetBinCenter(bin);
       Double_t grms = h2[i][j]->GetRMS();
 
-      h2[i][j]->Fit("gaus", "", "", gmean-grms, gmean+grms);
+      h2[i][j]->Fit("gaus", "Q", "", gmean-grms, gmean+grms);
       f3 = h2[i][j]->GetFunction("gaus");
       if(f3){
 	Double_t error = f3->GetParameter(2);
@@ -244,7 +244,7 @@ int main(int argc, char **argv)
     func.Form("[0]*(x - [1]*TMath::Log((x + [1])/[1]))");
     f1 = new TF1("f1", func);
     f1->SetParameters(100, 1);
-    gr1[i]->Fit("f1", "", "", x_graph[i][0], x_graph[i][count-1]);
+    gr1[i]->Fit("f1", "Q", "", x_graph[i][0], x_graph[i][count-1]);
     f2[i] = gr1[i]->GetFunction("f1");
     for(Int_t j=0; j<Num; j++){
       adc = f2[i]->Eval(x_func[j]);

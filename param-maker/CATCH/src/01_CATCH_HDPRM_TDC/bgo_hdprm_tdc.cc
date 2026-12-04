@@ -95,7 +95,7 @@ int main(int argc, char **argv)
 
     Int_t max_bin = h_bgo[j]->GetMaximumBin();
     Double_t max  = h_bgo[j]->GetBinCenter(max_bin);
-    h_bgo[j]->Fit("gaus", "", "", max-10, max+10);
+    h_bgo[j]->Fit("gaus", "Q", "", max-10, max+10);
 
     f[j] = h_bgo[j]->GetFunction("gaus");
     if(!f[j])

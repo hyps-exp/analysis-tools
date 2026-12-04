@@ -168,7 +168,7 @@ int main(int argc, char **argv)
       TF1 *func;
       c1->cd(num+1);
       h[i][j]->Draw();
-      h[i][j]->Fit("pol1", "", "", fit_range1, fit_range2);
+      h[i][j]->Fit("pol1", "Q", "", fit_range1, fit_range2);
       func = h[i][j]->GetFunction("pol1");
       if(num==15 || j==kNumOfSegCFT[uv]-1){
 	c1->Print(pdfname, "pdf");

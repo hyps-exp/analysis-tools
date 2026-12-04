@@ -105,7 +105,7 @@ int main(int argc, char **argv)
     h_piid[j]->Draw();
     Int_t max_bin = h_piid[j]->GetMaximumBin();
     Double_t max  = h_piid[j]->GetBinCenter(max_bin);
-    h_piid[j]->Fit("gaus", "", "", max-10, max+10);
+    h_piid[j]->Fit("gaus", "Q", "", max-10, max+10);
 
     f[j] = h_piid[j]->GetFunction("gaus");
     if(!f[j])

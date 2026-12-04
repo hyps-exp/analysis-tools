@@ -129,7 +129,7 @@ int main(int argc, char **argv)
       Int_t lastBin  = h1[i]->GetXaxis()->FindBin(first_x+unit*(j+1));
       h1[i]->ProjectionY(hist, firstBin, lastBin);
 
-      f->Fit("gaus");
+      f->Fit("gaus", "Q");
       ff = f->GetFunction("gaus");
       ene_x[0][j]   = first_x+unit*(j+first_x);
       error_x[0][j] = unit/2;
@@ -141,7 +141,7 @@ int main(int argc, char **argv)
       lastBin  = h1[i]->GetYaxis()->FindBin(first_y+unit*(j+1));
       h1[i]->ProjectionX(hist, firstBin, lastBin);
 
-      f->Fit("gaus");
+      f->Fit("gaus", "Q");
       ff = f->GetFunction("gaus");
       ene_x[1][j]   = ff->GetParameter(1);
       error_x[1][j] = ff->GetParError(1);
@@ -210,7 +210,7 @@ int main(int argc, char **argv)
     gr1[0][i]->Draw("AP");
     gr1[1][i]->Draw("P");
     gr1[2][i]->Draw("P");
-    gr1[2][i]->Fit(hist);
+    gr1[2][i]->Fit(hist, "Q");
     Double_t par0 = f1[i]->GetParameter(0);
     Double_t par1 = f1[i]->GetParameter(1);
 
