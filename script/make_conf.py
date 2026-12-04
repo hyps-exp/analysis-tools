@@ -160,6 +160,10 @@ def main(argv=None):
             print(f'warning: no conf for runs {first}-{-1 if last is None else last}; missing {", ".join(missing)}', file=sys.stderr)
         if args.dry_run:
             write_conf_list(sys.stdout, conf_list)
+            subprocess.run([sys.executable, str(script_dir / 'gitpush.py'),
+                            str(conf_dir.resolve()),
+                            'Make new conf file']
+                            cwd=script_dir, check=True)            
         else:
             count = write_outputs(conf_list, args.output_dir)
             print(f'[OK] regenerated {count} confs and conf.txt ({len(conf_list)} intervals)')
