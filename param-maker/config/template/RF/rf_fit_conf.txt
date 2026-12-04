@@ -4,10 +4,16 @@
 # @author  Akao Ryogo
 # @date    2026-10-30
 ##------------------------------------------------------------------
-# select bunch mode
-bunch_interval      1.966              #  B-mode F-mode C-mode D-mode E-mode 
-# bunch_interval    23.6               #  A-mode
-# bunch_interval    11.8               #  H-mode
+# bunch_interval [ns] 
+##------------------------------------------------------------------
+mode  bunch_interval
+A     23.6
+B     1.966
+C     1.966
+D     1.966
+E     1.966
+F     1.966
+H     11.8
 
 
 ##-------------------------------------------------------------------

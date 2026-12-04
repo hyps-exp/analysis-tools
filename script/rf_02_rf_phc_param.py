@@ -27,6 +27,13 @@ from typing import Optional
 import subprocess
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from module.calib_run_map import find_entry, CalibRunMapError
+from module.rf_mode_config import resolve
+
+PHC_MODE_KEYS = ['bunch_interval', 'de_lo', 'de_hi', 'nslice', 'de_hist_max',
+                 'rf_ny', 'rf_period', 'rf_ylo', 'rf_yhi']
+
 # _____________________________________________________________________________
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
@@ -43,13 +50,32 @@ def make_rf_phc_param(run_number: int) -> None:
     base_dir = script_dir.parent
     macro = base_dir / 'param-maker' / 'RF' / 'make_rf_phc_param.C'
     run_dir = base_dir / 'rootfile' / f'run{run_number:05d}'
-    # Pass an absolute path so the macro uses it as-is instead of
-    # resolving it against its own hardcoded default run directory.
     root_file = run_dir / f'run{run_number:05d}_Hodoscope.root'
+
+    try:
+        mode = find_entry('RF', 'FILLING', run_number).pattern
+    except CalibRunMapError as e:
+        sys.exit(f'error: {e}')
+    conf_path = (base_dir / 'param-maker' / 'config' / 'RF'
+                / 'RF_PHC_param.txt')
+    try:
+        values = resolve(conf_path, mode, PHC_MODE_KEYS)
+    except FileNotFoundError:
+        sys.exit(f'error: {conf_path} does not exist; run ./install.sh '
+                 'first to copy the config templates')
+    except ValueError as e:
+        sys.exit(f'error: {e}')
+    print(f'[INFO] filling pattern {mode}-mode; using {conf_path} '
+          f'values: {values}')
 
     subprocess.run(
         ['root', '-l', '-b', '-q',
-         f'{macro}("{root_file}")'],
+         f'{macro}("{root_file}", nullptr, '
+         f'{values["bunch_interval"]}, {values["de_lo"]}, '
+         f'{values["de_hi"]}, {int(values["nslice"])}, '
+         f'{values["de_hist_max"]}, {int(values["rf_ny"])}, '
+         f'{values["rf_period"]}, {values["rf_ylo"]}, '
+         f'{values["rf_yhi"]})'],
          cwd=base_dir,
          check=True
     )

@@ -27,6 +27,10 @@ from typing import Optional
 import subprocess
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from module.calib_run_map import find_entry, CalibRunMapError
+from module.rf_mode_config import resolve
+
 # _____________________________________________________________________________
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
@@ -45,9 +49,26 @@ def make_rf_param(run_number: int) -> None:
     run_dir = base_dir / 'rootfile' / f'run{run_number:05d}'
     root_file = run_dir / f'run{run_number:05d}_Hodoscope.root'
 
+    try:
+        mode = find_entry('RF', 'FILLING', run_number).pattern
+    except CalibRunMapError as e:
+        sys.exit(f'error: {e}')
+    conf_path = (base_dir / 'param-maker' / 'config' / 'RF'
+                / 'rf_fit_conf.txt')
+    try:
+        values = resolve(conf_path, mode, ['bunch_interval'])
+    except FileNotFoundError:
+        sys.exit(f'error: {conf_path} does not exist; run ./install.sh '
+                 'first to copy the config templates')
+    except ValueError as e:
+        sys.exit(f'error: {e}')
+    bunch_interval = values['bunch_interval']
+    print(f'[INFO] filling pattern {mode}-mode; '
+          f'bunch_interval {bunch_interval} ns ({conf_path})')
+
     subprocess.run(
         ['root', '-l', '-b', '-q',
-         f'{macro}("{root_file}")'],
+         f'{macro}("{root_file}", nullptr, nullptr, {bunch_interval})'],
          cwd=base_dir,
          check=True
     )
