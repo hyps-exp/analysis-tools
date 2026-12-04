@@ -17,7 +17,6 @@ from module.calib_run_map import find_entry, CalibRunMapError, param_filename
 # Default source directory
 DEFAULT_DIR = 'output/txt/run{run:05d}'
 
-CATCH_DIR = 'output/analysis-tools_output'
 
 SOURCES = {
     'HDPRM': {
@@ -41,7 +40,6 @@ SOURCES = {
 
         'CATCH_TDC': {
             'toml': 'CATCH',
-            'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPRM_TDC.txt',
                       'run{run:05d}_BGO_HDPRM_TDC.txt',
                       'run{run:05d}_PiID_HDPRM_TDC.txt'],
@@ -49,13 +47,11 @@ SOURCES = {
 
         'CFT_LG': {
             'toml': 'CATCH',
-            'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPRM_ADC.txt'],
         },
 
         'CFT_Calib': {
             'toml': 'CATCH',
-            'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPRM_CALIB.txt'],
         },
 
@@ -97,7 +93,6 @@ SOURCES = {
 
         'CFT_PHC': {
             'toml': 'CATCH',
-            'dir': CATCH_DIR,
             'files': ['run{run:05d}_CFT_HDPHC.txt'],
         },
 
