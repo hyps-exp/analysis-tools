@@ -23,7 +23,7 @@
 const Int_t MaxHits  = 50;
 const Int_t MaxDepth = 16;
 
-void GetTree(TChain *chain, int runnumber, int run_start, int run_end);
+int GetTree(TChain *chain, int runnumber, int run_start, int run_end);
 void SetBranchAddress(TChain *chain);
 
 struct Event{
@@ -55,9 +55,9 @@ void Clear();
 int main(int argc, char **argv)
 {
   if (argc != 5) {
-    std::cout << "Usage : " << argv[0] << " <runnumber> <run_start> <run_end> <count>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <run_start> <run_end> <count>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
@@ -67,18 +67,29 @@ int main(int argc, char **argv)
 
   std::cout << "#D To make txt file" << std::endl;
   TChain *chain = new TChain("tree");
-  if(count == 0)
-    GetTree(chain, runnumber, run_start, run_end);
-  else if(count == 1)
-    chain->Add(Form("%s/run%05d/GammaCATCHHypsTracking_%05d_%05d.root", path_util::rootfile_dir().c_str(), runnumber, run_start, run_end));
-  else
-    return -1;
+  if(count == 0){
+    if(GetTree(chain, runnumber, run_start, run_end) == 0){
+      std::cerr << "#E no ROOT file for run " << run_start << " - " << run_end << std::endl;
+      return 1;
+    }
+  }else if(count == 1){
+    TString rootfile = Form("%s/run%05d/GammaCATCHHypsTracking_%05d_%05d.root", path_util::rootfile_dir().c_str(), runnumber, run_start, run_end);
+    if(chain->Add(rootfile, 0) == 0){
+      std::cerr << "#E cannot read tree from : " << rootfile << std::endl;
+      return 1;
+    }
+  }else
+    return 1;
   Clear();
   SetBranchAddress(chain);
 
   TString filename;
   filename.Form("%s/run%05d/catch_makeCalibtxt.txt.%05d.%d", path_util::txt_dir().c_str(), runnumber, runnumber, count);
   std::ofstream ofs(filename);
+  if(!ofs){
+    std::cerr << "#E cannot open output file : " << filename << std::endl;
+    return 1;
+  }
   std::cout << "   txt file : " << filename << std::endl;
 
   std::cout << "#D Analysis" << std::endl;
@@ -133,7 +144,7 @@ int main(int argc, char **argv)
 }
 
 //---------------------------------------------------------------
-void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
+int GetTree(TChain *chain, int runnumber, int run_start, int run_end){
 
   TString dirname = Form("%s/run%05d/", path_util::rootfile_dir().c_str(), runnumber);
 
@@ -144,7 +155,8 @@ void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
     std::filesystem::path filepath = filename.Data();
 
     if(std::filesystem::exists(filepath)){
-      chain->Add(filename);
+      if(chain->Add(filename, 0) == 0)
+	continue;
 
       if(count%100 == 0)
 	std::cout << "#D the number of files : " << count << std::endl;
@@ -153,6 +165,7 @@ void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
     }
   }
   std::cout << "#D the total number of files : " << count << std::endl;
+  return count;
 }
 
 //---------------------------------------------------------------

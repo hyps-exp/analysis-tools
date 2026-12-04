@@ -153,9 +153,9 @@ static Event event;
 int main(int argc, char **argv)
 {
   if (argc != 2) {
-    std::cout << "Usage : " << argv[0] << " <runnumber>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   std::cout << " " << std::endl;
@@ -182,10 +182,18 @@ int main(int argc, char **argv)
 
   filename.Form("%s/run%05d/catch_cft_lowmip_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(filename);
+  if(!ofs){
+    std::cerr << "#E cannot open output file : " << filename << std::endl;
+    return 1;
+  }
   ofs << "### CFT LowGain MIP" << std::endl;
 
   filename.Form("%s/run%05d/catch_error_cft_lowmip_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream output(filename);
+  if(!output){
+    std::cerr << "#E cannot open output file : " << filename << std::endl;
+    return 1;
+  }
   output << "### CFT LowGain MIP" << std::endl;
 
   // analysis (search MIP)

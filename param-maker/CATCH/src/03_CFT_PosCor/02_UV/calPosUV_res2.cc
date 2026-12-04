@@ -46,9 +46,9 @@ void SetBranchAddress(TChain *chain);
 int main(int argc, char **argv)
 {
   if (argc != 3) {
-    std::cout << "Usage : " << argv[0] << " <runnumber> <again>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <again>"
 	      << std::endl;
-    return -1;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
@@ -56,13 +56,20 @@ int main(int argc, char **argv)
 
   TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TChain *chain = new TChain("tree");
-  chain->Add(filename);
+  if (chain->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
 
   SetBranchAddress(chain);
   Int_t n_entries = chain->GetEntries();
 
   filename.Form("%s/run%05d/run%05d_fiberpol5_%d.root", path_util::rootfile_dir().c_str(), runnumber, runnumber, again+1);
-  TFile *fout = new TFile(filename, "recreate");
+  TFile *fout = TFile::Open(filename, "recreate");
+  if (!fout || fout->IsZombie()) {
+    std::cerr << "#E cannot create ROOT file : " << filename << std::endl;
+    return 1;
+  }
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1000);
   c1->Divide(2, 8);
@@ -84,7 +91,7 @@ int main(int argc, char **argv)
   std::ifstream filename2(filename);
   if(!filename2.is_open()){
     std::cerr << "#E " << "file open fail : " << filename << std::endl;
-    return -1;
+    return 1;
   }
 
   std::string line;
@@ -174,7 +181,7 @@ int main(int argc, char **argv)
 	    h[j][seg_n]->Fill(phi2, res_calz3);
 	    h[j][seg_n]->Fill(phi3, res_calz3);
 	  }else{
-	    std::cout << "#E cannot fill event : layer = " << j << ", seg = " << seg_n << std::endl;
+	    std::cerr << "#E cannot fill event : layer = " << j << ", seg = " << seg_n << std::endl;
 	  }
 	}
       }
@@ -186,6 +193,10 @@ int main(int argc, char **argv)
   //fit, write text, and save pdf
 
   std::ofstream ofs(txtname);
+  if(!ofs){
+    std::cerr << "#E cannot open output file : " << txtname << std::endl;
+    return 1;
+  }
   ofs << "### CFT UV phi-z pol5 par vol." << again+1 <<std::endl;
 
   for(Int_t i=0; i<4; i++){

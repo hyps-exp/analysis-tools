@@ -53,9 +53,9 @@ void SetBranchAddress(TChain *chain);
 int main(int argc, char **argv)
 {
   if (argc != 3) {
-    std::cout << "Usage : " << argv[0] << " <runnumber> <count>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <count>"
 	      << std::endl;
-    return -1;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
@@ -64,7 +64,10 @@ int main(int argc, char **argv)
   TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
 
   TChain *chain = new TChain("tree");
-  chain->Add(filename);
+  if (chain->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
 
   TCanvas *c1 = new TCanvas("c1","c1");
   c1->Divide(2,2);
@@ -103,7 +106,7 @@ int main(int argc, char **argv)
       TF1 *func = h[j][i]->GetFunction("pol5");
       for (int k=0; k<6; k++) {
 	if(!func){
-	  std::cout << "#E cannot GetFunction : " << i << " : " << j << std::endl;
+	  std::cerr << "#E cannot GetFunction : " << i << " : " << j << std::endl;
 	  par[j][k] = 0;
 	  continue;
 	}
@@ -171,7 +174,7 @@ int main(int argc, char **argv)
       TF1 *func = h2[j][i]->GetFunction("pol5");
       for (int k=0; k<6; k++){
 	if(!func){
-	  std::cout << "#E cannot GetFunction : " << i << " : " << j << std::endl;
+	  std::cerr << "#E cannot GetFunction : " << i << " : " << j << std::endl;
 	  par_pol5[j][i][k] = 0;
 	  continue;
 	}
@@ -191,7 +194,7 @@ int main(int argc, char **argv)
   FILE *fp = fopen(name,"w");
   if (!fp) {
     fprintf(stderr, "cannnot open output file\n");
-    return 0;
+    return 1;
   }
   fprintf(fp, "## phi layer\n");
   fprintf(fp, "# PHIorU layer angle par0 ....\n");

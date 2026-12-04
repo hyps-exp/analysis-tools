@@ -31,7 +31,7 @@ const Double_t Bin2 = 20;
 const Int_t Num = 200000;
 const auto qnan = TMath::QuietNaN();
 
-void GetTree(TChain *chain, int runnumber, int run_start, int run_end);
+int GetTree(TChain *chain, int runnumber, int run_start, int run_end);
 void SetBranchAddress(TChain *chain_raw, TChain *chain_sim);
 void Clear();
 
@@ -65,9 +65,9 @@ static Event_sim event_sim;
 int main(int argc, char **argv)
 {
   if (argc != 5) {
-    std::cout << "Usage : " << argv[0] << " <runnumber> <run_sim> <run_start> <run_end>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <run_sim> <run_start> <run_end>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
@@ -80,10 +80,16 @@ int main(int argc, char **argv)
 
   //chain
   TChain *chain_raw = new TChain("tree");
-  GetTree(chain_raw, runnumber, run_start, run_end);
+  if(GetTree(chain_raw, runnumber, run_start, run_end) == 0){
+    std::cerr << "#E no ROOT file for run " << run_start << " - " << run_end << std::endl;
+    return 1;
+  }
 
   TChain *chain_sim = new TChain("tree");
-  chain_sim->Add(file);
+  if(chain_sim->Add(file, 0) == 0){
+    std::cerr << "#E cannot read tree from : " << file << std::endl;
+    return 1;
+  }
 
   SetBranchAddress(chain_raw, chain_sim);
 
@@ -91,6 +97,10 @@ int main(int argc, char **argv)
   // change tag
   txtfile.Form("%s/run%05d/BGOEnergyCalib_hyps_common_run%05d", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(txtfile);
+  if(!ofs){
+    std::cerr << "#E cannot open output file : " << txtfile << std::endl;
+    return 1;
+  }
 
   TCanvas *c1 = new TCanvas("c1", "c1");
   c1->Divide(3, 5);
@@ -278,7 +288,7 @@ void Clear()
 }
 
 //---------------------------------------------------------------
-void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
+int GetTree(TChain *chain, int runnumber, int run_start, int run_end){
 
   TString dirname = Form("%s/run%05d/", path_util::rootfile_dir().c_str(), runnumber);
 
@@ -289,7 +299,8 @@ void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
     std::filesystem::path filepath = filename.Data();
 
     if(std::filesystem::exists(filepath)){
-      chain->Add(filename);
+      if(chain->Add(filename, 0) == 0)
+	continue;
 
       if(count%100 == 0)
 	std::cout << "#D the number of files : " << count << std::endl;
@@ -298,6 +309,7 @@ void GetTree(TChain *chain, int runnumber, int run_start, int run_end){
     }
   }
   std::cout << "#D the total number of files : " << count << std::endl;
+  return count;
 }
 
 //-------------------------------------------------------------------

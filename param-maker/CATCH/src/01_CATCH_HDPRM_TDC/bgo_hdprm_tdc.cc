@@ -40,9 +40,9 @@ const Double_t p1 = -module_lsb::kHulLrTdc;
 int main(int argc, char **argv)
 {
   if (argc != 2) {
-    std::cout << "Usage : " << argv[0] << "  <runnumber>"
+    std::cerr << "Usage : " << argv[0] << "  <runnumber>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   Int_t runnumber;
@@ -63,9 +63,17 @@ int main(int argc, char **argv)
   rootfile.Form("%s/run%05d/run%05d_BGO.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   txtfile.Form("%s/run%05d/run%05d_CATCH_BGO_HDPRM_TDC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   pdffile.Form("%s/run%05d/run%05d_CATCH_BGO_HDPRM_TDC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
-  TFile *file = new TFile(rootfile);
+  TFile *file = TFile::Open(rootfile);
+  if (!file || file->IsZombie()) {
+    std::cerr << "#E cannot open ROOT file : " << rootfile << std::endl;
+    return 1;
+  }
 
   std::ofstream outputfile(txtfile);
+  if (!outputfile) {
+    std::cerr << "#E cannot open output file : " << txtfile << std::endl;
+    return 1;
+  }
   outputfile << "####################################################" << std::endl;
   outputfile << "# BGO HDPRM TDC" << std::endl;
   outputfile << "####################################################" << std::endl;

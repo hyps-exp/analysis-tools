@@ -36,8 +36,8 @@
 int main(int argc, char **argv)
 {
   if (argc != 3) {
-    std::cout << "Usge : " << argv[0] << " <runnumber> <layer(0-7)>" << std::endl;
-    return 0;
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <layer(0-7)>" << std::endl;
+    return 1;
   }
 
   int runnumber = atoi(argv[1]);
@@ -45,19 +45,26 @@ int main(int argc, char **argv)
 
   TString filename = Form("%s/run%05d/run%05d_CFT.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TChain *chain = new TChain("tree");
-  chain->Add(filename);
+  if (chain->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
 
   filename.Form("%s/param-maker/CATCH/src/02_CFT_PedCor/pedestal_channel.txt", path_util::top_dir().c_str());
   std::ifstream ifs(filename);
 
   if (!ifs.is_open()) {
     std::cerr << "#E " << " file open fail : " << filename << std::endl;
-    return 0;
+    return 1;
 
   }
 
   filename = Form("%s/run%05d/run%05d_CATCH_CFT_makePedestalCorrection_%05d_%d.txt", path_util::txt_dir().c_str(), runnumber, runnumber, runnumber, LayerId);
   std::ofstream outputfile(filename);
+  if (!outputfile) {
+    std::cerr << "#E cannot open output file : " << filename << std::endl;
+    return 1;
+  }
 
   std::vector <std::pair<int, int>> pairCont;
 

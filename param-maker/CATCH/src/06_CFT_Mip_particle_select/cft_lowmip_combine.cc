@@ -23,9 +23,9 @@ const Double_t p1 = -1;
 int main(int argc, char **argv)
 {
   if (argc != 2) {
-    std::cout << "Usage : " << argv[0] << " <runnumber>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
   int runnumber = std::atoi(argv[1]);
 
@@ -49,6 +49,7 @@ int main(int argc, char **argv)
   std::string line;
   if(!cftfile.is_open()){
     std::cerr << "#E file open fail : " << txtfile << std::endl;
+    return 1;
   }else{
     while(cftfile.good() && std::getline(cftfile, line)){
       if(line[0] != '#'){
@@ -68,11 +69,16 @@ int main(int argc, char **argv)
   // prepare write a file
   txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_ADC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream writefile(txtfile);
+  if(!writefile){
+    std::cerr << "#E cannot open output file : " << txtfile << std::endl;
+    return 1;
+  }
 
   txtfile.Form("%s/run%05d/catch_cft_lowmip_load_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ifstream readfile(txtfile);
   if(!readfile.is_open()){
     std::cerr << "#E file open fail : " << txtfile << std::endl;
+    return 1;
   }
 
   writefile << "####################################################################################" << std::endl;

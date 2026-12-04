@@ -101,9 +101,9 @@ static Src src;
 int main(int argc, char **argv)
 {
   if (argc != 5) {
-    std::cout << "Usage : " << argv[0] << " <runnumber> <run_sim> <run_start> <run_end>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <run_sim> <run_start> <run_end>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
@@ -120,16 +120,26 @@ int main(int argc, char **argv)
   Clear_event();
 
   TChain *chain1 = new TChain("tree");
-  chain1->Add(filename);
+  if (chain1->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
   SetBranchAddress_raw(chain1);
 
   filename.Form("%s/run%05d/run%d_ana.root", path_util::rootfile_dir().c_str(), runnumber, run_sim); // pion and proton
   TChain *chain2 = new TChain("tree");
-  chain2->Add(filename);
+  if (chain2->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
   SetBranchAddress_sim(chain2);
 
   filename.Form("%s/run%05d/cft_ana_geant4_%05d_%05d_%d.root", path_util::rootfile_dir().c_str(), runnumber, run_start, run_end, run_sim);
-  TFile *fout = new TFile(filename, "recreate");
+  TFile *fout = TFile::Open(filename, "recreate");
+  if (!fout || fout->IsZombie()) {
+    std::cerr << "#E cannot create ROOT file : " << filename << std::endl;
+    return 1;
+  }
   TTree *tree = new TTree("tree", "tree");
   MakeTree(tree);
 

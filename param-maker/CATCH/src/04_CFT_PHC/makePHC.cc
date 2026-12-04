@@ -32,9 +32,9 @@
 int main(int argc, char **argv)
 {
   if (argc != 2) {
-    std::cout << "Usage : " << argv[0] << " <runnumber>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber>"
 	      << std::endl;
-    return -1;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
@@ -42,13 +42,25 @@ int main(int argc, char **argv)
   TString filename = Form("%s/run%05d/run%05d_CFTTracking.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
 
   TChain *chain = new TChain("tree");
-  chain->Add(filename);
+  if (chain->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
 
 
-  TFile *fin = new TFile(filename);
+  TFile *fin = TFile::Open(filename);
+  if (!fin || fin->IsZombie()) {
+    std::cerr << "#E cannot open ROOT file : " << filename << std::endl;
+    return 1;
+  }
   fin->cd();
 
-  std::ofstream outputfile(Form("%s/run%05d/run%05d_CATCH_CFT_HDPHC.txt", path_util::txt_dir().c_str(), runnumber, runnumber));
+  TString txtfile = Form("%s/run%05d/run%05d_CATCH_CFT_HDPHC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
+  std::ofstream outputfile(txtfile);
+  if (!outputfile) {
+    std::cerr << "#E cannot open output file : " << txtfile << std::endl;
+    return 1;
+  }
   TString pdfname;
   pdfname.Form("%s/run%05d/run%05d_CATCH_HDPHC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
 

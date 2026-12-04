@@ -45,9 +45,9 @@ static Event event;
 int main(int argc, char **argv)
 {
   if (argc != 2) {
-    std::cout << "Usage : " << argv[0] << " <runnumber>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   std::cout << " " << std::endl;
@@ -70,7 +70,7 @@ int main(int argc, char **argv)
   TFile *fin = TFile::Open(filename, "READ");
   if( !fin || fin->IsZombie() ){
     std::cerr << "#E : Cannot open " << filename << std::endl;
-    return -1;
+    return 1;
   }
   fin->cd();
 
@@ -79,11 +79,15 @@ int main(int argc, char **argv)
   std::ifstream ifs(filename);
   if(!ifs.is_open()){
     std::cerr << "#E cannot open file : " << filename << std::endl;
-    return -1;
+    return 1;
   }
 
   filename.Form("%s/run%05d/catch_cft_lowmip_hand_%05d.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(filename);
+  if(!ofs){
+    std::cerr << "#E cannot open output file : " << filename << std::endl;
+    return 1;
+  }
   ofs << "### CFT LowGain MIP" << std::endl;
 
   // analysis (search MIP)

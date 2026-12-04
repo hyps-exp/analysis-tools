@@ -35,16 +35,20 @@ int SetFitParam(double fit_par_gaus[bin][2], double limit_sigma[2], double fit_p
 int main(int argc, char **argv)
 {
   if (argc != 3) {
-    std::cout << "Usage : " << argv[0] << " <runnumber> <count>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <count>"
 	      << std::endl;
-    return -1;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
   int count     = std::atoi(argv[2]);
 
+  TString filename = Form("%s/run%05d/run%05d_CATCH.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TChain *chain = new TChain("tree");
-  chain->Add(Form("%s/run%05d/run%05d_CATCH.root", path_util::rootfile_dir().c_str(), runnumber, runnumber));
+  if (chain->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1200);
   c1->Divide(2, 4);
@@ -64,7 +68,7 @@ int main(int argc, char **argv)
   int flag = SetFitParam(fit_par_gaus, limit_sigma, fit_par_exp);
   if(flag != 0){
     std::cerr << "#E parameter get fail" << std::endl;
-    return -1;
+    return 1;
   }
 
   TString hist, title, cond, cut, pdfname, txtfile;
@@ -154,6 +158,10 @@ int main(int argc, char **argv)
   std::cout << par1[0] << "\t" << par1[1] << "\t" << par1[2] << "\t" << par1[3] << std::endl;
 
   std::ofstream output(txtfile);
+  if(!output){
+    std::cerr << "#E cannot open output file : " << txtfile << std::endl;
+    return 1;
+  }
   output << "# Low line" << std::endl;
   output << 0 << "\t" << par2[0] << "\t" << par2[1] << "\t" << par2[2] << "\t" << par2[3] << std::endl;
 
@@ -182,7 +190,7 @@ int SetFitParam(double fit_par_gaus[bin][2], double limit_sigma[2], double fit_p
 
   if(!ifs.is_open()){
     std::cerr << "#E file open fail : " << filename << std::endl;
-    return -1;
+    return 1;
   }
 
   std::string line;

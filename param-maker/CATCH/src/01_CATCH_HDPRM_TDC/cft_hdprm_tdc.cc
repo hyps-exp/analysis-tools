@@ -32,9 +32,9 @@ const Double_t p1 = -module_lsb::kVeasirocTdc;
 int main(int argc, char **argv)
 {
   if (argc != 3) {
-    std::cout << "Usage : " << argv[0] << "  <runnumber> <layer>"
+    std::cerr << "Usage : " << argv[0] << "  <runnumber> <layer>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   Int_t runnumber, layer;
@@ -63,6 +63,10 @@ int main(int argc, char **argv)
   }
 
   std::ofstream outputfile(txtfile);
+  if (!outputfile) {
+    std::cerr << "#E cannot open output file : " << txtfile << std::endl;
+    return 1;
+  }
   outputfile << "####################################################" << std::endl;
   outputfile << "# CFT HDPRM TDC" << std::endl;
   outputfile << "####################################################" << std::endl;

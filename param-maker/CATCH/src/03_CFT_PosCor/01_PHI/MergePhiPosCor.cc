@@ -19,9 +19,9 @@
 int main(int argc, char **argv)
 {
   if (argc != 3) {
-    std::cout << "Usage : " << argv[0] << " <runnumber> <count>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <count>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
@@ -57,8 +57,8 @@ int main(int argc, char **argv)
 
   std::ifstream ifile_offset(filename);
   if(!ifile_offset) {
-    std::cout<<"Offset File: "<< filename <<" is not exist"<<std::endl;
-    return 0;
+    std::cerr<<"Offset File: "<< filename <<" is not exist"<<std::endl;
+    return 1;
   }
 
   int type_id;
@@ -104,8 +104,8 @@ int main(int argc, char **argv)
 
   std::ifstream ifile_param(filename);
   if(!ifile_param) {
-    std::cout<<"CFTPosParam File: "<< filename <<" is not exist"<<std::endl;
-    return 0;
+    std::cerr<<"CFTPosParam File: "<< filename <<" is not exist"<<std::endl;
+    return 1;
   }
 
   oss << path_util::txt_dir()
@@ -129,6 +129,10 @@ int main(int argc, char **argv)
   oss.clear();
 
   std::ofstream ofs(filename);
+  if(!ofs) {
+    std::cerr << "#E cannot open output file : " << filename << std::endl;
+    return 1;
+  }
   while( ifile_param.good() && std::getline(ifile_param, line) )
     {
       if(count == 0){

@@ -33,18 +33,26 @@
 int main(int argc, char **argv)
 {
   if (argc != 2) {
-    std::cout << "Usage : " << argv[0] << " <runnumber>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber>"
 	      << std::endl;
-    return -1;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
 
   TString filename = Form("%s/run%05d/run%05d_fiberpol5_3.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
-  TFile *fin = new TFile(filename);
+  TFile *fin = TFile::Open(filename);
+  if (!fin || fin->IsZombie()) {
+    std::cerr << "#E cannot open ROOT file : " << filename << std::endl;
+    return 1;
+  }
 
   filename.Form("%s/run%05d/run%05d_fiberpoint.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
-  TFile *fout = new TFile(filename, "recreate");
+  TFile *fout = TFile::Open(filename, "recreate");
+  if (!fout || fout->IsZombie()) {
+    std::cerr << "#E cannot create ROOT file : " << filename << std::endl;
+    return 1;
+  }
   fin->cd();
 
   TH2F *h1[4][kNumOfSegCFT[6]];
@@ -115,6 +123,10 @@ int main(int argc, char **argv)
   //fit, write text, and save pdf
 
   std::ofstream ofs(txtname);
+  if (!ofs) {
+    std::cerr << "#E cannot open output file : " << txtname << std::endl;
+    return 1;
+  }
   ofs << "### CFT UV phi-z pol5 point par vol.1" <<std::endl;
 
   for(Int_t i=0; i<4; i++){

@@ -33,8 +33,8 @@
 int main(int argc, char **argv)
 {
   if (argc != 2) {
-    std::cout << "Usge : " << argv[0] << " <runnumber>" << std::endl;
-    return 0;
+    std::cerr << "Usage : " << argv[0] << " <runnumber>" << std::endl;
+    return 1;
   }
 
   int runnumber = atoi(argv[1]);
@@ -42,10 +42,17 @@ int main(int argc, char **argv)
   TString filename = Form("%s/run%05d/run%05d_CFT.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
 
   TChain *chain = new TChain("tree");
-  chain->Add(filename);
+  if (chain->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
 
   filename.Form("%s/param-maker/CATCH/src/02_CFT_PedCor/pedestal_channel_%05d.txt", path_util::top_dir().c_str(), runnumber);
   std::ofstream outputfile(filename);
+  if (!outputfile) {
+    std::cerr << "#E cannot open output file : " << filename << std::endl;
+    return 1;
+  }
 
   std::cout << "#D start" << std::endl;
 

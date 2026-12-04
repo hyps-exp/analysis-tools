@@ -28,9 +28,9 @@ const Int_t UorD = 3;
 int main(int argc, char **argv)
 {
   if (argc != 5) {
-    std::cout << "Usage : " << argv[0] << " <runnumber> <run_sim> <run_start> <run_end>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber> <run_sim> <run_start> <run_end>"
 	      << std::endl;
-    return 0;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
@@ -47,11 +47,18 @@ int main(int argc, char **argv)
   std::cout << "   file name : " << rootfile << std::endl;
 
   TChain *chain = new TChain("tree");
-  chain->Add(rootfile);
+  if (chain->Add(rootfile, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << rootfile << std::endl;
+    return 1;
+  }
 
   pdffile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_Calib.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
   txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_Calib.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(txtfile);
+  if (!ofs) {
+    std::cerr << "#E cannot open output file : " << txtfile << std::endl;
+    return 1;
+  }
   ofs << "## CFT Energy Calibration Parameter" << std::endl;
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1200);

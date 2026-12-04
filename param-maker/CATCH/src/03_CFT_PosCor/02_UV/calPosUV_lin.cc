@@ -52,22 +52,29 @@ void SetBranchAddress(TChain *chain);
 int main(int argc, char **argv)
 {
   if (argc != 2) {
-    std::cout << "Usage : " << argv[0] << " <runnumber>"
+    std::cerr << "Usage : " << argv[0] << " <runnumber>"
 	      << std::endl;
-    return -1;
+    return 1;
   }
 
   int runnumber = std::atoi(argv[1]);
 
   TString filename = Form("%s/run%05d/run%05d_CFTTrackingCosmic.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
   TChain *chain = new TChain("tree");
-  chain->Add(filename);
+  if (chain->Add(filename, 0) == 0) {
+    std::cerr << "#E cannot read tree from : " << filename << std::endl;
+    return 1;
+  }
 
   SetBranchAddress(chain);
   Int_t n_entries = chain->GetEntries();
 
   filename.Form("%s/run%05d/run%05d_fiberlinear.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
-  TFile *fout = new TFile(filename, "recreate");
+  TFile *fout = TFile::Open(filename, "recreate");
+  if (!fout || fout->IsZombie()) {
+    std::cerr << "#E cannot create ROOT file : " << filename << std::endl;
+    return 1;
+  }
 
   TCanvas *c1 = new TCanvas("c1", "c1", 800, 1000);
   c1->Divide(2, 8);
@@ -124,6 +131,10 @@ int main(int argc, char **argv)
 
   // input pdf an txt file
   std::ofstream ofs(txtname);
+  if (!ofs) {
+    std::cerr << "#E cannot open output file : " << txtname << std::endl;
+    return 1;
+  }
   ofs << "### CFT UV phi-z linear par" <<std::endl;
 
   for(Int_t i=0; i<4; i++){
