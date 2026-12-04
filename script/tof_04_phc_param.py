@@ -76,8 +76,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f'error: update_PHC_TOF failed (exit code: {e.returncode})',
               file=sys.stderr)
         return e.returncode
-    except FileNotFoundError as e:
-        print(f'error: root or macro not found: {e}',
+    except OSError as e:
+        print(f"error: cannot run the command 'root': {e}",
               file=sys.stderr)
         return 1
 

@@ -76,8 +76,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f'error: make_tof_ud_param failed (exit code: {e.returncode})',
               file=sys.stderr)
         return e.returncode
-    except FileNotFoundError as e:
-        print(f'error: root or macro not found: {e}',
+    except OSError as e:
+        print(f"error: cannot run the command 'root': {e}",
               file=sys.stderr)
         return 1
 
