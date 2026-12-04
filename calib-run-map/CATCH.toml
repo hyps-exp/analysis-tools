@@ -22,6 +22,7 @@ HDPHC = [
 BGOCALIB = [
   { valid_runs = [7000, 7028], filename_run = 7000, input_runs = [7000, 7000] }, # tmp
   { valid_runs = [7029, 7403], filename_run = 7035, input_runs = [7029, 7399] },
+  { valid_runs = [7404, -1], filename_run = 7035, input_runs = [7404, 7404] }, #tmp
 ]
 
 # BGOTEMP = [
