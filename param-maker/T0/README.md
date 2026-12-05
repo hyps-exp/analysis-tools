@@ -44,17 +44,24 @@ python3 script/t0_01_update_param.py <run_number>
 This runs `update_T0_param.C` on both rootfiles and writes
 `output/txt/run<run>/run<run>_T0_HDPRM_ADC_TDC.txt`.
 
-- **TDC**: auto peak-find + two-pass Gaussian fit by default (seeds
-  from the histogram's FWHM, then refines within ±2.5σ). A fixed fit
-  range can be forced instead by calling the macro directly with a
-  `tdc_range_str` of `"lo_up,lo_dn,hi_up,hi_dn"`.
+The fit ranges and fallback values are read from
+`param-maker/config/T0/t0_fit_conf.txt`:
+- **TDC**: by default (`tdc_fit_lo/hi_up/dn` all `0`), auto peak-find
+  + two-pass Gaussian fit (seeds from the histogram's FWHM, then
+  refines within ±`tdc_nsigma`σ, `2.5` by default). Set a real range
+  (`lo < hi`) on both Up and Down to force a fixed fit range instead.
 - **ADC pedestal/MIP**: fixed Gaussian fit windows, by default
   `ped=[150,250]/[180,300]` and `mip=[330,430]/[430,530]` for
-  Up/Down. Override by calling the macro directly with an
-  `adc_range_str` of `"ped_lo_up,ped_lo_dn,ped_hi_up,ped_hi_dn,mip_lo_up,mip_lo_dn,mip_hi_up,mip_hi_dn"`.
-- If a fit fails, the macro falls back to hardcoded template values
-  (see `TMPL_ADC_P0/P1`, `TMPL_TDC_P0/P1` at the top of
-  `update_T0_param.C`) so the output file is still complete.
+  Up/Down (`adc_ped_lo/hi_up/dn`, `adc_mip_lo/hi_up/dn`).
+- **Fallback values** (`tmpl_adc_ped/mip_up/dn`, `tmpl_tdc_up/dn`):
+  used only when the corresponding fit fails, so the output file is
+  still complete.
+
+For a one-off override without editing the config file, call the
+macro directly with an `adc_range_str` of
+`"ped_lo_up,ped_lo_dn,ped_hi_up,ped_hi_dn,mip_lo_up,mip_lo_dn,mip_hi_up,mip_hi_dn"`
+and/or a `tdc_range_str` of `"lo_up,lo_dn,hi_up,hi_dn"`; either takes
+priority over the config file.
 
 To write the result into `param/HDPRM/`:
 ```bash
@@ -67,8 +74,10 @@ The fit result is printed as a PDF file:
 (row 1: TDC Up/Down from the physics run; row 2: ADC pedestal Up/Down
 from the pedestal run; row 3: ADC MIP Up/Down from the physics run).
 
-If a peak was fit incorrectly, re-run the macro directly with
-`adc_range_str`/`tdc_range_str` set to a better window.
+If a peak was fit incorrectly, adjust the relevant range in
+`param-maker/config/T0/t0_fit_conf.txt` and re-run, or for a one-off
+check, call the macro directly with `adc_range_str`/`tdc_range_str`
+set to a better window.
 
 ### 3. Re-run the analyzer
 After writing the new T0 HDPRM into `param/`, re-run `UserHodoscope`
