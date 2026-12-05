@@ -112,7 +112,7 @@ int make_rf_param(
                             : TString::Format("%s/run%05d/run%05d_RF_HDPRM_TDC.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString uo  = user_out  ? TString(user_out)
                             : TString::Format("%s/run%05d/run%05d_RF_USER_Bunch.txt", path_util::txt_dir().c_str(), run_num, run_num);
-    TString png = TString::Format("%s/run%05d/rf_full_run%05d.png", path_util::pdf_dir().c_str(), run_num, run_num);
+    TString png = TString::Format("%s/run%05d/rf_full_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
     // gSystem->mkdir(gSystem->DirName(po), kTRUE);
     // gSystem->mkdir(gSystem->DirName(png), kTRUE);
