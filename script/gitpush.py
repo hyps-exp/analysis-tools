@@ -82,9 +82,13 @@ def main():
     except (subprocess.CalledProcessError, OSError) as error:
         print(f"error: git failed: {error}", file=sys.stderr)
         if committed:
-            print(
-                file=sys.stderr,
+            message = (
+                "[ERROR] The commit succeeded, but git push failed.\n"
+                "Run git push again from the ../param directory."
             )
+            if sys.stderr.isatty():
+                message = f"\033[1;31m{message}\033[0m"
+            print(message, file=sys.stderr)        
         return 1
 
     return 0
