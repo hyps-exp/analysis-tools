@@ -31,17 +31,88 @@ static const int RUN         = 7013;
 static const int T0_HID_BASE = hist_id::kT0 + 100;  // 50000 + (seg+1)*100 for seg=0
 
 // Default ADC fit ranges [0]=Up(Left) [1]=Down(Right), used when
-// adc_range_str is not given.
+// neither t0_fit_conf.txt nor adc_range_str sets them.
 static const double DEFAULT_ADC_PED_LO[2] = {  150.,  180. };
 static const double DEFAULT_ADC_PED_HI[2] = {  250.,  300. };
 static const double DEFAULT_ADC_MIP_LO[2] = {  330.,  430. };
 static const double DEFAULT_ADC_MIP_HI[2] = {  430.,  530. };
 
-// Fallback template values, used only when a fit fails.
+// Default fallback template values, used only when a fit fails and
+// neither t0_fit_conf.txt nor adc_range_str/tdc_range_str sets them.
 static const double TMPL_ADC_P0[2] = {       100.,          100. };
 static const double TMPL_ADC_P1[2] = {       500.,          500. };
 static const double TMPL_TDC_P0[2] = {    671537.,       671331. };
-static const double TMPL_TDC_P1[2] = { -module_lsb::kHulHrTdc, -module_lsb::kHulHrTdc }; // -1/1024 ns per TDC count (TDC FW >= 5.0)
+static const double TMPL_TDC_P1[2] = { -module_lsb::kHulHrTdc, -module_lsb::kHulHrTdc }; // -1/1024 ns per TDC count (TDC FW >= 5.0); a hardware constant, not a fit setting
+
+// Default nsigma of the auto peak-find's second-pass fit window.
+static const double DEFAULT_TDC_NSIGMA = 2.5;
+
+
+struct T0FitConf {
+    double adc_ped_lo[2], adc_ped_hi[2];
+    double adc_mip_lo[2], adc_mip_hi[2];
+    double tdc_fit_lo[2], tdc_fit_hi[2];
+    double tdc_nsigma;
+    double tmpl_adc_ped[2], tmpl_adc_mip[2], tmpl_tdc[2];
+};
+
+// Read param-maker/config/T0/t0_fit_conf.txt. A key missing from the
+// file (or the file itself missing) keeps the hardcoded default above.
+static T0FitConf LoadT0FitConf()
+{
+    T0FitConf c;
+    for (int ud = 0; ud < 2; ud++) {
+        c.adc_ped_lo[ud]   = DEFAULT_ADC_PED_LO[ud];
+        c.adc_ped_hi[ud]   = DEFAULT_ADC_PED_HI[ud];
+        c.adc_mip_lo[ud]   = DEFAULT_ADC_MIP_LO[ud];
+        c.adc_mip_hi[ud]   = DEFAULT_ADC_MIP_HI[ud];
+        c.tdc_fit_lo[ud]   = 0.;
+        c.tdc_fit_hi[ud]   = 0.;
+        c.tmpl_adc_ped[ud] = TMPL_ADC_P0[ud];
+        c.tmpl_adc_mip[ud] = TMPL_ADC_P1[ud];
+        c.tmpl_tdc[ud]     = TMPL_TDC_P0[ud];
+    }
+    c.tdc_nsigma = DEFAULT_TDC_NSIGMA;
+
+    TString path = path_util::config_dir() + "/T0/t0_fit_conf.txt";
+    std::ifstream fin(path.Data());
+    if (!fin.is_open()) {
+        printf("[INFO] No T0 fit conf at %s; using hardcoded defaults\n", path.Data());
+        return c;
+    }
+
+    std::string line;
+    int n_set = 0;
+    while (std::getline(fin, line)) {
+        size_t hash = line.find('#');
+        if (hash != std::string::npos) line = line.substr(0, hash);
+        std::istringstream iss(line);
+        std::string key; double val;
+        if (!(iss >> key >> val)) continue;
+        if      (key == "adc_ped_lo_up")   { c.adc_ped_lo[0]   = val; n_set++; }
+        else if (key == "adc_ped_lo_dn")   { c.adc_ped_lo[1]   = val; n_set++; }
+        else if (key == "adc_ped_hi_up")   { c.adc_ped_hi[0]   = val; n_set++; }
+        else if (key == "adc_ped_hi_dn")   { c.adc_ped_hi[1]   = val; n_set++; }
+        else if (key == "adc_mip_lo_up")   { c.adc_mip_lo[0]   = val; n_set++; }
+        else if (key == "adc_mip_lo_dn")   { c.adc_mip_lo[1]   = val; n_set++; }
+        else if (key == "adc_mip_hi_up")   { c.adc_mip_hi[0]   = val; n_set++; }
+        else if (key == "adc_mip_hi_dn")   { c.adc_mip_hi[1]   = val; n_set++; }
+        else if (key == "tdc_fit_lo_up")   { c.tdc_fit_lo[0]   = val; n_set++; }
+        else if (key == "tdc_fit_lo_dn")   { c.tdc_fit_lo[1]   = val; n_set++; }
+        else if (key == "tdc_fit_hi_up")   { c.tdc_fit_hi[0]   = val; n_set++; }
+        else if (key == "tdc_fit_hi_dn")   { c.tdc_fit_hi[1]   = val; n_set++; }
+        else if (key == "tdc_nsigma")      { c.tdc_nsigma      = val; n_set++; }
+        else if (key == "tmpl_adc_ped_up") { c.tmpl_adc_ped[0] = val; n_set++; }
+        else if (key == "tmpl_adc_ped_dn") { c.tmpl_adc_ped[1] = val; n_set++; }
+        else if (key == "tmpl_adc_mip_up") { c.tmpl_adc_mip[0] = val; n_set++; }
+        else if (key == "tmpl_adc_mip_dn") { c.tmpl_adc_mip[1] = val; n_set++; }
+        else if (key == "tmpl_tdc_up")     { c.tmpl_tdc[0]     = val; n_set++; }
+        else if (key == "tmpl_tdc_dn")     { c.tmpl_tdc[1]     = val; n_set++; }
+        else fprintf(stderr, "[WARN] Unknown key in %s: %s (ignored)\n", path.Data(), key.c_str());
+    }
+    printf("[INFO] T0 fit conf: %s  (%d keys set)\n", path.Data(), n_set);
+    return c;
+}
 
 // ----------------------------------------------------------------
 // Automatic peak-find + two-pass Gaussian fit (used for TDC, where the
@@ -148,13 +219,16 @@ int update_T0_param(
     // gSystem->mkdir(gSystem->DirName(po), kTRUE);
     // gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
 
-    // ADC fit ranges: parse "8 comma-separated values", else use defaults
+    T0FitConf conf = LoadT0FitConf();
+
+    // ADC fit ranges: t0_fit_conf.txt, then "8 comma-separated values"
+    // in adc_range_str on top if given
     double adc_ped_lo[2], adc_ped_hi[2], adc_mip_lo[2], adc_mip_hi[2];
     for (int ud = 0; ud < 2; ud++) {
-        adc_ped_lo[ud] = DEFAULT_ADC_PED_LO[ud];
-        adc_ped_hi[ud] = DEFAULT_ADC_PED_HI[ud];
-        adc_mip_lo[ud] = DEFAULT_ADC_MIP_LO[ud];
-        adc_mip_hi[ud] = DEFAULT_ADC_MIP_HI[ud];
+        adc_ped_lo[ud] = conf.adc_ped_lo[ud];
+        adc_ped_hi[ud] = conf.adc_ped_hi[ud];
+        adc_mip_lo[ud] = conf.adc_mip_lo[ud];
+        adc_mip_hi[ud] = conf.adc_mip_hi[ud];
     }
     if (adc_range_str && adc_range_str[0] != '\0') {
         double v[8]; int k = 0;
@@ -173,9 +247,13 @@ int update_T0_param(
     // Display x-range for ADC pads: a bit above the MIP fit window
     double adc_xmax[2] = { adc_mip_hi[0] * 1.3, adc_mip_hi[1] * 1.3 };
 
-    // TDC fit range: parse "4 comma-separated values", else auto peak-find
-    bool   tdc_fixed_range = false;
-    double tdc_fit_lo[2] = {0., 0.}, tdc_fit_hi[2] = {0., 0.};
+    // TDC fit range: t0_fit_conf.txt's tdc_fit_lo/hi if it gives a real
+    // range (lo < hi) on both sides, else auto peak-find; "4
+    // comma-separated values" in tdc_range_str overrides either on top
+    double tdc_fit_lo[2] = { conf.tdc_fit_lo[0], conf.tdc_fit_lo[1] };
+    double tdc_fit_hi[2] = { conf.tdc_fit_hi[0], conf.tdc_fit_hi[1] };
+    bool   tdc_fixed_range = tdc_fit_lo[0] < tdc_fit_hi[0] &&
+                              tdc_fit_lo[1] < tdc_fit_hi[1];
     if (tdc_range_str && tdc_range_str[0] != '\0') {
         double v[4]; int k = 0;
         std::istringstream ss(tdc_range_str);
@@ -194,9 +272,10 @@ int update_T0_param(
     printf("Root      (TDC + ADC MIP): %s\n", rf.Data());
     printf("Ped root  (ADC pedestal) : %s\n", prf.Data());
     printf("Param out (T0 lines, txt): %s\n\n", po.Data());
-    printf("Fallback TDC: Up=%.1f  Down=%.1f\n", TMPL_TDC_P0[0], TMPL_TDC_P0[1]);
+    printf("Fallback TDC: Up=%.1f  Down=%.1f\n", conf.tmpl_tdc[0], conf.tmpl_tdc[1]);
     printf("Fallback ADC: Up ped=%.1f MIP=%.1f  Down ped=%.1f MIP=%.1f\n",
-           TMPL_ADC_P0[0], TMPL_ADC_P1[0], TMPL_ADC_P0[1], TMPL_ADC_P1[1]);
+           conf.tmpl_adc_ped[0], conf.tmpl_adc_mip[0],
+           conf.tmpl_adc_ped[1], conf.tmpl_adc_mip[1]);
     if (tdc_fixed_range)
         printf("TDC fit range (fixed): Up=[%.1f, %.1f]  Down=[%.1f, %.1f]\n\n",
                tdc_fit_lo[0], tdc_fit_hi[0], tdc_fit_lo[1], tdc_fit_hi[1]);
@@ -256,9 +335,9 @@ int update_T0_param(
     double new_adc_p0[2], new_adc_p1[2], new_tdc_p0[2];
     double tdc_range_lo[2], tdc_range_hi[2];
     for (int ud = 0; ud < 2; ud++) {
-        new_adc_p0[ud] = TMPL_ADC_P0[ud];
-        new_adc_p1[ud] = TMPL_ADC_P1[ud];
-        new_tdc_p0[ud] = TMPL_TDC_P0[ud];
+        new_adc_p0[ud] = conf.tmpl_adc_ped[ud];
+        new_adc_p1[ud] = conf.tmpl_adc_mip[ud];
+        new_tdc_p0[ud] = conf.tmpl_tdc[ud];
     }
 
     for (int ud = 0; ud < 2; ud++) {
@@ -266,7 +345,7 @@ int update_T0_param(
         if (htdc[ud]) {
             PeakFitResult pr = tdc_fixed_range
                 ? FixedRangeGausFit(htdc[ud], tdc_fit_lo[ud], tdc_fit_hi[ud])
-                : AutoPeakGausFit(htdc[ud]);
+                : AutoPeakGausFit(htdc[ud], conf.tdc_nsigma);
             tdc_ok[ud]       = pr.ok;
             new_tdc_p0[ud]   = pr.mean;
             tdc_range_lo[ud] = pr.range_lo;
@@ -306,9 +385,9 @@ int update_T0_param(
                new_tdc_p0[ud], tdc_ok[ud]    ? "fit " : "max ",
                new_adc_p0[ud], adc_ped_ok[ud] ? "fit " : "tmpl",
                new_adc_p1[ud], adc_mip_ok[ud] ? "fit " : "tmpl");
-        double tdc_shift_ns = (new_tdc_p0[ud] - TMPL_TDC_P0[ud]) * std::abs(TMPL_TDC_P1[ud]);
+        double tdc_shift_ns = (new_tdc_p0[ud] - conf.tmpl_tdc[ud]) * std::abs(TMPL_TDC_P1[ud]);
         printf("       TDC shift vs fallback: %.1f counts = %.4f ns\n",
-               new_tdc_p0[ud] - TMPL_TDC_P0[ud], tdc_shift_ns);
+               new_tdc_p0[ud] - conf.tmpl_tdc[ud], tdc_shift_ns);
     }
 
     // ----------------------------------------------------------------

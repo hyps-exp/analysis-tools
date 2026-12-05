@@ -1,0 +1,35 @@
+##------------------------------------------------------------------
+# @file    T0 fit configuration (update_T0_param.C)
+# @brief   T0 ADC/TDC fit param
+# @author  Akao Ryogo
+# @date    2026-12-05
+##------------------------------------------------------------------
+
+# ADC pedestal fit range [ADC counts] (fit on the dedicated pedestal run)
+adc_ped_lo_up   150   # Up   lower
+adc_ped_lo_dn   180   # Down lower
+adc_ped_hi_up   250   # Up   upper
+adc_ped_hi_dn   300   # Down upper
+
+# ADC MIP fit range [ADC counts] (fit on the physics run)
+adc_mip_lo_up   330   # Up   lower
+adc_mip_lo_dn   430   # Down lower
+adc_mip_hi_up   430   # Up   upper
+adc_mip_hi_dn   530   # Down upper
+
+# TDC 
+# auto peak fit == 0
+tdc_fit_lo_up   0
+tdc_fit_lo_dn   0
+tdc_fit_hi_up   0
+tdc_fit_hi_dn   0
+
+tdc_nsigma      2.5
+
+# Fallback values, used only when the corresponding fit fails
+tmpl_adc_ped_up    100      # ADC pedestal, Up
+tmpl_adc_ped_dn    100      # ADC pedestal, Down
+tmpl_adc_mip_up    500      # ADC MIP peak, Up
+tmpl_adc_mip_dn    500      # ADC MIP peak, Down
+tmpl_tdc_up     671537      # TDC peak, Up
+tmpl_tdc_dn     671331      # TDC peak, Down
