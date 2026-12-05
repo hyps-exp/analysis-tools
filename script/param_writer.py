@@ -438,9 +438,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     written = f'{args.param_type}/{target_name}'
     comment = (f'update {args.param_type} {args.detector} '
                f'for run{args.run_number:05d}\n\nupdated:\n  {written}')
-    subprocess.run([sys.executable, str(script_dir / 'gitpush.py'),
-                    str(param_dir), comment, written],
-                   cwd=script_dir, check=True)
+    try:
+        subprocess.run([sys.executable, str(script_dir / 'gitpush.py'),
+                        str(param_dir), comment, written],
+                       cwd=script_dir, check=True)
+    except subprocess.CalledProcessError as e:
+        # gitpush.py has already printed why it failed.
+        return e.returncode
 
     return 0
 
