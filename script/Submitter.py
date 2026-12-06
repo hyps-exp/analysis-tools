@@ -294,9 +294,9 @@ def launch_tmux(run, *lists, dry_run=False):
 
 # _____________________________________________________________________________
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run", type=int)
-    parser.add_argument("key")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("run", type=int, help="Enter a run number")
+    parser.add_argument("key", type=str, help="Enter a key \n""e.g., Counter_hodo, RF_phc, DC_make, DC_check, TOF_hodo_1run, TOF_hyps_1run, TOF_phc, CATCH_hodo, CFT_ped, CFT_pos, CFT_phc, CATCH_pid, CFT_mip, CATCH_ene")
     parser.add_argument("--dry-run", action="store_true", help="Print commands without starting jobs")
     args = parser.parse_args()
     if(args.key == "TOF_hodo_1run"):
