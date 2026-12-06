@@ -311,6 +311,7 @@ def main() -> None:
         output_name, *lists = build_params(args.run, args.key)
         check_directory(output_name)
         jobs = launch_tmux(args.run, *lists, dry_run=args.dry_run)
+        time.sleep(10)
         if not args.dry_run:
             raise SystemExit(wait_jobs(jobs))
     except KeyboardInterrupt:
