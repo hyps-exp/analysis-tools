@@ -49,7 +49,7 @@ int make_tof_ttof_stof_param(
     double vtgt_lo           = -0.05,
     double vtgt_hi           =  0.05,
     double hist_lo           = -5.0,    
-    double hist_hi           = 15.0,   
+    double hist_hi           = 25.0,   
     double rms_half          =  1.5,    
     double fit_nsig          =  2.0,    
     double fit_half_min      =  0.2    
