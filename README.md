@@ -105,6 +105,63 @@ entry.pedestal_run                      # pedestal run (None if the entry has no
 `load_map('TOF')` returns all the entries of a map as
 `{parameter name: [entry, ...]}`.
 
+## Stage raw data from tape
+
+List the required raw-data runs, check their residency with `ghils`, and
+register tape-only files with the KEKCC hstage service:
+
+```bash
+python3 script/stage_from_tape.py <key> <first_run> [last_run] [--dry-run]
+
+python3 script/stage_from_tape.py production 7000 7100 --dry-run
+python3 script/stage_from_tape.py counter 7000 7100
+python3 script/stage_from_tape.py sdc 7000
+python3 script/stage_from_tape.py catch 7000 7100 --dry-run
+```
+
+`last_run` defaults to `first_run`. Both ends are included; run numbers
+must be 0 to 99999, with `first_run <= last_run`.
+
+| key | source |
+|---|---|
+| `production` | runs in `production.lst` within the supplied interval |
+| `counter` | `TOF.toml`, `RF.toml`, `T0.toml`; TAGPL/TAGSF share T0's map |
+| `sdc` | `SDC.toml` |
+| `catch` | `CATCH.toml` |
+
+For calibration keys, the interval selects **valid_runs**: every entry
+whose `valid_runs` overlaps it contributes its entire `input_runs` range
+and any `pedestal_run` and `hyps_run`. The result is sorted and deduplicated,
+including entries shared with `same_as`. These input runs may be outside
+the supplied interval and are not filtered through `production.lst`.
+Tables without any input runs (such as RF's `FILLING`) add no runs.
+For example, with the current SDC map, `sdc 7000` selects raw-data runs
+7162 and 7163. An empty selection or an invalid/missing map is an error.
+
+The script prints the selected runs and checks
+`/ghi/fs02/had/sks/HYPS/rawdata/runNNNNN.dat`. `G`/`GP` and `B`/`BP`
+mean that the file is on disk; only `H`/`HP` need staging. Rawdata files
+that do not exist are shown as `MISSING`, listed under `Skipped missing
+runs`, and automatically excluded. `Available runs` lists the remaining
+runs used for staging. File existence is checked through metadata only;
+this does not recall tape data. If all selected files are missing, the
+script exits with an error. Permission errors, an unavailable rawdata
+directory, failed `ghils` commands and unrecognized states prevent creation
+of any new request. Bookmark files are not included.
+
+Requests are written to `/ghi/fs02/hstage/requests/`, with the key,
+interval and timestamp in their names, in batches of at most 10,000 files.
+Exact paths already present in readable active request files are skipped,
+even for a different key or interval. Unreadable requests are reported
+and cannot be checked. Requests moved into `done/` are not considered
+active. `--dry-run` checks residency and existing requests but writes
+nothing.
+
+Exit code 0 means all remaining files are on disk, 1 means a processing
+error, and 2 means staging is still needed (including dry runs and files
+already requested). Request registration does not wait for staging to
+finish. Run the command again, or use `--dry-run`, to check residency.
+
 ## Writing calibration parameters
 
 `script/param_writer.py` (or the `script/param_writer.sh` wrapper)
