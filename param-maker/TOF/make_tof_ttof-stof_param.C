@@ -74,7 +74,7 @@ int make_tof_ttof_stof_param(
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
     TString ip = input_param ? TString(input_param)
-                             : TString::Format("%s/run%05d/run%05d_TOF_HDPRM_TDC.txt", path_util::txt_dir().c_str(), run_num, run_num);
+                             : TString::Format("%s/HDPRM/HodoParam_hyps_common_run%05d", path_util::param_dir().c_str(), run_num);
     TString po = param_out ? TString(param_out)
                            : TString::Format("%s/run%05d/run%05d_TOF_HDPRM_ttof-stof.txt", path_util::txt_dir().c_str(), run_num, run_num);
     TString pdf = TString::Format("%s/run%05d/tof_abs_fit_stof_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
