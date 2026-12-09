@@ -9,6 +9,7 @@
  */
 #include <TFile.h>
 #include <TTree.h>
+#include <TChain.h>
 #include <TH1D.h>
 #include <TF1.h>
 #include <TCanvas.h>
@@ -67,9 +68,31 @@ int make_tof_ttof_stof_param(
 
     TString rf = root_file ? TString(root_file)
                            : TString::Format("%s/run%05d/run%05d_HypsTracking.root", path_util::rootfile_dir().c_str(), RUN, RUN);
+
+    TChain* tree = new TChain("hyps");
+    std::vector<TString> added_files;
+    {
+        std::string tok;
+        std::istringstream ss(rf.Data());
+        while (std::getline(ss, tok, ',')) {
+            TString fn = TString(tok.c_str()).Strip(TString::kBoth);
+            if (fn.IsNull()) continue;
+            if (!gSystem->AccessPathName(fn)) {
+                tree->Add(fn);
+                added_files.push_back(fn);
+            } else {
+                fprintf(stderr, "[WARN] File not found (skipped): %s\n", fn.Data());
+            }
+        }
+    }
+    if (added_files.empty()) {
+        fprintf(stderr, "[ERROR] No valid ROOT files loaded\n");
+        delete tree; return 1;
+    }
+
     int run_num = RUN;
     {
-        TString bn = gSystem->BaseName(rf);
+        TString bn = gSystem->BaseName(added_files.front());
         Ssiz_t idx = bn.Index("run");
         if (idx != kNPOS) sscanf(bn.Data() + idx, "run%d", &run_num);
     }
@@ -77,7 +100,7 @@ int make_tof_ttof_stof_param(
                              : TString::Format("%s/HDPRM/HodoParam_hyps_common_run%05d", path_util::param_dir().c_str(), run_num);
     TString po = param_out ? TString(param_out)
                            : TString::Format("%s/run%05d/run%05d_TOF_HDPRM_ttof-stof.txt", path_util::txt_dir().c_str(), run_num, run_num);
-    TString pdf = TString::Format("%s/run%05d/tof_abs_fit_stof_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
+    TString pdf = TString::Format("%s/run%05d/tof_fit_stof_run%05d.pdf", path_util::pdf_dir().c_str(), run_num, run_num);
 
     // gSystem->mkdir(gSystem->DirName(po), kTRUE);
     // gSystem->mkdir(gSystem->DirName(pdf), kTRUE);
@@ -117,17 +140,7 @@ int make_tof_ttof_stof_param(
            p_up.size(), p_dn.size());
 
 
-    TFile* f = TFile::Open(rf);
-    if (!f || f->IsZombie()) {
-        std::cerr << "[ERROR] Cannot open " << rf.Data() << std::endl;
-        return 1;
-    }
-    TTree* tr = (TTree*)f->Get("hyps");
-    if (!tr) {
-        std::cerr << "[ERROR] TTree 'hyps' not found in " << rf.Data() << std::endl;
-        f->Close();
-        return 1;
-    }
+    TTree* tr = tree;
 
     Int_t    ntHyps;
     Double_t tofsegHyps[MAX_HITS];
@@ -291,7 +304,7 @@ int make_tof_ttof_stof_param(
     std::ofstream fout(po.Data());
     if (!fout.is_open()) {
         std::cerr << "[ERROR] Cannot write " << po.Data() << std::endl;
-        f->Close();
+        delete tree;
         return 1;
     }
 
@@ -307,7 +320,7 @@ int make_tof_ttof_stof_param(
     fout.close();
 
     printf("\n[INFO] -> Output param: %s\n", po.Data());
-    f->Close();
+    delete tree;
     printf("\n=== Done ===\n");
     return 0;
 }
