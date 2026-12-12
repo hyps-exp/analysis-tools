@@ -2,14 +2,14 @@
 """Create TOF absolute timing (tTofCalc - stof) calibration data.
 
 This script runs the TOF ttof-stof calibration ROOT macro, chaining
-the first 2 runs of the HDPHC entry's input_runs
+the first 2 production runs of the HDPRM entry's input_runs
 (calib-run-map/TOF.toml) for more statistics. It reads the TOF TDC
 param written by script/tof_01_tdc_param.py, so run that script first.
 
 Prerequisites:
     Before running this script, generate the required files.
-    - run{run:05d}_HypsTracking.root, for the first 2 runs of the
-      HDPHC entry's input_runs that covers run_number
+    - run{run:05d}_HypsTracking.root, for the first 2 production runs of the
+      HDPRM entry's input_runs that covers run_number
     - output/txt/run{run:05d}/run{run:05d}_TOF_HDPRM_TDC.txt
       (from script/tof_01_tdc_param.py)
 
@@ -20,7 +20,7 @@ Execution:
 
 Arguments:
     run_number: Run number to be processed (required); also looked up
-        in calib-run-map/TOF.toml's HDPHC table for the 2 runs to
+        in calib-run-map/TOF.toml's HDPRM table for the 2 runs to
         chain (output and input-param paths still key off run_number
         itself, matching script/tof_01_tdc_param.py's HDPRM/TOF_col).
 
@@ -39,7 +39,7 @@ import subprocess
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from module.calib_run_map import find_entry, CalibRunMapError
+from module.calib_run_map import find_entry, CalibRunMapError, return_production_run
 
 # _____________________________________________________________________________
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
@@ -57,15 +57,18 @@ def make_tof_ttof_stof_param(run_number: int) -> None:
     base_dir = script_dir.parent
     macro = base_dir / 'param-maker' / 'TOF' / 'make_tof_ttof-stof_param.C'
 
-    # Chain the first 2 runs of the HDPHC entry's input_runs for more
+    # Chain the first 2 production runs of the HDPRM entry's input_runs for more
     # tracking statistics. The output and input-param paths stay keyed
-    # by run_number itself (unrelated to HDPHC's filename_run), same
+    # by run_number itself (unrelated to HDPRM's filename_run), same
     # as before this only chained a single run.
     try:
-        entry = find_entry('TOF', 'HDPHC', run_number)
+        entry = find_entry('TOF', 'HDPRM', run_number)
     except CalibRunMapError as e:
         sys.exit(f'error: {e}')
-    chain_runs = entry.input_runs[:2]
+    chain_runs = return_production_run(entry.input_first, entry.input_last)[:2]
+    if not chain_runs:
+        sys.exit(f'error: no production runs in input_runs '
+                 f'[{entry.input_first}, {entry.input_last}]')
     chain_dir = base_dir / 'rootfile' / f'run{entry.filename_run:05d}'
     root_files = ','.join(
         str(chain_dir / f'run{r:05d}_HypsTracking.root')
@@ -75,7 +78,7 @@ def make_tof_ttof_stof_param(run_number: int) -> None:
                   / f'HodoParam_hyps_common_run{run_number:05d}')
     param_out = (base_dir / 'output' / 'txt' / f'run{run_number:05d}'
                 / f'run{run_number:05d}_TOF_HDPRM_ttof-stof.txt')
-    print(f'[INFO] chaining {len(chain_runs)} run(s) from HDPHC '
+    print(f'[INFO] chaining {len(chain_runs)} run(s) from HDPRM '
           f'input_runs [{entry.input_first}, {entry.input_last}]: '
           f'{chain_runs}')
 
