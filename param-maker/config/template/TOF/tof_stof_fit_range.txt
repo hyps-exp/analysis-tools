@@ -1,0 +1,7 @@
+# Per-segment fit limits for make_tof_ttof-stof_param.C
+# segment (0-47)  flo[ns]  fhi[ns]
+# Axis: tTofCalc[1] - stof (default mass hypothesis: pion).
+# Unlisted segments use automatic ranges.
+# Require hist_lo <= flo < fhi <= hist_hi; width >= 0.1 ns.
+# Example (commented out):
+# 20  -2.0  1.0

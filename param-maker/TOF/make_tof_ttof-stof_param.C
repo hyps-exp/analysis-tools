@@ -27,6 +27,7 @@
 #include <vector>
 #include <map>
 #include <iomanip>
+#include <cmath>
 
 #include "../include/path_util.hh"
 #include "../include/hyps_constant.hh"
@@ -65,6 +66,33 @@ int make_tof_ttof_stof_param(
     const double HIST_LO  = hist_lo;
     const double HIST_HI  = hist_hi;
     const int    HIST_BIN = (int)((hist_hi - hist_lo) / 0.05 + 0.5);  // 0.05 ns/bin
+
+    // Optional per-segment limits, in ns on tTofCalc - stof.
+    std::map<int, std::pair<double, double>> fit_ranges;
+    const std::string range_path = path_util::config_dir() + "/TOF/tof_stof_fit_range.txt";
+    std::ifstream ranges(range_path);
+    if (!ranges) {
+        printf("[INFO] No fit range file: %s; using automatic ranges\n", range_path.c_str());
+    } else {
+        std::string row;
+        int line_no = 0;
+        while (std::getline(ranges, row)) {
+            ++line_no;
+            row = row.substr(0, row.find('#'));
+            if (row.find_first_not_of(" \t\r") == std::string::npos) continue;
+            std::istringstream fields(row);
+            int seg; double lo, hi; std::string extra;
+            if (!(fields >> seg >> lo >> hi) || (fields >> extra)
+                || seg < 0 || seg >= N_SEG || !std::isfinite(lo) || !std::isfinite(hi)
+                || !(lo < hi) || lo < HIST_LO || hi > HIST_HI
+                || hi - lo < 0.1 || fit_ranges.count(seg)) {
+                fprintf(stderr, "[ERROR] Invalid/duplicate fit range: %s:%d\n", range_path.c_str(), line_no);
+                return 1;
+            }
+            fit_ranges[seg] = {lo, hi};
+        }
+        printf("[INFO] Fit range file: %s (%zu overrides)\n", range_path.c_str(), fit_ranges.size());
+    }
 
     TString rf = root_file ? TString(root_file)
                            : TString::Format("%s/run%05d/run%05d_HypsTracking.root", path_util::rootfile_dir().c_str(), RUN, RUN);
@@ -239,6 +267,10 @@ int make_tof_ttof_stof_param(
             continue;
         }
 
+        const auto custom = fit_ranges.find(seg);
+        if (custom != fit_ranges.end())
+            h[seg]->SetAxisRange(custom->second.first, custom->second.second);
+
         int    mbin = h[seg]->GetMaximumBin();
         double mpx  = h[seg]->GetBinCenter(mbin);
 
@@ -250,6 +282,12 @@ int make_tof_ttof_stof_param(
         double fit_half = TMath::Max(FIT_NSIG * sigma_est, FIT_HALF_MIN);
         double flo  = TMath::Max(mpx - fit_half, HIST_LO + 0.1);
         double fhi  = TMath::Min(mpx + fit_half, HIST_HI - 0.1);
+
+        if (custom != fit_ranges.end()) {
+            flo = custom->second.first;
+            fhi = custom->second.second;
+            printf("[INFO] Seg %2d: manual fit range [%.3f, %.3f] ns\n", seg, flo, fhi);
+        }
 
         TF1* gf = new TF1(Form("gf_abs_seg%d", seg), "gaus", flo, fhi);
         gf->SetParameter(0, h[seg]->GetMaximum());
