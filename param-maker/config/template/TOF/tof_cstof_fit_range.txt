@@ -1,0 +1,7 @@
+# Optional fit limits for make_tof_ttof-cstof_param.C
+# segment (0-47)    flo [ns]    fhi [ns]
+# Axis: cstof - tTofCalc[1] by default.
+# Unlisted segments keep their automatic fit limits.
+# Limits must be within hist_lo/hist_hi and at least 0.1 ns apart.
+# Example (commented out):
+# 20  -2.0  1.0
