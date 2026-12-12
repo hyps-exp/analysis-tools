@@ -67,7 +67,7 @@ def build_params(number: int, key: str):
         last_run = entry.input_last
         return dir_run, ["HypsTracking", first_run, last_run, dir_run, "production"], None, None
     elif key == "TOF_hyps_2run":
-        entry = find_entry("TOF", "HDPHC", number)
+        entry = find_entry("TOF", "HDPRM", number)
         dir_run = entry.filename_run
         first_run = entry.input_first
         last_run = min(entry.input_first + 1, entry.input_last)
