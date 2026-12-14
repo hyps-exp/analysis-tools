@@ -61,8 +61,8 @@ int main(int argc, char **argv)
   TString rootfile, txtfile, pdffile;
 
   rootfile.Form("%s/run%05d/run%05d_BGO.root", path_util::rootfile_dir().c_str(), runnumber, runnumber);
-  txtfile.Form("%s/run%05d/run%05d_CATCH_BGO_HDPRM_TDC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
-  pdffile.Form("%s/run%05d/run%05d_CATCH_BGO_HDPRM_TDC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/run%05d_BGO_HDPRM_TDC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
+  pdffile.Form("%s/run%05d/run%05d_BGO_HDPRM_TDC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
   TFile *file = TFile::Open(rootfile);
   if (!file || file->IsZombie()) {
     std::cerr << "#E cannot open ROOT file : " << rootfile << std::endl;
