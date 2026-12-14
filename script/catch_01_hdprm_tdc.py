@@ -33,6 +33,7 @@ from module.catch_module import parse_args
 from module.catch_module import check_directory
 from module.catch_module import program_catch
 from module.catch_module import program_cft_layer
+from module.catch_module import cat_file
 
 from module.calib_run_map import find_entry, CalibRunMapError
 
@@ -69,6 +70,19 @@ def main(argv: Optional[list[str]] = None) -> int:
         program_catch(program1, filename_run)
         program2 = "piid_hdprm_tdc"
         program_catch(program2, filename_run)
+
+        files = [
+            f"run{filename_run:05}_CFT_HDPRM_TDC_layer0.txt",
+            f"run{filename_run:05}_CFT_HDPRM_TDC_layer1.txt",
+            f"run{filename_run:05}_CFT_HDPRM_TDC_layer2.txt",
+            f"run{filename_run:05}_CFT_HDPRM_TDC_layer3.txt",
+            f"run{filename_run:05}_CFT_HDPRM_TDC_layer4.txt",
+            f"run{filename_run:05}_CFT_HDPRM_TDC_layer5.txt",
+            f"run{filename_run:05}_CFT_HDPRM_TDC_layer6.txt",
+            f"run{filename_run:05}_CFT_HDPRM_TDC_layer7.txt"
+        ]
+        output = f"run{filename_run:05}_CFT_HDPRM_TDC.txt"
+        cat_file(files, output, filename_run)
     except subprocess.CalledProcessError as e:
         print(f'error: {e.cmd[0]} failed (exit code: {e.returncode})',
               file=sys.stderr)
