@@ -107,10 +107,12 @@ int main(int argc, char **argv)
       for(Int_t k=0; k<36; k++){
 	Double_t point_range1 = fit_range1 + k*10;
 	Double_t point_range2 = point_range1 + 10;
+	Int_t point_bin1 = h1[i][j]->GetXaxis()->FindBin(point_range1);
+	Int_t point_bin2 = h1[i][j]->GetXaxis()->FindBin(point_range2);
 	if(!h1[i][j]){
 	  par_point[i][j][k] = 0;
 	}else{
-	  h2[i][j][k] = h1[i][j]->ProjectionY("", point_range1, point_range2);
+	  h2[i][j][k] = h1[i][j]->ProjectionY("", point_bin1, point_bin2);
 	  par_point[i][j][k] = h2[i][j][k]->GetMean();
 	  // if(par_point[i][j][k] == 0){
 	  //   std::cout << i << " " << j << " " << k << std::endl;
