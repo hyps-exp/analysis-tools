@@ -3,7 +3,6 @@
 
 import argparse
 import os
-import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -165,10 +164,7 @@ def main(argv=None):
         else:
             count = write_outputs(conf_list, args.output_dir)
             print(f'[OK] regenerated {count} confs and conf.txt ({len(conf_list)} intervals)')
-            subprocess.run([sys.executable, str(script_dir / 'gitpush.py'),
-                            str(args.output_dir.resolve()), 'create conf files'],
-                           cwd=script_dir, check=True)
-    except (CalibRunMapError, ValueError, OSError, subprocess.CalledProcessError) as error:
+    except (CalibRunMapError, ValueError, OSError) as error:
         print(f'error: {error}', file=sys.stderr)
         return 1
     return 0
