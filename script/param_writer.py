@@ -93,21 +93,25 @@ SOURCES = {
 
         'CFT_PHC': {
             'toml': 'CATCH',
+            'key': 'int4',
             'files': ['run{run:05d}_CFT_HDPHC.txt'],
         },
 
         'TOF_PHC': {
             'toml': 'TOF',
+            'key': 'int4',
             'files': ['run{run:05d}_TOF_HDPHC.txt'],
         },
 
         'TOF_PHC_col': {
             'toml': 'TOF',
+            'key': 'int4',
             'files': ['run{run:05d}_TOF_HDPHC_ttof-cstof.txt'],
         },
 
         'RF_PHC': {
             'toml': 'RF',
+            'key': 'int4',
             'files': ['run{run:05d}_RF_HDPHC.txt'],
         },
     },
@@ -196,6 +200,24 @@ def int5_key(line: str) -> Optional[Key]:
         return None
 
 # _____________________________________________________________________________
+def int4_key(line: str) -> Optional[tuple[int, int, int, int]]:
+    """Return (CId, PlId, SegId, UorD) of a HDPHC data line (CId PlId
+    SegId UorD Type nParam p0 ...).
+
+    Type is not in the key, as in HodoPHCMan of hyps-analyzer: a line
+    replaces the line of the same channel also when its Type differs.
+    Return None for a comment or blank line, or one with fewer than 4
+    whitespace-separated numeric fields.
+    """
+    fields = line.split('#', 1)[0].split()
+    if len(fields) < 4:
+        return None
+    try:
+        return tuple(int(f) for f in fields[:4])
+    except ValueError:
+        return None
+
+# _____________________________________________________________________________
 def int2_key(line: str) -> Optional[tuple[int, int]]:
     """Return (Id, WireId) of a DCTDC-style data line (Id WireId p1
     p0). Return None for a comment or blank line, or one with fewer
@@ -220,6 +242,7 @@ def word_key(line: str) -> Optional[str]:
 
 KEY_FUNCS = {
     'int5': int5_key,
+    'int4': int4_key,
     'int2': int2_key,
     'word': word_key,
 }
