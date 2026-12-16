@@ -68,7 +68,6 @@ SOURCES = {
 
         'RF': {
             'toml': 'USER',
-            'key': 'word',
             'files': ['run{run:05d}_RF_USER_Bunch.txt'],
         },
     },
@@ -76,7 +75,6 @@ SOURCES = {
 
         'SDC': {
             'toml': 'SDC',
-            'key': 'int2',
             'files': ['run{run:05d}_DC_DCTDC_TDC.txt'],
         },
     },
@@ -84,7 +82,6 @@ SOURCES = {
 
         'SDC': {
             'toml': 'SDC',
-            'key': 'int2',
             'files': ['run{run:05d}_DC_DCDRFT_in.txt',
                       'run{run:05d}_DC_DCDRFT_out.txt'],
         },
@@ -93,67 +90,73 @@ SOURCES = {
 
         'CFT_PHC': {
             'toml': 'CATCH',
-            'key': 'int4',
             'files': ['run{run:05d}_CFT_HDPHC.txt'],
         },
 
         'TOF_PHC': {
             'toml': 'TOF',
-            'key': 'int4',
             'files': ['run{run:05d}_TOF_HDPHC.txt'],
         },
 
         'TOF_PHC_col': {
             'toml': 'TOF',
-            'key': 'int4',
             'files': ['run{run:05d}_TOF_HDPHC_ttof-cstof.txt'],
         },
 
         'RF_PHC': {
             'toml': 'RF',
-            'key': 'int4',
             'files': ['run{run:05d}_RF_HDPHC.txt'],
         },
     },
-# method='cp'
     'CFTPED': {
         'CFT_Ped': {
             'toml': 'CATCH',
-            'method': 'cp',
             'files': ['CFTPedParam_hyps_common_run{run:05d}'],
         },
     },
     'CFTPOS': {
         'CFT_Pos_1': {
             'toml': 'CATCH',
-            'method': 'cp',
             'files': ['CftPosParam_hyps_common_run{run:05d}_phicor'],
         },
         'CFT_Pos_2': {
             'toml': 'CATCH',
-            'method': 'cp',
             'files': ['CftPosParam_hyps_common_run{run:05d}_phiuvcor'],
         },
         'CFT_Pos_3': {
             'toml': 'CATCH',
-            'method': 'cp',
             'files': ['CftPosParam_hyps_common_run{run:05d}'],
         },
     },
     'BGOCALIB': {
         'BGO_Calib': {
             'toml': 'CATCH',
-            'method': 'cp',
             'files': ['BGOEnergyCalib_hyps_common_run{run:05d}'],
         },
     },
     'CATCHPID': {
         'CATCH_PID': {
             'toml': 'CATCH',
-            'method': 'cp',
             'files': ['CATCHPid_hyps_common_run{run:05d}_{n}'],
         },
     },
+}
+
+# How the param file of each param type is written.
+#   merge: the lines that have the same key are replaced. 'key' names
+#          the function that reads the key of a line (see KEY_FUNCS).
+#   cp:    the whole file is replaced by the source file.
+# An entry in SOURCES can set its own 'method' or 'key' instead.
+TYPE_DEFAULTS = {
+    'HDPRM':    {'method': 'merge', 'key': 'int5'},
+    'HDPHC':    {'method': 'merge', 'key': 'int4'},
+    'USER':     {'method': 'merge', 'key': 'word'},
+    'DCTDC':    {'method': 'merge', 'key': 'int2'},
+    'DCDRFT':   {'method': 'merge', 'key': 'int2'},
+    'CFTPED':   {'method': 'cp'},
+    'CFTPOS':   {'method': 'cp'},
+    'BGOCALIB': {'method': 'cp'},
+    'CATCHPID': {'method': 'cp'},
 }
 
 Key = tuple[int, int, int, int, int]
@@ -252,11 +255,10 @@ def source_entry(param_type: str, detector: str) -> dict:
     """Return {'toml', 'dir', 'files', 'method', 'target', 'key'} for
     param_type/detector, or exit with a clear error if that
     combination is not implemented. 'dir' defaults to DEFAULT_DIR,
-    'method' to 'merge', 'target' to None (meaning
-    param_filename(param_type, run)), and 'key' to 'int5' (the
-    CId/PlId/SegId/AorT/UorD key; 'word' keys by the first field
-    instead, for key-value param files), when the entry does not set
-    its own."""
+    'target' to None (meaning param_filename(param_type, run)), and
+    'method' and 'key' to those of param_type in TYPE_DEFAULTS, when
+    the entry does not set its own. 'key' is None when neither sets
+    it, as for the 'cp' method, which reads no line."""
     detectors = SOURCES.get(param_type)
     if detectors is None:
         sys.exit(f'error: {param_type!r} is not implemented yet '
@@ -266,11 +268,15 @@ def source_entry(param_type: str, detector: str) -> dict:
         sys.exit(f'error: {param_type} of detector {detector!r} is not '
                   f'implemented yet (implemented for {param_type}: '
                   f'{", ".join(detectors)})')
+    defaults = TYPE_DEFAULTS.get(param_type)
+    if defaults is None:
+        sys.exit(f'error: {param_type} is in SOURCES but not in '
+                  f'TYPE_DEFAULTS')
     return {
-        'method': 'merge',
         'dir': DEFAULT_DIR,
         'target': None,
-        'key': 'int5',
+        'key': None,
+        **defaults,
         **entry,
     }
 
@@ -401,7 +407,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     toml_detector = source['toml']
     dir_template = source['dir']
     filenames = source['files']
-    key_func = KEY_FUNCS[source['key']]
+    # The 'cp' method reads no line and needs no key.
+    key_func = KEY_FUNCS.get(source['key'])
+    if source['method'] != 'cp' and key_func is None:
+        sys.exit(f"error: no key is set for {args.param_type} of "
+                  f"{args.detector} (method {source['method']!r})")
 
     try:
         entry = find_entry(toml_detector, args.param_type,
