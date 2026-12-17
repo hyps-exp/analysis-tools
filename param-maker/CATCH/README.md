@@ -111,7 +111,7 @@ The combined output is `CftPosParam_hyps_common_runNNNNN_phiuvcor` in the same d
 python3 script/catch_04_hdphc_cft.py "$RUN"
 ```
 
-Run-map key: `HDPHC`. Prepare `runNNNNN_CFTTracking.root`. The script runs `makePHC`. Review `runNNNNN_CATCH_HDPHC.pdf` and the pulse-height correction parameters.
+Run-map key: `HDPHC`. Prepare `runNNNNN_CFTTracking.root`. The script runs `makePHC`. Review `runNNNNN_CFT_HDPHC.pdf` and the pulse-height correction parameters.
 
 ### 05. CATCH Particle Identification
 
@@ -179,8 +179,10 @@ Pass the destination parameter file's run number as `filename_run`. The optional
 
 Check the following source conventions in the writer before applying a calibration:
 
-- `CATCH_TDC`, `CFT_PHC`, `CFT_LG`, and `CFT_Calib` read from `output/analysis-tools_output/` using the filenames configured in `SOURCES`. The macros above write under `output/txt/runNNNNN/` with different names. Stage the reviewed files under the configured names before running the writer. For `CATCH_TDC`, the writer expects a single CFT file containing all eight layers, plus one file each for BGO and PiID.
-- `CATCH_PID` reads from `output/txt/runNNNNN/` and selects the file with the highest numeric `count` suffix. Check that this is the fit you reviewed.
-- The current `BGO_Calib` entry selects a `catch_makeCalibtxt.txt.*` simulation input, while step 07 writes the fitted parameters to `BGOEnergyCalib_hyps_common_runNNNNN`. Correct the source mapping before using this entry to publish the fitted BGO parameters.
+- The writer reads every source file from `output/txt/runNNNNN/`, where the steps above write them.
+- `CATCH_TDC` reads `runNNNNN_CFT_HDPRM_TDC.txt`, `runNNNNN_BGO_HDPRM_TDC.txt`, and `runNNNNN_PiID_HDPRM_TDC.txt`. Step 01 combines the eight layer files of CFT into the first one.
+- `CFT_PHC` reads `runNNNNN_CFT_HDPHC.txt`, `CFT_LG` reads `runNNNNN_CFT_HDPRM_ADC.txt`, and `CFT_Calib` reads `runNNNNN_CFT_HDPRM_Calib.txt`.
+- `CATCH_PID` selects the `CATCHPid_hyps_common_runNNNNN_<count>` file with the highest numeric `count` suffix. Check that this is the fit you reviewed.
+- `BGO_Calib` reads `BGOEnergyCalib_hyps_common_runNNNNN`, which step 07 writes.
 
 After applying the reviewed parameters, regenerate the relevant analyzer ROOT files with the updated configuration and compare the diagnostic plots with the original results.
