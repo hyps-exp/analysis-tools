@@ -55,14 +55,14 @@ int main(int argc, char **argv)
   }
   fin->cd();
 
-  TString txtfile = Form("%s/run%05d/run%05d_CATCH_CFT_HDPHC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
+  TString txtfile = Form("%s/run%05d/run%05d_CFT_HDPHC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream outputfile(txtfile);
   if (!outputfile) {
     std::cerr << "#E cannot open output file : " << txtfile << std::endl;
     return 1;
   }
   TString pdfname;
-  pdfname.Form("%s/run%05d/run%05d_CATCH_HDPHC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  pdfname.Form("%s/run%05d/run%05d_CFT_HDPHC.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
 
   int NumOfAna = 50000;
 

@@ -67,7 +67,7 @@ int main(int argc, char **argv)
   std::sort(ch.begin(), ch.end());
 
   // prepare write a file
-  txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_ADC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/run%05d_CFT_HDPRM_ADC.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream writefile(txtfile);
   if(!writefile){
     std::cerr << "#E cannot open output file : " << txtfile << std::endl;

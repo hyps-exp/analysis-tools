@@ -52,7 +52,7 @@ SOURCES = {
 
         'CFT_Calib': {
             'toml': 'CATCH',
-            'files': ['run{run:05d}_CFT_HDPRM_CALIB.txt'],
+            'files': ['run{run:05d}_CFT_HDPRM_Calib.txt'],
         },
 
         'TAG_PL': {

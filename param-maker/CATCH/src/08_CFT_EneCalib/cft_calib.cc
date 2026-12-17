@@ -52,8 +52,8 @@ int main(int argc, char **argv)
     return 1;
   }
 
-  pdffile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_Calib.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
-  txtfile.Form("%s/run%05d/run%05d_CATCH_CFT_HDPRM_Calib.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
+  pdffile.Form("%s/run%05d/run%05d_CFT_HDPRM_Calib.pdf", path_util::pdf_dir().c_str(), runnumber, runnumber);
+  txtfile.Form("%s/run%05d/run%05d_CFT_HDPRM_Calib.txt", path_util::txt_dir().c_str(), runnumber, runnumber);
   std::ofstream ofs(txtfile);
   if (!ofs) {
     std::cerr << "#E cannot open output file : " << txtfile << std::endl;
