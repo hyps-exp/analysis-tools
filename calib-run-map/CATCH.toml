@@ -4,6 +4,7 @@
 #   ./script/check_map_format.py calib-run-map/CATCH.toml
 
 HDPRM = [
+  { valid_runs = [1200, 6890], filename_run = 1200, input_runs = [1200, 1200] }, # tmp for SDC calibration
   # { valid_runs = [6891, 6903], filename_run = 7029, input_runs = [7029, 7361] },
   # { valid_runs = [6904, 7028], filename_run = 7000, input_runs = [7000, 7027] }, # RAYRAW (A-mode)
   { valid_runs = [7029, 7403], filename_run = 7029, input_runs = [7029, 7399] },
@@ -12,6 +13,7 @@ HDPRM = [
 ]
 
 HDPHC = [
+  { valid_runs = [1200, 6890], filename_run = 1200, input_runs = [1200, 1200] }, # tmp for SDC calibration
   # { valid_runs = [6891, 6903], filename_run = 7029, input_runs = [7029, 7361] },
   # { valid_runs = [6904, 7028], filename_run = 7000, input_runs = [7000, 7027] }, # RAYRAW (A-mode)
   { valid_runs = [7029, 7403], filename_run = 7029, input_runs = [7035, 7035] },
@@ -20,6 +22,7 @@ HDPHC = [
 ]
 
 BGOCALIB = [
+  { valid_runs = [1200, 6890], filename_run = 1200, input_runs = [1200, 1200] }, # tmp for SDC calibration
   { valid_runs = [7000, 7028], filename_run = 7000, input_runs = [7000, 7000] }, # tmp
   { valid_runs = [7029, 7403], filename_run = 7029, input_runs = [7029, 7399] },
   { valid_runs = [7404, -1], filename_run = 7035, input_runs = [7404, 7404] }, #tmp
@@ -30,11 +33,13 @@ BGOCALIB = [
 # ]
 
 CATCHPID = [
+  { valid_runs = [1200, 6890], filename_run = 1200, input_runs = [1200, 1200] }, # tmp for SDC calibration
   { valid_runs = [7000, 7028], filename_run = 7000, input_runs = [7000, 7000] }, #tmp
   { valid_runs = [7029, -1], filename_run = 7029, input_runs = [7029, 7399] },
 ]
 
 CFTPED = [
+  { valid_runs = [1200, 6890], filename_run = 1200, input_runs = [1200, 1200] }, # tmp for SDC calibration
   # { valid_runs = [6891, 6903], filename_run = 7029, input_runs = [7029, 7361] },
   # { valid_runs = [6904, 7028], filename_run = 7000, input_runs = [7000, 7027] }, # RAYRAW (A-mode)
   { valid_runs = [7029, 7403], filename_run = 7404, input_runs = [7404, 7404] },
@@ -43,5 +48,6 @@ CFTPED = [
 ]
 
 CFTPOS = [
+  { valid_runs = [1200, 6890], filename_run = 1200, input_runs = [1200, 1200] }, # tmp for SDC calibration
   { valid_runs = [6891, -1], filename_run = 7936, input_runs = [7029, 7361] },
 ]

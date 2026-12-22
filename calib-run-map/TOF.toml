@@ -4,6 +4,8 @@
 #   ./script/check_map_format.py calib-run-map/TOF.toml
 
 HDPRM = [
+  { valid_runs = [5499, 6470], filename_run = 5506, input_runs = [5506, 5507], pedestal_run = 5499 }, # tmp for SDC calibration
+  { valid_runs = [6471, 6999], filename_run = 6474, input_runs = [6474, 6475], pedestal_run = 6473 }, # tmp for SDC calibration
   { valid_runs = [7000, 7017], filename_run = 7000, input_runs = [7000, 7001], pedestal_run = 7000 },
   { valid_runs = [7018, 7028], filename_run = 7018, input_runs = [7018, 7019], pedestal_run = 7018 },
   { valid_runs = [7029, 7040], filename_run = 7029, input_runs = [7029, 7030], pedestal_run = 7029 },
@@ -82,6 +84,8 @@ HDPRM = [
 ]
 
 HDPHC = [
+  { valid_runs = [5499, 6470], filename_run = 5506, input_runs = [5506, 5507] }, # tmp for SDC calibration
+  { valid_runs = [6471, 6999], filename_run = 6474, input_runs = [6474, 6476] }, # tmp for SDC calibration
   { valid_runs = [7000, 7028], filename_run = 7000, input_runs = [7000, 7013] },
   { valid_runs = [7029, 7162], filename_run = 7029, input_runs = [7029, 7035] },
   { valid_runs = [7163, 7268], filename_run = 7163, input_runs = [7163, 7166] },

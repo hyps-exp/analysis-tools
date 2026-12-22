@@ -4,7 +4,9 @@
 #   ./script/check_map_format.py calib-run-map/SDC.toml
 
 DCTDC = [
-  { valid_runs = [5501, 6470], filename_run = 5501, input_runs = [5501, 5501], hyps_run = 5504 },
+  { valid_runs = [4268, 4972], filename_run = 4884, input_runs = [4884, 4884], hyps_run = 4885 },
+  { valid_runs = [4973, 5498], filename_run = 5013, input_runs = [5013, 5013], hyps_run = 5069 },
+  { valid_runs = [5499, 6470], filename_run = 5501, input_runs = [5501, 5501], hyps_run = 5504 },
   { valid_runs = [6471, 6890], filename_run = 6471, input_runs = [6471, 6471], hyps_run = 6478 },
   { valid_runs = [6891, -1], filename_run = 7162, input_runs = [7162, 7162], hyps_run = 7163 },
 ]

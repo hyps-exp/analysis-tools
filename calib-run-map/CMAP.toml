@@ -4,7 +4,7 @@
 #   ./script/check_map_format.py calib-run-map/CMAP.toml
 
 CMAP = [
-  { valid_runs = [6891, 6999], filename_run = 7029 },
+  { valid_runs = [5039, 6999], filename_run = 7029 },
   { valid_runs = [7000, 7028], filename_run = 7000 }, # RAYRAW (A-mode)
   { valid_runs = [7029, 7417], filename_run = 7029 },
   { valid_runs = [7418, 7508], filename_run = 7418 }, # RAYRAW (F-mode)
