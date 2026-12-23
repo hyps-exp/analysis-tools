@@ -15,7 +15,7 @@ void update_XT_SdcOut(TString FileName = {"07162_Out"}, int run=7162){
   sdc::outputDirectory(run);
   // TString FileName = {"07162_Out"};//write xx of file name "runxx.root"
   TString OutFileName = Form("run%05d_DC_DCDRFT_out.txt", run);
-  TString OutPDFName = Form("Update_DCDriftParam_out_%05d", run);
+  TString OutPDFName = Form("Update_DCDriftParam_Out_run%05d", run);
   TString PDFName = Form("%s/run%05d/%s.pdf", path_util::pdf_dir().c_str(), run, OutPDFName.Data());
   
   TFile *file;

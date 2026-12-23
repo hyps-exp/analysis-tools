@@ -16,7 +16,7 @@ void initial_XT_SDCOut(TString FileName2 = {"07162_Out"} , int run=7162){
   sdc::outputDirectory(run);
   TFile *file2;
   TString OutFileName = Form("run%05d_DC_DCDRFT_out.txt", run);
-  TString PDFName = Form("%s/run%05d/Initial_SDCOut_%05d.pdf", path_util::pdf_dir().c_str(), run, run);
+  TString PDFName = Form("%s/run%05d/Initial_XT_SDCOut_run%05d.pdf", path_util::pdf_dir().c_str(), run, run);
   
   TString filename2 = Form("%s/run%05d/run%s.root", path_util::rootfile_dir().c_str(), run, FileName2.Data());
   file2 = sdc::open(filename2);
