@@ -14,7 +14,7 @@
 namespace DCTdcT0Settings {
   // The directory of one run in path_util::rootfile_dir(), txt_dir() and
   // pdf_dir(). %05d is the run number.
-  constexpr const char* kRunDirectory = "run%05d/";
+  constexpr const char* kRunDirectory = "run%05d";
 
   constexpr const char* kDctdcNameFormat = "run%05d_DC_DCTDC_TDC.txt";
   constexpr const char* kPdfNameFormat = "make_dctdc_t0_run%05d.pdf";
