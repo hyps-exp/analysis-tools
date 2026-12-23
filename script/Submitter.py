@@ -37,7 +37,7 @@ def build_params(number: int, key: str):
         first_run = entry.input_first
         last_run = entry.input_last
         hyps_run = entry.hyps_run
-        return dir_run, ["SdcInTracking", first_run, last_run, dir_run, "others"], ["SdcOutTracking", first_run, last_run, dir_run, "others"], ["HypsTracking", hyps_run, hyps_run, dir_run, "production"]
+        return dir_run, ["SdcInTracking", first_run, last_run, dir_run, "others"], ["SdcOutTracking", first_run, last_run, dir_run, "others"], ["HypsTracking", hyps_run, hyps_run, dir_run, "others"]
     elif key == "Counter_hodo":
         entry = find_entry("T0", "HDPRM", number)
         dir_run = entry.filename_run
