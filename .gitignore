@@ -26,6 +26,7 @@
 /param
 /fig
 /tmp
+/gui
 
 # Settings of the macros: git keeps the templates only; install.sh
 # copies them to param-maker/config/, where each person edits them
